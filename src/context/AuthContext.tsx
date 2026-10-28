@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { UserProfile } from '../types/adminTypes';
-import { usersdb } from '../data/usersDb'; // تعديل الاسم إلى usersdb
+import { usersdb } from '../data/usersDb'; 
 import { hasPermission } from '../utils/permissions';
 
 interface AuthContextType {
@@ -15,11 +15,13 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [currentUser, setCurrentUser] = useState<UserProfile | null>(usersdb[0]);
+  // نقوم بالتأكد من وجود مستخدم في المصفوفة قبل التعيين لتجنب أخطاء الـ index
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(usersdb[0] || null);
 
   const login = (username: string): boolean => {
+    // استخدمنا ?. للوصول الآمن للخصائص (username و status)
     const foundUser = usersdb.find(
-      (u) => u.username.toLowerCase() === username.toLowerCase() && u.status === 'active'
+      (u) => u?.username?.toLowerCase() === username.toLowerCase() && u?.status === 'active'
     );
     
     if (foundUser) {
@@ -34,6 +36,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const checkPermission = (permission: string): boolean => {
+    // تمرير المستخدم الحالي إلى دالة الصلاحيات
     return hasPermission(currentUser, permission);
   };
 

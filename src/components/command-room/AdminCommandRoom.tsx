@@ -20,7 +20,7 @@ export default function AdminCommandRoom({ tasks, currentRole, onUpdateTaskStatu
   const canEditWarranty = currentRole === 'owner' || currentRole === 'super_admin' || currentRole === 'warranty_admin';
 
   return (
-    <div className="cmd-container space-y-6">
+    <div className="admin-room-wrapper space-y-6 w-full">
       
       {/* رأس الغرفة السيبراني */}
       <div className="bg-black/40 p-4 rounded-xl border border-[#00f0ff40] flex justify-between items-center backdrop-blur-md">
@@ -39,7 +39,7 @@ export default function AdminCommandRoom({ tasks, currentRole, onUpdateTaskStatu
 
       {/* قائمة المهام */}
       <div className="grid grid-cols-1 gap-4">
-        {tasks.map((task) => (
+        {(tasks || []).map((task) => (
           <div key={task.id} className="bg-black/40 border border-[#00f0ff20] rounded-xl p-5 shadow-lg space-y-4 hover:border-[#00f0ff40] transition">
             
             {/* رأس البطاقة ومعلومات الطلب العامة */}

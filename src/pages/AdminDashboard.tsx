@@ -205,16 +205,19 @@ export default function AdminDashboard() {
           )}
 
           {activeTab === 'sys_core' && hasSovereignAccess && (
-            <div className="animate-fadeIn">
-              <CommandCenter 
-                currentUser={currentUser}
-                users={users}
-                setUsers={setUsers}
-                onTriggerEmergencyKillSwitch={handleEmergencyKillSwitch}
-                onNavigateToView={(view) => setActiveTab(view as any)}
-              />
-            </div>
-          )}
+  <div className="animate-fadeIn">
+    <CommandCenter 
+  currentUser={currentUser}
+  users={users}
+  setUsers={setUsers}
+  onTriggerEmergencyKillSwitch={handleEmergencyKillSwitch}
+  onNavigateToView={(view) => {}}
+  tasks={tasks || []} // تأكد من تمرير المصفوفة هنا
+  currentRole={currentUser.role}
+  onUpdateTaskStatus={handleUpdateTaskStatus}
+/>
+  </div>
+)}
         </main>
 
       </div>
