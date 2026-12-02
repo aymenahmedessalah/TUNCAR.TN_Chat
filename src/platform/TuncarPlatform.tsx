@@ -1,9 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
-  Activity, ArrowDownRight, ArrowUpRight, BadgeCheck, Banknote, BarChart3, Bell, Box,
-  Building2, CarFront, Check, ChevronDown, CircleDollarSign, Clock3, FileText, Gauge,
-  Globe2, Headphones, LayoutDashboard, LogIn, MapPin, Menu, Package, Search, ShieldCheck,
-  ShoppingBag, Truck, Users, Wallet, Wrench, X
+  ArrowDownRight, ArrowUpRight, BadgeCheck, Banknote, CarFront, Check, LogIn, Package,
+  Search, ShieldCheck, ShoppingBag, Truck, Users, Wallet, Wrench, X
 } from 'lucide-react';
 
 type Lang = 'fr'|'en'|'ar';
@@ -30,13 +28,12 @@ const fmt = (n:number,c:Currency)=>new Intl.NumberFormat(c==='TND'?'fr-TN':'en-U
 export default function TuncarPlatform(){
   const [lang,setLang]=useState<Lang>('fr'); const [currency,setCurrency]=useState<Currency>('TND');
   const [page,setPage]=useState<Page>('home'); const [query,setQuery]=useState(''); const [vin,setVin]=useState('');
-  const [showLogin,setShowLogin]=useState(false); const [role,setRole]=useState<'buyer'|'seller'|'owner'>('buyer');
+  const [showLogin,setShowLogin]=useState(false);
   const [activeProduct,setActiveProduct]=useState(products[0]); const [uploaded,setUploaded]=useState(false); const [confirmed,setConfirmed]=useState(false);
   const [filter,setFilter]=useState('all'); const t=copy[lang]; const rtl=lang==='ar';
   const filtered=useMemo(()=>products.filter(p=>(filter==='all'||p.condition===filter)&&(!query||[p.name,p.ref,p.brand,p.fit].some(s=>s.toLowerCase().includes(query.toLowerCase())))),[filter,query]);
   const priceLabel=(signal:string)=>signal==='best'?t.priceBest:signal==='low'?t.priceLow:signal==='high'?t.priceHigh:signal==='normal'?t.priceNormal:t.priceUnknown;
   const go=(p:Page)=>{setPage(p);window.scrollTo({top:0,behavior:'smooth'});};
-  const NavButton=({to,children,icon:Icon}:any)=><button className={page===to?'active':''} onClick={()=>go(to)}><Icon size={16}/>{children}</button>;
   const Metric=({label,value,note,icon:Icon,up=true}:any)=><div className="metric-card"><div className="metric-label"><Icon size={14}/>{label}</div><div className="metric-value">{value}</div><div className="metric-note">{up?<ArrowUpRight size={12}/>:<ArrowDownRight size={12}/>} {note}</div></div>;
   const PriceTag=({signal}:any)=><span className={'price-tag '+(signal==='best'?'tag-best':signal==='low'?'tag-low':signal==='high'?'tag-high':signal==='normal'?'tag-normal':'tag-unknown')}>{priceLabel(signal)}</span>;
   return <div className={'tn-app '+(rtl?'rtl':'')} dir={rtl?'rtl':'ltr'}>
