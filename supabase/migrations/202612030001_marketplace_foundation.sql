@@ -104,6 +104,9 @@ create policy owner_all_audit_logs on public.audit_logs for all to authenticated
 create policy owner_all_api_logs on public.api_request_logs for all to authenticated using (public.has_role('owner')) with check (public.has_role('owner'));
 create policy owner_all_health on public.system_health_checks for all to authenticated using (public.has_role('owner')) with check (public.has_role('owner'));
 create policy owner_all_transactions on public.transactions for all to authenticated using (public.has_role('owner')) with check (public.has_role('owner'));
+create policy owner_all_commissions on public.order_commissions for all to authenticated using (public.has_role('owner')) with check (public.has_role('owner'));
+create policy owner_all_payouts on public.seller_payouts for all to authenticated using (public.has_role('owner')) with check (public.has_role('owner'));
+create policy owner_all_refunds on public.refunds for all to authenticated using (public.has_role('owner')) with check (public.has_role('owner'));
 create policy owner_all_invoices on public.invoices for all to authenticated using (public.has_role('owner')) with check (public.has_role('owner'));
 create policy owner_all_invoice_items on public.invoice_items for all to authenticated using (public.has_role('owner')) with check (public.has_role('owner'));
 create policy owner_all_bans on public.user_bans for all to authenticated using (public.has_role('owner')) with check (public.has_role('owner'));
@@ -146,7 +149,7 @@ create policy garage_owner_all on public.garage_vehicles for all to authenticate
 -- Listings are public when active; sellers control only their own listings.
 create policy active_listings_read on public.listings for select to anon,authenticated using (status='active' or exists(select 1 from public.seller_profiles sp where sp.id=seller_id and sp.user_id=auth.uid()) or public.has_role('owner'));
 create policy seller_manage_listings on public.listings for all to authenticated using (exists(select 1 from public.seller_profiles sp where sp.id=seller_id and sp.user_id=auth.uid()) or public.has_role('owner')) with check (exists(select 1 from public.seller_profiles sp where sp.id=seller_id and sp.user_id=auth.uid()) or public.has_role('owner'));
-create policy seller_profile_read on public.seller_profiles for select to anon,authenticated using (true);
+create policy seller_profile_read on public.seller_profiles for select to authenticated using (user_id=auth.uid() or public.has_role('owner') or public.has_role('admin'));
 create policy seller_profile_manage on public.seller_profiles for update to authenticated using (user_id=auth.uid() or public.has_role('owner')) with check (user_id=auth.uid() or public.has_role('owner'));
 create policy plans_read on public.subscription_plans for select to anon,authenticated using (active or public.has_role('owner'));
 create policy subscriptions_self_read on public.seller_subscriptions for select to authenticated using (exists(select 1 from public.seller_profiles sp where sp.id=seller_id and sp.user_id=auth.uid()) or public.has_role('owner'));
