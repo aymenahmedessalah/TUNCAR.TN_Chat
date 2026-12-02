@@ -33,7 +33,7 @@ export default function TuncarPlatform(){
   const [showLogin,setShowLogin]=useState(false);
   const [activeProduct,setActiveProduct]=useState(products[0]); const [uploaded,setUploaded]=useState(false); const [confirmed,setConfirmed]=useState(false);
   const [filter,setFilter]=useState('all'); const t=copy[lang]; const rtl=lang==='ar';
-  const compatibleProducts=useMemo(()=>selectedVehicle?.id==='golf6'?products:[],[selectedVehicle]);
+  const compatibleProducts=useMemo(()=>selectedVehicle?.id==='golf6'?products.filter(p=>p.fit.includes('Golf VI')):[],[selectedVehicle]);
   const filtered=useMemo(()=>compatibleProducts.filter(p=>(filter==='all'||p.condition===filter)&&(!query||[p.name,p.ref,p.brand,p.fit].some(s=>s.toLowerCase().includes(query.toLowerCase())))),[compatibleProducts,filter,query]);
   const priceLabel=(signal:string)=>signal==='best'?t.priceBest:signal==='low'?t.priceLow:signal==='high'?t.priceHigh:signal==='normal'?t.priceNormal:t.priceUnknown;
   const go=(p:Page)=>{setPage(p);window.scrollTo({top:0,behavior:'smooth'});};
