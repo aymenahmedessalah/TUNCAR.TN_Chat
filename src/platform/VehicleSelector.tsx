@@ -42,8 +42,8 @@ export default function VehicleSelector({onSelect}:{onSelect:(v:Vehicle)=>void;s
   const [fuel,transmission]=value.split(' · ');return {...next,fuel,transmission};
  };
  const choose=(value:string)=>setChosen(applyChoice(chosen,value));
- const confirm=()=>{if(!currentValue)return;if(step<5){setStep(step+1);setQuery('');return;}const v=vehicleOptions.find(x=>x.id===chosen.id);if(v)onSelect({...v,...chosen});};
- const onOptionContext=(e:MouseEvent,value:string)=>{e.preventDefault();const next=applyChoice(chosen,value);setChosen(next);if(step<5)setStep(step+1);else{const v=vehicleOptions.find(x=>x.id===next.id);if(v)onSelect({...v,...next});}};
+ const confirm=()=>{if(!currentValue)return;if(step<5){setStep(step+1);setQuery('');return;}const v=vehicleOptions.find(x=>x.id===chosen.id);if(v)onSelect({...v,...chosen,id:v.id,make:v.make,model:v.model,years:v.years,category:v.category,image:v.image});};
+ const onOptionContext=(e:MouseEvent,value:string)=>{e.preventDefault();const next=applyChoice(chosen,value);setChosen(next);if(step<5)setStep(step+1);else{const v=vehicleOptions.find(x=>x.id===next.id);if(v)onSelect({...v,...next,id:v.id,make:v.make,model:v.model,years:v.years,category:v.category,image:v.image});}};
  const filtered=options.filter(x=>x.toLowerCase().includes(query.toLowerCase()));
  const reset=()=>{setStep(0);setChosen({});setQuery('');};
  return <section className="garage-wizard">
