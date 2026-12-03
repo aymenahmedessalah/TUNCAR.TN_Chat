@@ -1,4 +1,4 @@
-name: Validate TUNCAR marketplace
+name: Validate TUNCAR build
 on:
   push:
     branches:
