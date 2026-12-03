@@ -237,3 +237,122 @@ with check (exists(select 1 from public.seller_listings l where l.id=listing_id 
 -- No browser client can grant itself owner/admin roles. Use Supabase SQL Editor as project owner
 -- to promote the first owner after creating the account:
 -- update public.profiles set role='owner' where id='AUTH_USER_UUID';
+
+
+-- Seller onboarding: accounts cannot self-assign the seller role.
+create table public.seller_applications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id),
+  business_name text not null,
+  tax_identifier text,
+  contact_phone text not null,
+  governorate text not null,
+  status text not null default 'pending' check(status in ('pending','approved','rejected')),
+  reviewed_by uuid references public.profiles(id),
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.seller_applications enable row level security;
+create policy "seller application owner and admins read" on public.seller_applications for select
+using (user_id=(select auth.uid()) or public.has_role(array['owner','super_admin']::public.app_role[]));
+create policy "customer submits seller application" on public.seller_applications for insert
+with check (user_id=(select auth.uid()) and status='pending');
+create policy "admins review seller applications" on public.seller_applications for update
+using (public.has_role(array['owner','super_admin']::public.app_role[]))
+with check (public.has_role(array['owner','super_admin']::public.app_role[]));
+
+-- Atomic single-listing checkout. Price, seller, stock and fitment are read from the database,
+-- never trusted from browser-submitted totals.
+create or replace function public.place_order(
+  p_listing_id uuid,
+  p_quantity integer,
+  p_engine_id uuid,
+  p_shipping_name text,
+  p_shipping_phone text,
+  p_shipping_governorate text,
+  p_shipping_address text,
+  p_shipping_tnd numeric default 0
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_buyer uuid := (select auth.uid());
+  v_listing public.seller_listings%rowtype;
+  v_order_id uuid;
+begin
+  if v_buyer is null then raise exception 'Authentication required'; end if;
+  if p_quantity is null or p_quantity < 1 then raise exception 'Invalid quantity'; end if;
+  if p_shipping_tnd is null or p_shipping_tnd < 0 then raise exception 'Invalid shipping amount'; end if;
+  if length(trim(coalesce(p_shipping_name,''))) < 2
+     or length(trim(coalesce(p_shipping_phone,''))) < 6
+     or length(trim(coalesce(p_shipping_governorate,''))) < 2
+     or length(trim(coalesce(p_shipping_address,''))) < 5 then
+    raise exception 'Complete shipping details are required';
+  end if;
+
+  select * into v_listing
+  from public.seller_listings
+  where id=p_listing_id and status='active'
+  for update;
+
+  if not found then raise exception 'Listing is unavailable'; end if;
+  if v_listing.seller_id=v_buyer then raise exception 'You cannot buy your own listing'; end if;
+  if v_listing.quantity < p_quantity then raise exception 'Insufficient stock'; end if;
+  if not exists (
+    select 1 from public.listing_fitments
+    where listing_id=p_listing_id and engine_id=p_engine_id
+  ) then raise exception 'Vehicle compatibility is not confirmed for this listing'; end if;
+
+  insert into public.orders(
+    buyer_id,seller_id,status,subtotal_tnd,shipping_tnd,
+    shipping_name,shipping_phone,shipping_governorate,shipping_address
+  ) values (
+    v_buyer,v_listing.seller_id,'pending',v_listing.price_tnd*p_quantity,p_shipping_tnd,
+    trim(p_shipping_name),trim(p_shipping_phone),trim(p_shipping_governorate),trim(p_shipping_address)
+  ) returning id into v_order_id;
+
+  insert into public.order_items(
+    order_id,listing_id,part_id,title_snapshot,reference_snapshot,condition_snapshot,unit_price_tnd,quantity
+  ) values (
+    v_order_id,v_listing.id,v_listing.part_id,v_listing.title,v_listing.reference_code,
+    v_listing.condition,v_listing.price_tnd,p_quantity
+  );
+
+  update public.seller_listings set quantity=quantity-p_quantity,
+    status=case when quantity-p_quantity=0 then 'sold'::public.listing_status else status end
+  where id=p_listing_id;
+
+  insert into public.order_events(order_id,actor_id,event_type,note)
+  values(v_order_id,v_buyer,'order_placed','Order created and stock reserved atomically.');
+  return v_order_id;
+end;
+$$;
+revoke all on function public.place_order(uuid,integer,uuid,text,text,text,text,numeric) from public;
+grant execute on function public.place_order(uuid,integer,uuid,text,text,text,text,numeric) to authenticated;
+
+-- Seller status transitions are limited to the seller who owns the order.
+create or replace function public.seller_update_order_status(p_order_id uuid,p_new_status public.order_status)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare v_actor uuid := (select auth.uid()); v_order public.orders%rowtype;
+begin
+  if v_actor is null then raise exception 'Authentication required'; end if;
+  select * into v_order from public.orders where id=p_order_id for update;
+  if not found or v_order.seller_id<>v_actor then raise exception 'Order not found'; end if;
+  if not (
+    (v_order.status='pending' and p_new_status='accepted') or
+    (v_order.status='accepted' and p_new_status='preparing') or
+    (v_order.status='preparing' and p_new_status='shipped')
+  ) then raise exception 'Invalid seller status transition'; end if;
+  update public.orders set status=p_new_status where id=p_order_id;
+  insert into public.order_events(order_id,actor_id,event_type) values(p_order_id,v_actor,'status_'||p_new_status::text);
+end;
+$$;
+revoke all on function public.seller_update_order_status(uuid,public.order_status) from public;
+grant execute on function public.seller_update_order_status(uuid,public.order_status) to authenticated;
