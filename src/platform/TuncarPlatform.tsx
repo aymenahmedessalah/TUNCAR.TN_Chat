@@ -36,7 +36,7 @@ export default function TuncarPlatform(){
   const [activeProduct,setActiveProduct]=useState(products[0]); const [uploaded,setUploaded]=useState(false); const [confirmed,setConfirmed]=useState(false);
   const [filter,setFilter]=useState('all'); const t=copy[lang]; const rtl=lang==='ar';
   const compatibleProducts=useMemo(()=>selectedVehicle?.id==='golf6'?products.filter(p=>p.fit.includes('Golf VI')):[],[selectedVehicle]);
-  const partProductIds:Record<string,number[]>={'water-pump':[1],'brake-discs':[2],'alternator':[3],'oil-filter':[5]};
+  const partProductIds:Record<string,number[]>={'water-pump':[1],'brake-discs':[2],'alternator':[3],'oil-filter':[5],'engine-mount-right':[6]};
   const partProducts=useMemo(()=>selectedPart?compatibleProducts.filter(p=>(partProductIds[selectedPart.id]||[]).includes(p.id)):[],[compatibleProducts,selectedPart]);
   const filtered=useMemo(()=>partProducts.filter(p=>(filter==='all'||p.condition===filter)&&(!query||[p.name,p.ref,p.brand,p.fit].some(s=>s.toLowerCase().includes(query.toLowerCase())))),[partProducts,filter,query]);
   const priceLabel=(signal:string)=>signal==='best'?t.priceBest:signal==='low'?t.priceLow:signal==='high'?t.priceHigh:signal==='normal'?t.priceNormal:t.priceUnknown;
