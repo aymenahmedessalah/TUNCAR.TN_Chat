@@ -1,4 +1,4 @@
-name: Validate TUNCAR build
+name: Validate TUNCAR final
 on:
   push:
     branches:
