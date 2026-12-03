@@ -27,10 +27,10 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
  const hoverTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const active=useMemo(()=>systems.find(s=>s.id===system?.id)||null,[system]);
  const startHover=(id:string)=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);setHovered(null);hoverTimer.current=setTimeout(()=>setHovered(id),2000);};
- const stopHover=()=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);};
+ const stopHover=()=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);setHovered(null);};
  const chooseSystem=(node:PartNode)=>{stopHover();setSystem(node);setSubsystem(null);setComponent(null);};
  const confirmComponent=()=>{if(!active||!subsystem||!component)return;onPartConfirmed({system:active.name,subsystem:subsystem.name,name:component.name,ref:component.ref,id:component.id});};
- const reset=()=>{setSystem(null);setSubsystem(null);setComponent(null);setHovered(null);setExpanded(false);};
+ const reset=()=>{setSystem(null);setSubsystem(null);setComponent(null);setHovered(null);};
  const contextConfirm=(e:MouseEvent,fn:()=>void)=>{e.preventDefault();fn();};
  return <section className="parts-explorer">
   <div className="parts-explorer-heading"><div><span className="garage-kicker">INTERACTIVE PARTS MAP</span><h2>{system?(subsystem?subsystem.name:system.name):'Select a vehicle system'}</h2><p>{vehicle.make} {vehicle.model} {vehicle.generation||''} · {vehicle.year||vehicle.years} · {vehicle.engine||'Engine not specified'}</p></div><span className="map-demo-label">CATALOGUE PREVIEW</span></div>
