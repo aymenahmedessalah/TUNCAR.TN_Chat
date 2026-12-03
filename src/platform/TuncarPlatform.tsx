@@ -44,7 +44,7 @@ export default function TuncarPlatform(){
   const Metric=({label,value,note,icon:Icon,up=true}:any)=><div className="metric-card"><div className="metric-label"><Icon size={14}/>{label}</div><div className="metric-value">{value}</div><div className="metric-note">{up?<ArrowUpRight size={12}/>:<ArrowDownRight size={12}/>} {note}</div></div>;
   const PriceTag=({signal}:any)=><span className={'price-tag '+(signal==='best'?'tag-best':signal==='low'?'tag-low':signal==='high'?'tag-high':signal==='normal'?'tag-normal':'tag-unknown')}>{priceLabel(signal)}</span>;
   return <div className={'tn-app '+(rtl?'rtl':'')} dir={rtl?'rtl':'ltr'}>
-    <header className="topbar"><div className="brand"><span className="brand-mark"><Wrench size={19}/></span><span>TUNCAR<em>.TN</em></span></div>
+    <header className="topbar"><button type="button" className="brand brand-home" onClick={()=>go('home')} aria-label="TUNCAR.TN home"><span className="brand-mark"><Wrench size={19}/></span><span>TUNCAR<em>.TN</em></span></button>
       <div className="top-actions">
         <select className="select-compact" value={lang} onChange={e=>setLang(e.target.value as Lang)} aria-label="Language"><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select>
         <select className="select-compact" value={currency} onChange={e=>setCurrency(e.target.value as Currency)} aria-label="Currency"><option>TND</option><option>EUR</option><option>USD</option></select>
