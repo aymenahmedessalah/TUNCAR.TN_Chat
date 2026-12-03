@@ -28,6 +28,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .tn-app { min-height: 100vh; color: var(--ink); }
 .topbar { height: 70px; background: #fff; border-bottom: 1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:0 4.5%; position:sticky; top:0; z-index:20; }
 .brand { display:flex; align-items:center; gap:10px; font:800 22px Manrope,sans-serif; letter-spacing:-1px; color:var(--navy); }
+.brand-home { border:0; padding:0; background:transparent; cursor:pointer; text-align:inherit; }
+.brand-home:focus-visible { outline:2px solid var(--teal); outline-offset:5px; border-radius:6px; }
 .brand-mark { width:34px;height:34px;border-radius:10px;background:var(--teal);color:white;display:grid;place-items:center; }
 .brand em { color:var(--teal);font-style:normal; }
 .top-actions { display:flex; align-items:center; gap:10px; }
