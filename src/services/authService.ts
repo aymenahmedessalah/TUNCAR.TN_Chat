@@ -35,7 +35,7 @@ export const saveUserToDb = (userData: Omit<UserProfile, 'id'>): UserProfile => 
 // تسجيل الدخول بالـ username
 export const loginUser = (username: string): UserProfile => {
   const users = getUsersDb();
-  const user = users.find(u => u.username.toLowerCase() === username.trim().toLowerCase());
+  const user = users.find(u => u.username?.toLowerCase() === username.trim().toLowerCase());
   
   if (!user) {
     throw new Error('اسم المستخدم غير موجود في قاعدة بيانات النظام.');
