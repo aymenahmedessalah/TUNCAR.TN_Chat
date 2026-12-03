@@ -356,3 +356,49 @@ end;
 $$;
 revoke all on function public.seller_update_order_status(uuid,public.order_status) from public;
 grant execute on function public.seller_update_order_status(uuid,public.order_status) to authenticated;
+
+
+-- Security hardening and catalogue administration.
+revoke update on public.profiles from authenticated;
+grant update(display_name,phone,governorate) on public.profiles to authenticated;
+
+drop policy if exists "seller update own draft listings" on public.seller_listings;
+create policy "seller update own nonpublished listings" on public.seller_listings for update
+using (seller_id=(select auth.uid()) and status in ('draft','pending_review','paused'))
+with check (seller_id=(select auth.uid()) and status in ('draft','pending_review','paused'));
+create policy "catalog admins manage listings" on public.seller_listings for all
+using (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]))
+with check (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]));
+
+create policy "catalog admins manage makes" on public.vehicle_makes for all
+using (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]))
+with check (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]));
+create policy "catalog admins manage models" on public.vehicle_models for all
+using (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]))
+with check (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]));
+create policy "catalog admins manage generations" on public.vehicle_generations for all
+using (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]))
+with check (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]));
+create policy "catalog admins manage engines" on public.vehicle_engines for all
+using (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]))
+with check (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]));
+create policy "catalog admins manage categories" on public.part_categories for all
+using (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]))
+with check (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]));
+create policy "catalog admins manage parts" on public.parts for all
+using (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]))
+with check (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]));
+create policy "catalog admins manage part fitments" on public.part_fitments for all
+using (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]))
+with check (public.has_role(array['owner','super_admin','catalog_admin']::public.app_role[]));
+
+-- Public listing images; uploads are restricted to a seller's own folder.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('listing-images','listing-images',true,5242880,array['image/jpeg','image/png','image/webp'])
+on conflict(id) do update set public=true,file_size_limit=5242880,allowed_mime_types=array['image/jpeg','image/png','image/webp'];
+create policy "public read listing images" on storage.objects for select
+using (bucket_id='listing-images');
+create policy "seller upload own listing images" on storage.objects for insert to authenticated
+with check (bucket_id='listing-images' and (storage.foldername(name))[1]=(select auth.uid())::text and public.has_role(array['seller']::public.app_role[]));
+create policy "seller delete own listing images" on storage.objects for delete to authenticated
+using (bucket_id='listing-images' and (storage.foldername(name))[1]=(select auth.uid())::text and public.has_role(array['seller']::public.app_role[]));
