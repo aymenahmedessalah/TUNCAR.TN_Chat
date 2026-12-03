@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import VehicleSelector, { type Vehicle } from './VehicleSelector';
 import PartsExplorer from './PartsExplorer';
 import {
-  ArrowDownRight, ArrowUpRight, BadgeCheck, Banknote, CarFront, Check, LogIn, Package,
+  ArrowDownRight, ArrowRight, ArrowUpRight, BadgeCheck, Banknote, CarFront, Check, LogIn, Package,
   Search, ShieldCheck, ShoppingBag, Truck, Users, Wallet, Wrench, X
 } from 'lucide-react';
 
@@ -48,7 +48,7 @@ export default function TuncarPlatform(){
       <div className="top-actions">
         <select className="select-compact" value={lang} onChange={e=>setLang(e.target.value as Lang)} aria-label="Language"><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select>
         <select className="select-compact" value={currency} onChange={e=>setCurrency(e.target.value as Currency)} aria-label="Currency"><option>TND</option><option>EUR</option><option>USD</option></select>
-        <button className="top-link" onClick={()=>go('catalog')}>{selectedVehicle?selectedVehicle.model:'Choose car'}</button><button className="top-link" onClick={()=>go('orders')}>{t.orders}</button>
+        <button className="top-link" onClick={()=>go('catalog')}>{selectedVehicle?selectedVehicle.model:'Choose car'}</button><button className="top-link" onClick={()=>go('orders')}>{t.orders}</button><button className="top-link owner-demo-link" onClick={()=>go('owner')}>Owner demo</button>
         <button className="primary-btn" onClick={()=>setShowLogin(true)}><LogIn size={15}/>{t.login}</button>
       </div>
     </header>
