@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Info, MousePointer2, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Info, MousePointer2 } from 'lucide-react';
 import type { Vehicle } from './VehicleSelector';
 
 type PartNode={id:string;name:string;description:string;children:{id:string;name:string;description:string;components:{id:string;name:string;ref:string;description:string}[]}[]};
@@ -7,6 +7,7 @@ const systems:PartNode[]=[
  {id:'engine',name:'Engine',description:'Engine assembly, lubrication, cooling and air intake.',children:[
   {id:'cooling',name:'Cooling system',description:'Coolant circulation and engine temperature control.',components:[{id:'water-pump',name:'Water pump',ref:'03C 121 004 J',description:'Circulates coolant through the engine and radiator.'},{id:'thermostat',name:'Thermostat',ref:'03C 121 110',description:'Controls coolant flow according to temperature.'},{id:'radiator',name:'Radiator',ref:'Sample reference',description:'Transfers heat from engine coolant to ambient air.'}]},
   {id:'air-intake',name:'Air intake',description:'Air filtration and intake path.',components:[{id:'air-filter',name:'Air filter',ref:'03C 129 620',description:'Filters incoming air.'},{id:'intake-manifold',name:'Intake manifold',ref:'Sample reference',description:'Distributes intake air to cylinders.'}]},
+  {id:'engine-mounting',name:'Engine mounting',description:'Mounts and supports the engine assembly.',components:[{id:'engine-mount-right',name:'Right engine mount',ref:'5K0 199 262',description:'Supports the engine and isolates vibration.'}]},
   {id:'lubrication',name:'Lubrication',description:'Oil circulation and filtration.',components:[{id:'oil-filter',name:'Oil filter',ref:'03C 115 561 H',description:'Removes contaminants from engine oil.'}]}
  ]},
  {id:'brakes',name:'Braking system',description:'Hydraulic and friction components for vehicle braking.',children:[
@@ -24,11 +25,10 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
  const [component,setComponent]=useState<PartNode['children'][number]['components'][number]|null>(null);
  const [hovered,setHovered]=useState<string|null>(null);
  const hoverTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
- const [expanded,setExpanded]=useState(false);
  const active=useMemo(()=>systems.find(s=>s.id===system?.id)||null,[system]);
  const startHover=(id:string)=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);setHovered(null);hoverTimer.current=setTimeout(()=>setHovered(id),2000);};
  const stopHover=()=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);};
- const chooseSystem=(node:PartNode)=>{stopHover();setSystem(node);setSubsystem(null);setComponent(null);setExpanded(false);};
+ const chooseSystem=(node:PartNode)=>{stopHover();setSystem(node);setSubsystem(null);setComponent(null);};
  const confirmComponent=()=>{if(!active||!subsystem||!component)return;onPartConfirmed({system:active.name,subsystem:subsystem.name,name:component.name,ref:component.ref,id:component.id});};
  const reset=()=>{setSystem(null);setSubsystem(null);setComponent(null);setHovered(null);setExpanded(false);};
  const contextConfirm=(e:MouseEvent,fn:()=>void)=>{e.preventDefault();fn();};
