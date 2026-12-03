@@ -56,7 +56,7 @@ export const registerUser = (userData: {
   role: UserProfile['role'];
 }): UserProfile => {
   const users = getUsersDb();
-  const exists = users.some(u => u.username.toLowerCase() === userData.username.trim().toLowerCase());
+  const exists = users.some(u => u.username?.toLowerCase() === userData.username.trim().toLowerCase());
   
   if (exists) {
     throw new Error('اسم المستخدم مستخدم مسبقاً.');
