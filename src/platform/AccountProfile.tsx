@@ -30,7 +30,7 @@ export default function AccountProfile({ open, onClose }: Props) {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!supabase) return;
-    if (name.trim().length < 2 || phone.trim().replace(/[\\s()+.-]/g, '').length < 8) {
+    if (name.trim().length < 2 || phone.trim().replace(/[\s()+.-]/g, '').length < 8) {
       setError(t('auth.phoneError'));
       return;
     }
