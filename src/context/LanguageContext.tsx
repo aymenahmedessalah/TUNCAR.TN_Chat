@@ -307,6 +307,8 @@ const messages: Record<string, Record<Language, string>> = {
   'platform.fit.engineMount': { en:'Golf VI · selected engines', fr:'Golf VI · motorisations sélectionnées', ar:'Golf VI · محركات محددة' },
   'vehicle.fuel.unknown': { en:'Unknown fuel', fr:'Carburant inconnu', ar:'وقود غير معروف' },
   'vehicle.transmission.other': { en:'Other transmission', fr:'Autre transmission', ar:'ناقل حركة آخر' },
+  'vehicle.transmission.unknown': { en:'Unknown transmission', fr:'Transmission inconnue', ar:'ناقل حركة غير معروف' },
+  'platform.orderRef': { en:'Demo order', fr:'Commande de démonstration', ar:'طلب تجريبي' },
   'currency.unavailable': { en:'Live exchange rates unavailable. Prices are shown in TND.', fr:'Taux de change indisponibles. Les prix sont affichés en TND.', ar:'أسعار الصرف المباشرة غير متاحة. الأسعار معروضة بالدينار التونسي.' },
   'currency.updated': { en:'Rates updated', fr:'Taux mis à jour', ar:'تم تحديث أسعار الصرف' },
   'currency.base': { en:'Prices are stored in Tunisian dinars (TND).', fr:'Les prix sont enregistrés en dinars tunisiens (TND).', ar:'تُخزّن الأسعار بالدينار التونسي (TND).' },
