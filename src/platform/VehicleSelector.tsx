@@ -24,6 +24,8 @@ export default function VehicleSelector({onSelect}:{onSelect:(v:Vehicle)=>void;s
  const {t}=useLanguage();
  const stepLabel=(s:StepKey)=>t('vehicle.'+s);
  const [step,setStep]=useState(0);const [chosen,setChosen]=useState<Partial<Vehicle>>({});const [query,setQuery]=useState('');
+ const detailsOptions=[{label:t('vehicle.petrolManual'),fuel:'Petrol',transmission:'Manual'},{label:t('vehicle.petrolAuto'),fuel:'Petrol',transmission:'Automatic'},{label:t('vehicle.dieselManual'),fuel:'Diesel',transmission:'Manual'},{label:t('vehicle.dieselAuto'),fuel:'Diesel',transmission:'Automatic'},{label:t('vehicle.hybridOther'),fuel:'Hybrid',transmission:'Other'},{label:t('vehicle.notSure'),fuel:'Unknown',transmission:'Unknown'}];
+ const detailsLabel=(fuel?:string,transmission?:string)=>{const key=fuel==='Petrol'?(transmission==='Manual'?'vehicle.petrolManual':'vehicle.petrolAuto'):fuel==='Diesel'?(transmission==='Manual'?'vehicle.dieselManual':'vehicle.dieselAuto'):fuel==='Hybrid'?'vehicle.hybridOther':'vehicle.notSure';return fuel?t(key):'';};
  const steps:StepKey[]=['brand','model','generation','year','engine','details'];
  const models=useMemo(()=>vehicleOptions.filter(v=>v.make===chosen.make),[chosen.make]);
  const options=useMemo(()=>{
@@ -32,7 +34,7 @@ export default function VehicleSelector({onSelect}:{onSelect:(v:Vehicle)=>void;s
   if(step===2)return models.filter(v=>v.model===chosen.model).map(v=>v.generation||'Standard');
   if(step===3){const v=models.find(x=>x.model===chosen.model&&x.generation===chosen.generation);const [a,b]=(v?.years||'2010–2020').split('–').map(Number);return Array.from({length:b-a+1},(_,i)=>String(b-i));}
   if(step===4)return sampleEngines[chosen.make||'']||[t('vehicle.fallbackPetrol'),t('vehicle.fallbackDiesel'),t('vehicle.fallbackOther')];
-  return [t('vehicle.petrolManual'),t('vehicle.petrolAuto'),t('vehicle.dieselManual'),t('vehicle.dieselAuto'),t('vehicle.hybridOther'),t('vehicle.notSure')];
+  return detailsOptions.map(option=>option.label);
  },[step,models,chosen,t]);
  const currentValue=step===0?chosen.make:step===1?chosen.model:step===2?chosen.generation:step===3?chosen.year:step===4?chosen.engine:[chosen.fuel,chosen.transmission].filter(Boolean).join(' · ');
  const applyChoice=(base:Partial<Vehicle>,value:string):Partial<Vehicle>=>{
@@ -42,7 +44,7 @@ export default function VehicleSelector({onSelect}:{onSelect:(v:Vehicle)=>void;s
   if(step===2){const v=models.find(x=>x.model===chosen.model&&x.generation===value);return {...next,generation:value,id:v?.id,years:v?.years,image:v?.image,category:v?.category};}
   if(step===3)return {...next,year:value};
   if(step===4)return {...next,engine:value};
-  const [fuel,transmission]=value.split(' · ');return {...next,fuel,transmission};
+  const detail=detailsOptions.find(option=>option.label===value);return {...next,fuel:detail?.fuel||'Unknown',transmission:detail?.transmission||'Unknown'};
  };
  const choose=(value:string)=>{
   const next=applyChoice(chosen,value);setChosen(next);setQuery('');
@@ -60,7 +62,7 @@ export default function VehicleSelector({onSelect}:{onSelect:(v:Vehicle)=>void;s
    <label className="wizard-search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('vehicle.search')+' '+stepLabel(steps[step]).toLowerCase()+'…'}/></label>
    <div className="wizard-options">{filtered.map(value=><button key={value} onClick={()=>choose(value)} className={'wizard-option '+(currentValue===value?'chosen':'')}><span className="wizard-option-icon">{step===0?value.slice(0,2).toUpperCase():step===3?value:step===5?'⚙':'›'}</span><span><strong>{value}</strong><small>{step===0?t('vehicle.manufacturer'):step===1?t('vehicle.modelFamily'):step===2?t('vehicle.platform'):step===3?t('vehicle.modelYear'):step===4?t('vehicle.engineVerify'):t('vehicle.fuelGearbox')}</small></span>{currentValue===value&&<Check size={18}/>}</button>)}</div>
    <div className="wizard-hint"><Check size={14}/> {t('vehicle.autoAdvance')}</div>
-  </div><aside className="wizard-confirm-panel"><div className="wizard-preview-car" style={{backgroundImage:chosen.image?'linear-gradient(0deg,rgba(9,28,32,.8),transparent),url('+chosen.image+')':undefined}}><span>{t('vehicle.yourVehicle')}</span><strong>{[chosen.make,chosen.model,chosen.generation].filter(Boolean).join(' ')||t('vehicle.notSelected')}</strong></div><div className="wizard-summary"><span>{t('vehicle.summary')}</span>{steps.map(s=>{const val=s==='brand'?chosen.make:s==='model'?chosen.model:s==='generation'?chosen.generation:s==='year'?chosen.year:s==='engine'?chosen.engine:[chosen.fuel,chosen.transmission].filter(Boolean).join(' · ');return <div className="wizard-summary-line" key={s}><small>{stepLabel(s)}</small><b>{val||'—'}</b></div>;})}</div><div className="wizard-actions">{step>0&&<button className="ghost-btn" onClick={()=>setStep(step-1)}><ChevronLeft size={15}/> {t('vehicle.back')}</button>}<button className="ghost-btn" onClick={reset}>{t('vehicle.reset')}</button></div><small className="wizard-touch-note">{t('vehicle.noConfirm')}</small></aside></div>
+  </div><aside className="wizard-confirm-panel"><div className="wizard-preview-car" style={{backgroundImage:chosen.image?'linear-gradient(0deg,rgba(9,28,32,.8),transparent),url('+chosen.image+')':undefined}}><span>{t('vehicle.yourVehicle')}</span><strong>{[chosen.make,chosen.model,chosen.generation].filter(Boolean).join(' ')||t('vehicle.notSelected')}</strong></div><div className="wizard-summary"><span>{t('vehicle.summary')}</span>{steps.map(s=>{const val=s==='brand'?chosen.make:s==='model'?chosen.model:s==='generation'?chosen.generation:s==='year'?chosen.year:s==='engine'?chosen.engine:detailsLabel(chosen.fuel,chosen.transmission);return <div className="wizard-summary-line" key={s}><small>{stepLabel(s)}</small><b>{val||'—'}</b></div>;})}</div><div className="wizard-actions">{step>0&&<button className="ghost-btn" onClick={()=>setStep(step-1)}><ChevronLeft size={15}/> {t('vehicle.back')}</button>}<button className="ghost-btn" onClick={reset}>{t('vehicle.reset')}</button></div><small className="wizard-touch-note">{t('vehicle.noConfirm')}</small></aside></div>
   <div className="wizard-footnote">{t('vehicle.disclaimer')}</div>
  </section>;
 }
