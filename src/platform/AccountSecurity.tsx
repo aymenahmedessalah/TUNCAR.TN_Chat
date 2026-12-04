@@ -131,9 +131,9 @@ export default function AccountSecurity({ open, onClose }: Props) {
         <label className="muted">{t('security.code')}<input className="field" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000"/></label>
         <button className="primary-btn" disabled={busy || code.length !== 6 || !challengeId} onClick={() => void verify()}>{busy ? t('common.loading') : t('security.verify')}</button>
       </div> : <div style={{ display: 'grid', gap: 14, marginTop: 18 }}>
-        {factors.length > 0 ? <div className="notice"><ShieldCheck size={16}/> Authenticator is enabled on this account.</div> : qrCode ? <div style={{ display: 'grid', gap: 10 }}>
-          <p className="muted"">1. {t('security.scan')}</p>
-          <div style={{ background: '#fff', padding: 12, borderRadius: 12, width: 'fit-content', margin: '0 auto' }}><img src={qrCode} alt="Authenticator setup QR code" style={{ width: 190, height: 190 }}/></div>
+        {factors.length > 0 ? <div className="notice"><ShieldCheck size={16}/> {t('security.enabled')}</div> : qrCode ? <div style={{ display: 'grid', gap: 10 }}>
+          <p className="muted">1. {t('security.scan')}</p>
+          <div style={{ background: '#fff', padding: 12, borderRadius: 12, width: 'fit-content', margin: '0 auto' }}><img src={qrCode} alt={t("security.qrAlt")} style={{ width: 190, height: 190 }}/></div>
           <details><summary>{t('security.noScan')}</summary><p className="muted" style={{ overflowWrap: 'anywhere' }}>{t('security.manualKey')} <strong>{secret}</strong></p></details>
           <label className="muted">2. {t('security.code')}<input className="field" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000"/></label>
           <button className="primary-btn" disabled={busy || code.length !== 6} onClick={() => void finishEnrollment()}>{busy ? t('common.loading') : t('security.enable')}</button>
