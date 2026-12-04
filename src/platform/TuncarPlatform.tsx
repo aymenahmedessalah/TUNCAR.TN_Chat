@@ -36,7 +36,7 @@ export default function TuncarPlatform(){
   const isOwner = profile?.role === 'owner' || profile?.role === 'super_admin';
   const [confirmed,setConfirmed]=useState(false);
   const [filter,setFilter]=useState('all'); const t=copy[lang]; const rtl=lang==='ar';
-  const compatibleProducts=useMemo(()=>selectedVehicle?.id==='golf6' && /1\.2\s*(tsi|tfsi)/i.test(selectedVehicle.engine||'')?products.filter(p=>p.fit.includes('Golf VI')):[],[selectedVehicle]);
+  const compatibleProducts=useMemo(()=>selectedVehicle?.id==='golf6' && /1\.2\s*(tsi|tfsi)|\bCBZ[ABC]\b/i.test(selectedVehicle.engine||'')?products.filter(p=>p.fit.includes('Golf VI')):[],[selectedVehicle]);
   const partProductIds:Record<string,number[]>={'water-pump':[1,7,8],'brake-discs':[2],'alternator':[3],'oil-filter':[5],'engine-mount-right':[6]};
   const partProducts=useMemo(()=>selectedPart?compatibleProducts.filter(p=>(partProductIds[selectedPart.id]||[]).includes(p.id)):[],[compatibleProducts,selectedPart]);
   const filtered=useMemo(()=>partProducts.filter(p=>(filter==='all'||p.condition===filter)&&(!query||[p.name,p.ref,p.brand,p.fit,...(p.oem||[]),...(p.fitments||[])].some(s=>s.toLowerCase().includes(query.toLowerCase())))),[partProducts,filter,query]);
