@@ -46,8 +46,8 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
   <div className="parts-breadcrumb">{crumb('Vehicle map',reset)}<ChevronRight size={14}/>{active&&<>{crumb('Systems',()=>{setSystemId(null);setSubsystemId(null);setComponentId(null);})}<ChevronRight size={14}/>{crumb(active.name,()=>{setSubsystemId(null);setComponentId(null);})}</>}{subsystem&&<>{crumb(subsystem.name,()=>setComponentId(null))}{component&&<><ChevronRight size={14}/><span>{component.name}</span></>}</>}</div>
   <div className="parts-map-toolbar"><div><strong>{mapTitle}</strong><small>{!active?'Select a highlighted zone or use the system index.':!subsystem?'Choose a subassembly in the diagram.':'Select a numbered part to inspect its details.'}</small></div>{subsystem&&<label className="parts-map-search"><Search size={14}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a component…"/></label>}</div>
   <div className="parts-map-workspace">
-   <div className="parts-map-canvas">
-    <div className="map-canvas-topline"><span>{vehicle.make.toUpperCase()} · {vehicle.model.toUpperCase()}</span><span>SCHEMATIC VIEW · NOT OEM EXPLODED DATA</span></div>
+   <div className="parts-map-canvas jarvis-canvas">
+    <div className="hud-grid" aria-hidden="true"/><div className="hud-scanline" aria-hidden="true"/><div className="hud-corner hud-corner-tl"/><div className="hud-corner hud-corner-tr"/><div className="hud-corner hud-corner-bl"/><div className="hud-corner hud-corner-br"/><div className="map-canvas-topline"><span><i className="hud-live-dot"/> VEHICLE INTERFACE / {vehicle.make.toUpperCase()} · {vehicle.model.toUpperCase()}</span><span>TACTICAL VIEW · ILLUSTRATIVE DATA</span></div><div className="hud-coordinate hud-coordinate-left">X: 04.82<br/>Y: 12.06<br/>Z: 00.34</div><div className="hud-coordinate hud-coordinate-right">TUNCAR<br/>SYSTEM MAP<br/>V 1.0</div>
     <svg className="parts-car-outline" viewBox="0 0 760 390" role="img" aria-label="Top-down vehicle schematic with interactive component zones">
      <defs>
       <linearGradient id="tuncarBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#143a48" stopOpacity=".72"/><stop offset="100%" stopColor="#071c2b" stopOpacity=".9"/></linearGradient>
@@ -55,9 +55,9 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
      </defs>
      <path d="M160 188 Q175 88 265 66 L495 66 Q585 88 605 188 L605 244 Q585 330 495 344 L265 344 Q175 330 160 244Z" fill="url(#tuncarBody)" stroke="#54d8e8" strokeWidth="2" filter="url(#hudGlow)"/>
      <path d="M250 92 Q380 76 510 92 L552 175 L208 175Z" fill="#0c3040" fillOpacity=".7" stroke="#3aaebe" strokeWidth="1.5"/>
-     <path d="M208 215 L552 215 L510 315 Q380 332 250 315Z" fill="#9db8ae" stroke="#6f9388" strokeWidth="2"/>
+     <path d="M208 215 L552 215 L510 315 Q380 332 250 315Z" fill="#0c3040" fillOpacity=".7" stroke="#3aaebe" strokeWidth="1.5"/>
      <path d="M285 181 L475 181 L475 211 L285 211Z" fill="#164252" stroke="#4bc5d4"/>
-     <rect x="90" y="115" width="70" height="80" rx="17" fill="#06131f" stroke="#3aaebe" strokeWidth="2"/><rect x="90" y="230" width="70" height="80" rx="17" fill="#263b42"/>
+     <rect x="90" y="115" width="70" height="80" rx="17" fill="#06131f" stroke="#3aaebe" strokeWidth="2"/><rect x="90" y="230" width="70" height="80" rx="17" fill="#06131f" stroke="#3aaebe" strokeWidth="2"/>
      <rect x="605" y="115" width="70" height="80" rx="17" fill="#263b42"/><rect x="605" y="230" width="70" height="80" rx="17" fill="#263b42"/>
      <path d="M380 80V330" stroke="#3aaebe" strokeDasharray="5 7" opacity=".7"/>
      <path d="M190 195H570 M210 55H550 M210 355H550" stroke="#2b91a4" strokeDasharray="3 8" opacity=".65"/>
