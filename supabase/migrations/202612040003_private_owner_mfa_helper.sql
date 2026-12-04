@@ -1,4 +1,17 @@
 -- Keep the owner-role lookup outside the exposed public Data API schema.
+do $$
+declare target_table record;
+begin
+  for target_table in
+    select tablename from pg_tables
+    where schemaname = 'public' and rowsecurity = true
+  loop
+    execute format('drop policy if exists owner_mfa_required on public.%I', target_table.tablename);
+  end loop;
+end;
+$$;
+
+drop function if exists public.is_privileged_user();
 create schema if not exists private;
 revoke all on schema private from public, anon;
 grant usage on schema private to authenticated;
@@ -20,7 +33,6 @@ as $$
 $$;
 revoke all on function private.is_privileged_user() from public, anon;
 grant execute on function private.is_privileged_user() to authenticated;
-drop function if exists public.is_privileged_user();
 
 do $$
 declare target_table record;
@@ -29,7 +41,6 @@ begin
     select tablename from pg_tables
     where schemaname = 'public' and rowsecurity = true
   loop
-    execute format('drop policy if exists owner_mfa_required on public.%I', target_table.tablename);
     execute format(
       'create policy owner_mfa_required on public.%I as restrictive for all to authenticated using ((not private.is_privileged_user()) or ((select auth.jwt()->>''aal'') = ''aal2'')) with check ((not private.is_privileged_user()) or ((select auth.jwt()->>''aal'') = ''aal2''))',
       target_table.tablename
