@@ -8,7 +8,7 @@ type Counts = { users: number; activeListings: number; orders: number; parts: nu
 
 export default function OwnerDashboard() {
   const { profile } = useSupabaseAuth();
-  const {t}=useLanguage();
+  const {t,lang}=useLanguage();
   const [counts, setCounts] = useState<Counts | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -68,7 +68,7 @@ export default function OwnerDashboard() {
     <div className="page-title"><div><h1>{t('owner.title')}</h1><p>{t('owner.description')}</p></div><span className="status ok">{t('owner.authenticated')}</span></div>
     {error && <div className="notice" role="alert">{t('owner.loadError')}: {error}</div>}
     {loading ? <section className="panel">{t('common.loading')}</section> : <div className="metrics">
-      {metrics.map(item => <div className="metric-card" key={item.label}><div className="metric-label"><item.icon size={14}/>{item.label}</div><div className="metric-value">{counts ? item.value?.toLocaleString() : '—'}</div><div className="metric-note">{t('owner.live')}</div></div>)}
+      {metrics.map(item => <div className="metric-card" key={item.label}><div className="metric-label"><item.icon size={14}/>{item.label}</div><div className="metric-value">{counts ? item.value?.toLocaleString(lang==='ar'?'ar-TN':lang==='fr'?'fr-TN':'en-TN') : '—'}</div><div className="metric-note">{t('owner.live')}</div></div>)}
     </div>}
     <section className="panel" style={{ marginTop: 16 }}>
       <h3>{t('owner.readiness')}</h3>
