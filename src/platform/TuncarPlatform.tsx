@@ -51,7 +51,7 @@ export default function TuncarPlatform(){
       <div className="top-actions">
         <select className="select-compact" value={lang} onChange={e=>setLang(e.target.value as Lang)} aria-label="Language"><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select>
         <select className="select-compact" value={currency} onChange={e=>setCurrency(e.target.value as Currency)} aria-label="Currency"><option>TND</option><option>EUR</option><option>USD</option></select>
-        <button className="top-link" onClick={()=>go('catalog')}>{selectedVehicle?selectedVehicle.model:'Choose car'}</button><button className="top-link" onClick={()=>go('orders')}>{t.orders}</button>{isOwner&&<button className="top-link owner-demo-link" onClick={()=>go('owner')}>{t.owner}</button>}
+        <button className="top-link" onClick={()=>go('catalog')}>{selectedVehicle?selectedVehicle.model:'Choose car'}</button><button className="top-link" onClick={()=>go('seller')}>Sell parts</button><button className="top-link" onClick={()=>go('orders')}>{t.orders}</button>{isOwner&&<button className="top-link owner-demo-link" onClick={()=>go('owner')}>{t.owner}</button>}
         {user ? <><span className="top-link account-name">{profile?.display_name || user.email}</span><button className="ghost-btn" onClick={()=>{void signOut().catch(error=>alert(error instanceof Error?error.message:'Sign out failed.'));}}>Sign out</button></> : <button className="primary-btn" onClick={()=>setShowLogin(true)}><LogIn size={15}/>{t.login}</button>}
       </div>
     </header>
