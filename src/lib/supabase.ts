@@ -1,11 +1,30 @@
-import { createClient } from '@supabase/supabase-js';
+type SupabaseClient = {
+  auth: {
+    getSession: () => Promise<{ data: { session: AuthSession | null }; error: Error | null }>;
+    onAuthStateChange: (callback: (event: string, session: AuthSession | null) => void) => { data: { subscription: { unsubscribe: () => void } } };
+    signOut: () => Promise<{ error: Error | null }>;
+    signUp: (args: Record<string, unknown>) => Promise<{ data: { session: AuthSession | null }; error: Error | null }>;
+    signInWithPassword: (args: { email: string; password: string }) => Promise<{ error: Error | null }>;
+  };
+  from: (table: string) => any;
+};
+
+export type AuthUser = { id: string; email?: string };
+export type AuthSession = { user: AuthUser; access_token: string };
+
+declare global {
+  interface Window {
+    supabase?: { createClient: (url: string, key: string, options?: Record<string, unknown>) => SupabaseClient };
+  }
+}
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const createClient = typeof window !== 'undefined' ? window.supabase?.createClient : undefined;
 
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey);
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey && createClient);
 
-export const supabase = isSupabaseConfigured
+export const supabase = isSupabaseConfigured && createClient
   ? createClient(supabaseUrl, supabasePublishableKey, {
       auth: {
         autoRefreshToken: true,
