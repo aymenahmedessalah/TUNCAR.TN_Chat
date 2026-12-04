@@ -32,7 +32,7 @@ export default function CustomerOrders({ lang='en', formatMoney, onLogin }: { la
   const [error,setError] = useState('');
   const [downloading,setDownloading] = useState<string|null>(null);
   const load = useCallback(async () => {
-    if (!user) { setOrders([]); setLoading(false); return; }
+    if (!supabase || !user) { setOrders([]); setLoading(false); return; }
     setLoading(true); setError('');
     const {data: rows,error: orderError} = await supabase.from('orders').select('*').eq('buyer_id',user.id).order('created_at',{ascending:false});
     if (orderError) { setError(orderError.message); setLoading(false); return; }
@@ -56,6 +56,7 @@ export default function CustomerOrders({ lang='en', formatMoney, onLogin }: { la
   const statusLabel = (status:string) => (t.status as Record<string,string>)[status] || status;
   const stepIndex = (status:string) => statusOrder.indexOf(status);
   const downloadInvoice = async (invoice:InvoiceRow) => {
+    if (!supabase) return;
     setDownloading(invoice.id);
     const {data,error:signError} = await supabase.storage.from('order-invoices').createSignedUrl(invoice.storage_path,60);
     setDownloading(null);
