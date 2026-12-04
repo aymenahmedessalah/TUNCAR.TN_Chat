@@ -402,3 +402,31 @@ create policy "seller upload own listing images" on storage.objects for insert t
 with check (bucket_id='listing-images' and (storage.foldername(name))[1]=(select auth.uid())::text and public.has_role(array['seller']::public.app_role[]));
 create policy "seller delete own listing images" on storage.objects for delete to authenticated
 using (bucket_id='listing-images' and (storage.foldername(name))[1]=(select auth.uid())::text and public.has_role(array['seller']::public.app_role[]));
+
+
+-- Explicit Data API privileges for this project. RLS remains the row-level boundary.
+grant usage on schema public to anon, authenticated;
+grant select on public.vehicle_makes, public.vehicle_models, public.vehicle_generations,
+  public.vehicle_engines, public.part_categories, public.parts, public.part_fitments,
+  public.seller_listings, public.listing_fitments, public.listing_media
+to anon, authenticated;
+grant select, update(display_name, phone, governorate) on public.profiles to authenticated;
+grant select, insert, update, delete on public.seller_listings, public.listing_fitments,
+  public.listing_media, public.seller_applications to authenticated;
+grant select on public.orders, public.order_items, public.order_events to authenticated;
+grant insert on public.order_events to authenticated;
+revoke insert, update, delete on public.orders from anon, authenticated;
+revoke insert, update, delete on public.order_items from anon, authenticated;
+revoke all on function public.set_updated_at() from public, anon, authenticated;
+revoke all on function public.handle_new_user() from public, anon, authenticated;
+revoke all on function public.has_role(public.app_role[]) from public;
+grant execute on function public.has_role(public.app_role[]) to anon, authenticated;
+revoke execute on function public.place_order(uuid,integer,uuid,text,text,text,text,numeric) from anon, public;
+grant execute on function public.place_order(uuid,integer,uuid,text,text,text,text,numeric) to authenticated;
+revoke execute on function public.seller_update_order_status(uuid,public.order_status) from anon, public;
+grant execute on function public.seller_update_order_status(uuid,public.order_status) to authenticated;
+drop policy if exists "profiles update self" on public.profiles;
+create policy "profiles update self" on public.profiles for update
+to authenticated
+using (id = (select auth.uid()) and not is_suspended)
+with check (id = (select auth.uid()) and not is_suspended);
