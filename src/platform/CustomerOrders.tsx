@@ -63,7 +63,7 @@ export default function CustomerOrders({ lang='en', formatMoney, onLogin }: { la
     window.open(data.signedUrl,'_blank','noopener,noreferrer');
   };
   if (!user) return <section className="panel empty-state"><h2>{t.title}</h2><p>{t.emptyHint}</p><button className="primary-btn" onClick={onLogin}>Sign in to view orders</button></section>;
-  return <section className="customer-orders" dir={lang==='ar'?'rtl':'ltr'}>
+  return <section className={'customer-orders '+(lang==='ar'?'rtl':'')} dir={lang==='ar'?'rtl':'ltr'}>
     <div className="orders-heading"><div><div className="eyebrow">TUNCAR · ACCOUNT</div><h1>{t.title}</h1><p>{t.subtitle}</p></div><button className="ghost-btn" onClick={()=>void load()} disabled={loading}><RefreshCw size={15}/>{t.refresh}</button></div>
     {loading?<div className="panel orders-message">{t.loading}</div>:error?<div className="notice orders-error">{t.failed} <small>{error}</small><button className="ghost-btn" onClick={()=>void load()}>{t.refresh}</button></div>:selected?
       <div className="order-detail-view">
