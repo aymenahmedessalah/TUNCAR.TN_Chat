@@ -52,7 +52,7 @@ export default function OwnerDashboard() {
   }, [profile?.role]);
 
   if (profile?.role !== 'owner' && profile?.role !== 'super_admin') {
-    return <section className="panel empty-state"><h2>Owner access required</h2><p className="muted">This workspace is restricted to accounts granted the owner or super-admin role.</p></section>;
+    return <section className="panel empty-state"><h2>{t('owner.accessRequired')}</h2><p className="muted">{t('owner.accessHelp')}</p></section>;
   }
 
   const metrics = [
@@ -65,18 +65,18 @@ export default function OwnerDashboard() {
   ];
 
   return <div>
-    <div className="page-title"><div><h1>Owner dashboard</h1><p>Live counts from the TUNCAR database. Financial analytics appear after real payments are integrated.</p></div><span className="status ok">Authenticated owner</span></div>
+    <div className="page-title"><div><h1>{t('owner.title')}</h1><p>{t('owner.description')}</p></div><span className="status ok">{t('owner.authenticated')}</span></div>
     {error && <div className="notice" role="alert">{t('owner.loadError')}: {error}</div>}
-    {loading ? <section className="panel">Loading live marketplace metrics…</section> : <div className="metrics">
-      {metrics.map(item => <div className="metric-card" key={item.label}><div className="metric-label"><item.icon size={14}/>{item.label}</div><div className="metric-value">{counts ? item.value?.toLocaleString() : '—'}</div><div className="metric-note">Live database count</div></div>)}
+    {loading ? <section className="panel">{t('common.loading')}</section> : <div className="metrics">
+      {metrics.map(item => <div className="metric-card" key={item.label}><div className="metric-label"><item.icon size={14}/>{item.label}</div><div className="metric-value">{counts ? item.value?.toLocaleString() : '—'}</div><div className="metric-note">{t('owner.live')}</div></div>)}
     </div>}
     <section className="panel" style={{ marginTop: 16 }}>
-      <h3>Platform readiness</h3>
+      <h3>{t('owner.readiness')}</h3>
       <div className="bar-list">
-        <div className="product-foot"><span>User authentication</span><span className="status ok">Connected</span></div>
-        <div className="product-foot"><span>Role-based access</span><span className="status ok">Database enforced</span></div>
-        <div className="product-foot"><span>Catalogue import</span><span className="status warn">Pending data source</span></div>
-        <div className="product-foot"><span>Payments and escrow</span><span className="status warn">Not connected</span></div>
+        <div className="product-foot"><span>{t('owner.authentication')}</span><span className="status ok">{t('owner.connected')}</span></div>
+        <div className="product-foot"><span>{t('owner.roleAccess')}</span><span className="status ok">{t('owner.enforced')}</span></div>
+        <div className="product-foot"><span>{t('owner.catalogueImport')}</span><span className="status warn">{t('owner.pending')}</span></div>
+        <div className="product-foot"><span>{t('owner.payments')}</span><span className="status warn">{t('owner.notConnected')}</span></div>
       </div>
     </section>
   </div>;
