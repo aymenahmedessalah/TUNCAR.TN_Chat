@@ -160,3 +160,32 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 @keyframes hudPulse{0%,100%{opacity:1;box-shadow:0 0 8px #5bf2d0}50%{opacity:.45;box-shadow:0 0 2px #5bf2d0}}
 @keyframes hudScan{0%{top:-20%;opacity:0}10%{opacity:1}90%{opacity:.6}100%{top:110%;opacity:0}}
 @media(max-width:600px){.hud-coordinate{font-size:6px}.hud-coordinate-left{left:6px}.hud-coordinate-right{right:6px}.jarvis-canvas .map-canvas-topline{font-size:6px}}
+
+/* Locale and currency support */
+.currency-rate-notice{margin:10px 0;font-size:11px}
+.currency-rate-meta{margin:6px 0 12px;text-align:right;color:#788781;font-size:10px}
+.currency-rate-meta a{color:var(--teal-dark);text-decoration:underline}
+.rtl .top-actions{direction:rtl}
+.rtl .page-title,.rtl .section-head,.rtl .parts-explorer-heading,.rtl .market-reveal-head{direction:rtl}
+.rtl .wizard-option,.rtl .wizard-step-heading,.rtl .wizard-summary-line,.rtl .map-index-row,.rtl .parts-map-toolbar,.rtl .parts-breadcrumb{direction:rtl;text-align:right}
+.rtl .wizard-summary-line b{text-align:left}
+.rtl .wizard-option{flex-direction:row-reverse}
+.rtl .wizard-option>svg{margin-right:auto;margin-left:0}
+.rtl .wizard-search,.rtl .parts-map-search,.rtl .search-card{direction:rtl}
+.rtl .wizard-search input,.rtl .parts-map-search input,.rtl .search-card input{direction:rtl;text-align:right}
+.rtl .wizard-actions,.rtl .form-row,.rtl .catalog-actions{direction:rtl}
+.rtl .wizard-preview-car,.rtl .garage-car-image,.rtl .garage-car-image>div{text-align:right}
+.rtl .garage-car-image>span{left:auto;right:12px}
+.rtl .garage-car-image>div{left:auto;right:15px}
+.rtl .selected-vehicle-strip{direction:rtl}
+.rtl .selected-vehicle-strip .ghost-btn{margin-left:0;margin-right:auto}
+.rtl .map-part-detail,.rtl .explorer-footer,.rtl .product-foot,.rtl .price-row{direction:rtl}
+.rtl .parts-map-sidebar .map-index-row{text-align:right}
+.rtl .timeline-step{direction:rtl;grid-template-columns:1fr 26px}
+.rtl .timeline-dot{grid-column:2}
+.rtl .timeline-step>div{grid-column:1;grid-row:1;text-align:right}
+.rtl .plan-card ul{padding-right:18px;padding-left:0}
+.rtl .modal{text-align:right}
+.rtl .modal-close{float:left}
+.rtl input,.rtl textarea,.rtl select{direction:rtl;text-align:right}
+@media(max-width:600px){.currency-rate-meta{text-align:start}.rtl .top-actions{flex-direction:row-reverse}}
