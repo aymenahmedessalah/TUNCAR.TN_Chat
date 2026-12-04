@@ -55,7 +55,7 @@ function VehicleSchematic({vehicle}:{vehicle:Vehicle}){
   <text x="380" y="378" textAnchor="middle" fill="#78dce8" fontSize="10" letterSpacing="2">{shape.label}</text>
  </svg>;
 }
-export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle;onPartConfirmed:(part:{system:string;subsystem:string;name:string;ref:string;id:string})=>void}){
+export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle;onPartConfirmed:(part:{system:string;subsystem:string;name:string;ref:string;id:string;systemId:string;subsystemId:string})=>void}){
  const {t}=useLanguage();
  const localized=(key:string,fallback:string)=>{const value=t(key);return value===key?fallback:value;};
  const sysName=(s:PartNode)=>localized('catalog.system.'+s.id,s.name);
@@ -75,11 +75,11 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
  const stopHover=()=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);setHovered(null);};
  const chooseSystem=(id:string)=>{stopHover();setSystemId(id);setSubsystemId(null);setComponentId(null);setSearch('');};
  const chooseSubsystem=(id:string)=>{setSubsystemId(id);setComponentId(null);setSearch('');};
- const confirmComponent=()=>{if(!active||!subsystem||!component)return;onPartConfirmed({system:active.name,subsystem:subsystem.name,name:component.name,ref:component.ref,id:component.id});};
+ const confirmComponent=()=>{if(!active||!subsystem||!component)return;onPartConfirmed({system:active.name,subsystem:subsystem.name,name:component.name,ref:component.ref,id:component.id,systemId:active.id,subsystemId:subsystem.id});};
  const reset=()=>{setSystemId(null);setSubsystemId(null);setComponentId(null);setSearch('');stopHover();};
  const crumb=(label:string,fn:()=>void)=><button onClick={fn}>{label}</button>;
  const mapTitle=!active?t('parts.systems'):!subsystem?t('parts.subassemblies'):t('parts.componentMap');
- const visibleComponents=subsystem?.components.filter(c=>(c.name+' '+c.ref).toLowerCase().includes(search.toLowerCase()))||[];
+ const visibleComponents=subsystem?.components.filter(c=>(partName(c)+' '+c.name+' '+c.ref).toLowerCase().includes(search.toLowerCase()))||[];
  return <section className="parts-explorer jarvis-explorer">
   <div className="parts-explorer-heading"><div><span className="garage-kicker">{t('parts.interactive')}</span><h2>{component?partName(component):subsystem?subName(subsystem):active?sysName(active):t('parts.explore')}</h2><p>{vehicle.make} {vehicle.model} {vehicle.generation||''} · {vehicle.year||vehicle.years} · {vehicle.engine||t('parts.engineNotSpecified')}</p></div><span className="map-demo-label"><i className="hud-live-dot"/> {t('parts.systemOnline')}</span></div>
   <div className="parts-breadcrumb">{crumb(t('parts.map'),reset)}<ChevronRight size={14}/>{active&&<>{crumb(t('parts.systems'),()=>{setSystemId(null);setSubsystemId(null);setComponentId(null);})}<ChevronRight size={14}/>{crumb(sysName(active),()=>{setSubsystemId(null);setComponentId(null);})}</>}{subsystem&&<>{crumb(subName(subsystem),()=>setComponentId(null))}{component&&<><ChevronRight size={14}/><span>{partName(component)}</span></>}</>}</div>
