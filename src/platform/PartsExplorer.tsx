@@ -41,33 +41,40 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
  const crumb=(label:string,fn:()=>void)=><button onClick={fn}>{label}</button>;
  const mapTitle=!active?'VEHICLE SYSTEMS':!subsystem?'SYSTEM SUBASSEMBLIES': 'COMPONENT MAP';
  const visibleComponents=subsystem?.components.filter(c=>(c.name+' '+c.ref).toLowerCase().includes(search.toLowerCase()))||[];
- return <section className="parts-explorer">
-  <div className="parts-explorer-heading"><div><span className="garage-kicker">INTERACTIVE PARTS MAP</span><h2>{component?component.name:subsystem?subsystem.name:active?active.name:'Explore your vehicle'}</h2><p>{vehicle.make} {vehicle.model} {vehicle.generation||''} · {vehicle.year||vehicle.years} · {vehicle.engine||'Engine not specified'}</p></div><span className="map-demo-label">ILLUSTRATIVE CATALOGUE MAP</span></div>
+ return <section className="parts-explorer jarvis-explorer">
+  <div className="parts-explorer-heading"><div><span className="garage-kicker">INTERACTIVE PARTS MAP</span><h2>{component?component.name:subsystem?subsystem.name:active?active.name:'Explore your vehicle'}</h2><p>{vehicle.make} {vehicle.model} {vehicle.generation||''} · {vehicle.year||vehicle.years} · {vehicle.engine||'Engine not specified'}</p></div><span className="map-demo-label"><i className="hud-live-dot"/> SYSTEM ONLINE · SCHEMATIC DATA</span></div>
   <div className="parts-breadcrumb">{crumb('Vehicle map',reset)}<ChevronRight size={14}/>{active&&<>{crumb('Systems',()=>{setSystemId(null);setSubsystemId(null);setComponentId(null);})}<ChevronRight size={14}/>{crumb(active.name,()=>{setSubsystemId(null);setComponentId(null);})}</>}{subsystem&&<>{crumb(subsystem.name,()=>setComponentId(null))}{component&&<><ChevronRight size={14}/><span>{component.name}</span></>}</>}</div>
   <div className="parts-map-toolbar"><div><strong>{mapTitle}</strong><small>{!active?'Select a highlighted zone or use the system index.':!subsystem?'Choose a subassembly in the diagram.':'Select a numbered part to inspect its details.'}</small></div>{subsystem&&<label className="parts-map-search"><Search size={14}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a component…"/></label>}</div>
   <div className="parts-map-workspace">
    <div className="parts-map-canvas">
     <div className="map-canvas-topline"><span>{vehicle.make.toUpperCase()} · {vehicle.model.toUpperCase()}</span><span>SCHEMATIC VIEW · NOT OEM EXPLODED DATA</span></div>
     <svg className="parts-car-outline" viewBox="0 0 760 390" role="img" aria-label="Top-down vehicle schematic with interactive component zones">
-     <defs><linearGradient id="tuncarBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#f7fbf9"/><stop offset="100%" stopColor="#c5d9d2"/></linearGradient></defs>
-     <path d="M160 188 Q175 88 265 66 L495 66 Q585 88 605 188 L605 244 Q585 330 495 344 L265 344 Q175 330 160 244Z" fill="url(#tuncarBody)" stroke="#6f9388" strokeWidth="4"/>
-     <path d="M250 92 Q380 76 510 92 L552 175 L208 175Z" fill="#9db8ae" stroke="#6f9388" strokeWidth="2"/>
+     <defs>
+      <linearGradient id="tuncarBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#143a48" stopOpacity=".72"/><stop offset="100%" stopColor="#071c2b" stopOpacity=".9"/></linearGradient>
+      <filter id="hudGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+     </defs>
+     <path d="M160 188 Q175 88 265 66 L495 66 Q585 88 605 188 L605 244 Q585 330 495 344 L265 344 Q175 330 160 244Z" fill="url(#tuncarBody)" stroke="#54d8e8" strokeWidth="2" filter="url(#hudGlow)"/>
+     <path d="M250 92 Q380 76 510 92 L552 175 L208 175Z" fill="#0c3040" fillOpacity=".7" stroke="#3aaebe" strokeWidth="1.5"/>
      <path d="M208 215 L552 215 L510 315 Q380 332 250 315Z" fill="#9db8ae" stroke="#6f9388" strokeWidth="2"/>
-     <path d="M285 181 L475 181 L475 211 L285 211Z" fill="#dce9e4" stroke="#8eaaa0"/>
-     <rect x="90" y="115" width="70" height="80" rx="17" fill="#263b42"/><rect x="90" y="230" width="70" height="80" rx="17" fill="#263b42"/>
+     <path d="M285 181 L475 181 L475 211 L285 211Z" fill="#164252" stroke="#4bc5d4"/>
+     <rect x="90" y="115" width="70" height="80" rx="17" fill="#06131f" stroke="#3aaebe" strokeWidth="2"/><rect x="90" y="230" width="70" height="80" rx="17" fill="#263b42"/>
      <rect x="605" y="115" width="70" height="80" rx="17" fill="#263b42"/><rect x="605" y="230" width="70" height="80" rx="17" fill="#263b42"/>
-     <path d="M380 80V330" stroke="#6f9388" strokeDasharray="5 7" opacity=".55"/>
+     <path d="M380 80V330" stroke="#3aaebe" strokeDasharray="5 7" opacity=".7"/>
+     <path d="M190 195H570 M210 55H550 M210 355H550" stroke="#2b91a4" strokeDasharray="3 8" opacity=".65"/>
+     <circle cx="380" cy="195" r="118" fill="none" stroke="#2c91a5" strokeDasharray="2 8" opacity=".55"/>
+     <circle cx="380" cy="195" r="145" fill="none" stroke="#2c91a5" strokeDasharray="18 8 3 8" opacity=".35"/>
+     <path d="M380 35V52 M380 338V355 M130 195H150 M610 195H630" stroke="#67e7ef" strokeWidth="2" opacity=".8"/>
     </svg>
-    {active&&<div className="map-focus-label"><span>ACTIVE SYSTEM</span><strong>{active.name}</strong><small>{active.description}</small></div>}
+    {active&&<div className="map-focus-label"><span><i className="hud-live-dot"/> ACTIVE SYSTEM</span><strong>{active.name}</strong><small>{active.description}</small></div>}
     {!active?systems.map((s,i)=>{const p=systemPositions[i];return <button key={s.id} className={'map-pin system-pin '+(hovered===s.id?'is-hovered':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(s.id)} onMouseLeave={stopHover} onFocus={()=>startHover(s.id)} onBlur={stopHover} onClick={()=>chooseSystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{s.name}</span><small>{s.children.length} groups</small></button>;})
     :!subsystem?active.children.map((s,i)=>{const p=systemPositions[i%systemPositions.length];return <button key={s.id} className={'map-pin subassembly-pin '+(hovered===s.id?'is-hovered':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(s.id)} onMouseLeave={stopHover} onClick={()=>chooseSubsystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{s.name}</span><small>{s.components.length} parts</small></button>;})
     :visibleComponents.map((c,i)=>{const p=systemPositions[i%systemPositions.length];return <button key={c.id} className={'map-pin component-pin '+(componentId===c.id?'is-selected':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(c.id)} onMouseLeave={stopHover} onClick={()=>setComponentId(c.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{c.name}</span><small>{c.ref}</small></button>;})}
     {active&&<button className="map-back-chip" onClick={()=>{if(componentId)setComponentId(null);else if(subsystemId)setSubsystemId(null);else reset();}}><ArrowLeft size={14}/> Back one level</button>}
    </div>
-   <aside className="parts-map-sidebar">
-    {!active?<><div className="map-sidebar-heading"><span>CATALOGUE INDEX</span><strong>All systems</strong><small>{systems.length} main systems</small></div>{systems.map((s,i)=><button className="map-index-row" key={s.id} onClick={()=>chooseSystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{s.name}</b><small>{s.children.length} subsystems · {s.children.reduce((n,x)=>n+x.components.length,0)} parts</small></span><ArrowRight size={15}/></button>)}</>
-    :!subsystem?<><div className="map-sidebar-heading"><span>ACTIVE SYSTEM</span><strong>{active.name}</strong><small>{active.description}</small></div>{active.children.map((s,i)=><button className="map-index-row" key={s.id} onClick={()=>chooseSubsystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{s.name}</b><small>{s.components.length} components</small></span><ArrowRight size={15}/></button>)}</>
-    :<><div className="map-sidebar-heading"><span>SUBASSEMBLY</span><strong>{subsystem.name}</strong><small>{subsystem.description}</small></div>{visibleComponents.map((c,i)=><button className={'map-index-row '+(componentId===c.id?'active':'')} key={c.id} onClick={()=>setComponentId(c.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{c.name}</b><small>{c.ref}</small></span><ArrowRight size={15}/></button>)}</>}
+   <aside className="parts-map-sidebar jarvis-sidebar">
+    {!active?<><div className="map-sidebar-heading"><span><i className="hud-live-dot"/> CATALOGUE INDEX</span><strong>All systems</strong><small>{systems.length} main systems</small></div>{systems.map((s,i)=><button className="map-index-row" key={s.id} onClick={()=>chooseSystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{s.name}</b><small>{s.children.length} subsystems · {s.children.reduce((n,x)=>n+x.components.length,0)} parts</small></span><ArrowRight size={15}/></button>)}</>
+    :!subsystem?<><div className="map-sidebar-heading"><span><i className="hud-live-dot"/> ACTIVE SYSTEM</span><strong>{active.name}</strong><small>{active.description}</small></div>{active.children.map((s,i)=><button className="map-index-row" key={s.id} onClick={()=>chooseSubsystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{s.name}</b><small>{s.components.length} components</small></span><ArrowRight size={15}/></button>)}</>
+    :<><div className="map-sidebar-heading"><span><i className="hud-live-dot"/> SUBASSEMBLY</span><strong>{subsystem.name}</strong><small>{subsystem.description}</small></div>{visibleComponents.map((c,i)=><button className={'map-index-row '+(componentId===c.id?'active':'')} key={c.id} onClick={()=>setComponentId(c.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{c.name}</b><small>{c.ref}</small></span><ArrowRight size={15}/></button>)}</>}
    </aside>
   </div>
   {component&&<div className="map-part-detail"><div className="map-part-number">{String(subsystem!.components.findIndex(c=>c.id===component.id)+1).padStart(2,'0')}</div><div><span className="garage-kicker">SELECTED COMPONENT</span><h3>{component.name}</h3><p>{component.description}</p><small>Reference: <b>{component.ref}</b></small></div><button className="primary-btn" onClick={confirmComponent}>Show matching offers <ArrowRight size={15}/></button></div>}
