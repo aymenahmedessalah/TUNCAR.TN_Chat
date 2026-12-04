@@ -128,14 +128,14 @@ export default function AccountSecurity({ open, onClose }: Props) {
       {error && <div className="notice" role="alert">{error}</div>}
       {message && <div className="notice" role="status">{message}</div>}
       {loading ? <div className="panel">{t('common.loading')}</div> : gate && factors.length > 0 ? <div style={{ display: 'grid', gap: 12, marginTop: 18 }}>
-        <label className="muted">6-digit authenticator code<input className="field" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000"/></label>
+        <label className="muted">{t('security.code')}<input className="field" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000"/></label>
         <button className="primary-btn" disabled={busy || code.length !== 6 || !challengeId} onClick={() => void verify()}>{busy ? t('common.loading') : t('security.verify')}</button>
       </div> : <div style={{ display: 'grid', gap: 14, marginTop: 18 }}>
         {factors.length > 0 ? <div className="notice"><ShieldCheck size={16}/> Authenticator is enabled on this account.</div> : qrCode ? <div style={{ display: 'grid', gap: 10 }}>
-          <p className="muted">1. Open Google Authenticator and scan this QR code.</p>
+          <p className="muted"">1. {t('security.scan')}</p>
           <div style={{ background: '#fff', padding: 12, borderRadius: 12, width: 'fit-content', margin: '0 auto' }}><img src={qrCode} alt="Authenticator setup QR code" style={{ width: 190, height: 190 }}/></div>
           <details><summary>{t('security.noScan')}</summary><p className="muted" style={{ overflowWrap: 'anywhere' }}>{t('security.manualKey')} <strong>{secret}</strong></p></details>
-          <label className="muted">2. Enter the six-digit code from the app<input className="field" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000"/></label>
+          <label className="muted">2. {t('security.code')}<input className="field" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000"/></label>
           <button className="primary-btn" disabled={busy || code.length !== 6} onClick={() => void finishEnrollment()}>{busy ? t('common.loading') : t('security.enable')}</button>
         </div> : <div style={{ display: 'grid', gap: 10 }}>
           <div className="panel"><Smartphone size={20}/><h3 style={{ margin: '8px 0' }}>{t('security.app')}</h3><p className="muted">{t('security.appHelp')}</p></div>
