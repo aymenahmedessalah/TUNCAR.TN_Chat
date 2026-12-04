@@ -41,7 +41,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
       setErrorMessage(t('auth.nameError'));
       return;
     }
-    if (mode === 'signup' && phone.trim().replace(/[\\s()+.-]/g, '').length < 8) {
+    if (mode === 'signup' && phone.trim().replace(/[\s()+.-]/g, '').length < 8) {
       setErrorMessage(t('auth.phoneError'));
       return;
     }
