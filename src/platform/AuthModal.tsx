@@ -15,6 +15,16 @@ export default function AuthModal({ onClose }: AuthModalProps) {
   const [message, setMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
+  const socialSignIn = async (provider: 'google' | 'facebook') => {
+    setErrorMessage(''); setMessage('');
+    if (!supabase) { setErrorMessage('Authentication service is not configured.'); return; }
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin } });
+      if (error) throw error;
+    } catch (error) { setErrorMessage(error instanceof Error ? error.message : 'Social sign-in failed.'); setBusy(false); }
+  };
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage('');
@@ -78,7 +88,12 @@ export default function AuthModal({ onClose }: AuthModalProps) {
         {!configured && <div className="notice" role="alert">Supabase is not configured for this deployment. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY, then redeploy.</div>}
         {message && <div className="notice" role="status">{message}</div>}
         {errorMessage && <div className="notice" role="alert">{errorMessage}</div>}
-        <form onSubmit={submit} style={{ display: 'grid', gap: 10, marginTop: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 16 }}>
+          <button className="ghost-btn" type="button" disabled={busy || !configured} onClick={() => void socialSignIn('google')}>Continue with Google</button>
+          <button className="ghost-btn" type="button" disabled={busy || !configured} onClick={() => void socialSignIn('facebook')}>Continue with Facebook</button>
+        </div>
+        <div className="muted" style={{ textAlign: 'center', fontSize: 12, margin: '8px 0 0' }}>or use your email</div>
+        <form onSubmit={submit} style={{ display: 'grid', gap: 10, marginTop: 10 }}>
           {mode === 'signup' && (
             <label className="muted">Full name
               <input className="field" autoComplete="name" required minLength={2} value={displayName} onChange={event => setDisplayName(event.target.value)} placeholder="Your name"/>
