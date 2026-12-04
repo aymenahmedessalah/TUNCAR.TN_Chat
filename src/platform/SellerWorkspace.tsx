@@ -1,11 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { supabase } from '../lib/supabase';
+import { useLanguage } from '../context/LanguageContext';
 
 type Application = { id: string; business_name: string; status: 'pending' | 'approved' | 'rejected'; created_at: string };
 
 export default function SellerWorkspace() {
   const { user, profile, refreshProfile } = useSupabaseAuth();
+  const {t}=useLanguage();
   const [application, setApplication] = useState<Application | null>(null);
   const [businessName, setBusinessName] = useState('');
   const [phone, setPhone] = useState(profile?.phone ?? '');
@@ -44,7 +46,7 @@ export default function SellerWorkspace() {
     setMessage('');
     setError('');
     if (!supabase || !user) {
-      setError('Sign in before applying for seller access.');
+      setError(t('seller.signIn'));
       return;
     }
     setBusy(true);
@@ -65,7 +67,7 @@ export default function SellerWorkspace() {
       return;
     }
     setApplication(data as Application);
-    setMessage('Application submitted. Seller permissions remain disabled until an administrator approves it.');
+    setMessage(t('seller.pending'));
     await refreshProfile();
   };
 
@@ -75,9 +77,9 @@ export default function SellerWorkspace() {
 
   return <div style={{ maxWidth: 720, margin: '24px auto' }}>
     <section className="panel">
-      <h2>Apply to become a TUNCAR seller</h2>
+      <h2>{t('seller.title')}</h2>
       <p className="muted">Your account stays a customer account until an administrator reviews and approves this application.</p>
-      {application && <div className="notice">Latest application: <strong>{application.business_name}</strong> · <span className={'status ' + (application.status === 'approved' ? 'ok' : 'warn')}>{application.status}</span></div>}
+      {application && <div className="notice">{t('seller.latest')}: <strong>{application.business_name}</strong> · <span className={'status ' + (application.status === 'approved' ? 'ok' : 'warn')}>{application.status}</span></div>}
       {message && <div className="notice" role="status">{message}</div>}
       {error && <div className="notice" role="alert">{error}</div>}
       {!application && <form onSubmit={submit} style={{ display: 'grid', gap: 12, marginTop: 18 }}>
@@ -85,7 +87,7 @@ export default function SellerWorkspace() {
         <label className="muted">Contact phone<input className="field" required minLength={6} value={phone} onChange={event => setPhone(event.target.value)}/></label>
         <label className="muted">Governorate<input className="field" required value={governorate} onChange={event => setGovernorate(event.target.value)}/></label>
         <label className="muted">Tax identifier (optional)<input className="field" value={taxIdentifier} onChange={event => setTaxIdentifier(event.target.value)}/></label>
-        <button className="primary-btn" type="submit" disabled={busy}>{busy ? 'Submitting…' : 'Submit seller application'}</button>
+        <button className="primary-btn" type="submit" disabled={busy}>{busy ? t('common.loading') : t('seller.submit')}</button>
       </form>}
     </section>
   </div>;
