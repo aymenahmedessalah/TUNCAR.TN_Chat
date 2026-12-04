@@ -10,7 +10,7 @@ export type Vehicle = {
 };
 type Variant = { name:string; energy?:string; phase?:string; engine?:string; ecu?:string };
 type GenerationData = { production_years?:string; phases?:{name:string;years?:string}[]; transmissions?:string[]; variants?:Variant[] };
-type ModelData = GenerationData & Record<string, GenerationData | string | undefined>;
+type ModelData = GenerationData & { [key:string]: unknown };
 type BrandData = { models:Record<string,ModelData> };
 type GenerationOption = { key:string; label:string; years:string; variants:Variant[]; transmissions:string[]; phase?:string };
 const database = vehicleDatabase as Record<string,BrandData>;
@@ -46,7 +46,8 @@ const modelGenerations=(model:ModelData):GenerationOption[]=>{
  if(Array.isArray(model.phases)){
   return model.phases.map(phase=>{
    const years=phase.years||phase.name.match(/\(([^)]+)\)/)?.[1]||'';
-   const variants=(model.variants||[]).filter(v=>!v.phase||v.phase===phase.name);
+   const phaseKey=phase.name.split(' (')[0];
+   const variants=(model.variants||[]).filter(v=>!v.phase||v.phase===phase.name||v.phase===phaseKey||phase.name.startsWith(v.phase));
    return {key:phase.name,label:phase.name,years,variants,transmissions:model.transmissions||[],phase:phase.name};
   });
  }
@@ -63,6 +64,11 @@ const legacyId=(make:string,model:string,generation:string)=>{
   ['Hyundai','i20','II','i20'],['Dacia','Logan','II','logan'],['BMW','3 Series','F30/F31','bmw3']
  ];
  const found=aliases.find(([a,b,c])=>a===make&&b===model&&(generation.includes(c)||c.includes(generation)));
+ if(make==='Volkswagen'&&model.includes('Golf')&&model.includes('Mk7'))return 'golf7';
+ if(make==='Volkswagen'&&model.includes('Golf')&&model.includes('Mk6'))return 'golf6';
+ if(make==='Peugeot'&&model==='208')return '208';
+ if(make==='Dacia'&&model.startsWith('Logan')&&model.includes('Mk2'))return 'logan';
+ if(make==='BMW'&&model==='3 Series'&&generation==='F30')return 'bmw3';
  return found?found[3]:slug(make)+'-'+slug(model)+'-'+slug(generation);
 };
 
