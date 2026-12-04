@@ -2,6 +2,7 @@ import {
   useMemo, useState } from 'react';
 import AuthModal from './AuthModal';
 import AccountSecurity from './AccountSecurity';
+import AccountProfile from './AccountProfile';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import OwnerDashboard from './OwnerDashboard';
 import SellerWorkspace from './SellerWorkspace';
@@ -32,7 +33,7 @@ export default function TuncarPlatform(){
   const [page,setPage]=useState<Page>('home'); const [query,setQuery]=useState(''); const [vin,setVin]=useState('');
   const [selectedVehicle,setSelectedVehicle]=useState<Vehicle|null>(null);
   const [selectedPart,setSelectedPart]=useState<{system:string;subsystem:string;name:string;ref:string;id:string;systemId:string;subsystemId:string}|null>(null);
-  const [showLogin,setShowLogin]=useState(false); const [showSecurity,setShowSecurity]=useState(false);
+  const [showLogin,setShowLogin]=useState(false); const [showSecurity,setShowSecurity]=useState(false); const [showProfile,setShowProfile]=useState(false);
   const { user, profile, signOut } = useSupabaseAuth();
   const isOwner = profile?.role === 'owner' || profile?.role === 'super_admin';
   const [activeProduct,setActiveProduct]=useState(products[0]); const [uploaded,setUploaded]=useState(false); const [confirmed,setConfirmed]=useState(false);
@@ -57,7 +58,7 @@ export default function TuncarPlatform(){
         <select className="select-compact" value={lang} onChange={e=>setLang(e.target.value as 'fr'|'en'|'ar')} aria-label={translate("platform.language")}><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select>
         <select className="select-compact" value={currency} onChange={e=>setCurrency(e.target.value as 'TND'|'EUR'|'USD')} aria-label={translate("platform.currency")}><option value="TND">TND</option><option value="EUR">EUR</option><option value="USD">USD</option></select>
         <button className="top-link" onClick={()=>go('catalog')}>{selectedVehicle?selectedVehicle.model:(lang==='ar'?'اختر السيارة':lang==='fr'?'Choisir un véhicule':'Choose car')}</button><button className="top-link" onClick={()=>go('seller')}>{translate('nav.sell')}</button><button className="top-link" onClick={()=>go('orders')}>{t.orders}</button>{isOwner&&<button className="top-link owner-demo-link" onClick={()=>go('owner')}>{t.owner}</button>}
-        {user ? <><span className="top-link account-name">{profile?.display_name || user.email}</span><button className="ghost-btn" onClick={()=>setShowSecurity(true)}>{translate('nav.security')}</button><button className="ghost-btn" onClick={()=>{void signOut().catch(error=>alert(error instanceof Error?error.message:'Sign out failed.'));}}>{translate('nav.signOut')}</button></> : <button className="primary-btn" onClick={()=>setShowLogin(true)}><LogIn size={15}/>{t.login}</button>}
+        {user ? <><span className="top-link account-name">{profile?.display_name || user.email}</span><button className="ghost-btn" onClick={()=>setShowProfile(true)}>{translate('account.updateInfo')}</button><button className="ghost-btn" onClick={()=>setShowSecurity(true)}>{translate('nav.security')}</button><button className="ghost-btn" onClick={()=>{void signOut().catch(error=>alert(error instanceof Error?error.message:'Sign out failed.'));}}>{translate('nav.signOut')}</button></> : <button className="primary-btn" onClick={()=>setShowLogin(true)}><LogIn size={15}/>{t.login}</button>}
       </div>
     </header>
     <main className="page-shell">
@@ -74,7 +75,7 @@ export default function TuncarPlatform(){
       {page==='login'&&<div className="panel" style={{maxWidth:460,margin:'30px auto'}}><h2>{t.loginTitle}</h2><input className="field" placeholder={t.email}/><input className="field" type="password" placeholder={t.password}/><button className="primary-btn" onClick={()=>setShowLogin(true)}>{t.login}</button></div>}
       <div className="footer-note">TUNCAR.TN · Automotive parts, fitment and commerce · {t.demoNote}</div>
     </main>
-    {showLogin&&<AuthModal onClose={()=>setShowLogin(false)}/>}
+    {showLogin&&<AuthModal onClose={()=>setShowLogin(false)}/>}<AccountProfile open={showProfile} onClose={()=>setShowProfile(false)}/>
     <AccountSecurity open={showSecurity} onClose={()=>setShowSecurity(false)}/>
   </div>;
 }
