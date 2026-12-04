@@ -1,6 +1,7 @@
 import TuncarPlatform from './platform/TuncarPlatform';
+import { SupabaseAuthProvider } from './context/SupabaseAuthContext';
 import './platform/tuncar-platform.css';
 
 export default function App() {
-  return <TuncarPlatform />;
+  return <SupabaseAuthProvider><TuncarPlatform /></SupabaseAuthProvider>;
 }
