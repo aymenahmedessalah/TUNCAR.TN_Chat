@@ -23,7 +23,7 @@ const systems:PartNode[]=[
  {id:'body',name:'Body & interior',description:'Exterior panels, trim and interior components.',children:[{id:'front-body',name:'Front body',description:'Bumper, grille and front lighting.',components:[{id:'headlamp',name:'Headlamp',ref:'Sample reference',description:'Front lighting unit.'}]}]}
 ];
 const systemPositions=[{x:50,y:22},{x:50,y:78},{x:77,y:50},{x:23,y:50},{x:31,y:28},{x:69,y:28}];
-type VehicleShape={body:string;glass:string;roof:string;wheelY:[number,number];front:string;rear:string;label:string};
+type VehicleShape={body:string;glass:string;roof?:string;wheelY:[number,number];front:string;rear:string;label:string};
 const vehicleShapes:Record<string,VehicleShape>={
  golf6:{label:'VW GOLF VI · HATCHBACK',body:'M180 192 Q188 116 252 82 Q292 58 380 58 Q468 58 508 82 Q572 116 580 192 L580 242 Q572 312 508 332 Q468 350 380 350 Q292 350 252 332 Q188 312 180 242Z',glass:'M260 94 Q380 76 500 94 L535 174 L225 174Z',wheelY:[125,265],front:'M260 75 Q380 55 500 75 L515 95 Q380 78 245 95Z',rear:'M225 286 L535 286 L508 330 Q380 350 252 330Z'},
  golf7:{label:'VW GOLF VII · HATCHBACK',body:'M184 190 Q192 112 258 78 Q300 56 380 56 Q460 56 502 78 Q568 112 576 190 L576 244 Q568 316 502 338 Q460 354 380 354 Q300 354 258 338 Q192 316 184 244Z',glass:'M254 91 Q380 72 506 91 L540 174 L220 174Z',wheelY:[125,265],front:'M254 72 Q380 52 506 72 L520 94 Q380 76 240 94Z',rear:'M220 286 L540 286 L502 336 Q380 356 258 336Z'},
