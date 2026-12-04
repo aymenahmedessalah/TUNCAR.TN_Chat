@@ -1,12 +1,21 @@
 import { useMemo, useState } from 'react';
 import { Check, ChevronLeft, Search } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import vehicleDatabase from '../data/vehicles.json';
 
 export type Vehicle = {
  id:string; make:string; model:string; years:string; category:string; image:string;
  generation?:string; year?:string; engine?:string; fuel?:string; transmission?:string;
+ catalogGeneration?:string; catalogVariant?:string;
 };
-export const vehicleOptions:Vehicle[]=[
+type Variant = { name:string; energy?:string; phase?:string; engine?:string; ecu?:string };
+type GenerationData = { production_years?:string; phases?:{name:string;years?:string}[]; transmissions?:string[]; variants?:Variant[] };
+type ModelData = GenerationData & Record<string, GenerationData | string | undefined>;
+type BrandData = { models:Record<string,ModelData> };
+type GenerationOption = { key:string; label:string; years:string; variants:Variant[]; transmissions:string[]; phase?:string };
+const database = vehicleDatabase as Record<string,BrandData>;
+
+const knownVehicles:Vehicle[]=[
  {id:'golf7',make:'Volkswagen',model:'Golf',generation:'VII (Mk7)',years:'2013–2020',category:'Hatchback',image:'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1100&q=85'},
  {id:'golf6',make:'Volkswagen',model:'Golf',generation:'VI (Mk6)',years:'2008–2013',category:'Hatchback',image:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1100&q=85'},
  {id:'clio4',make:'Renault',model:'Clio',generation:'IV',years:'2012–2019',category:'Hatchback',image:'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1100&q=85'},
@@ -16,41 +25,104 @@ export const vehicleOptions:Vehicle[]=[
  {id:'logan',make:'Dacia',model:'Logan',generation:'II',years:'2012–2020',category:'Sedan',image:'https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=1100&q=85'},
  {id:'bmw3',make:'BMW',model:'3 Series',generation:'F30/F31',years:'2012–2018',category:'Sedan',image:'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1100&q=85'}
 ];
-type StepKey='brand'|'model'|'generation'|'year'|'engine'|'details';
+export const vehicleOptions:Vehicle[]=knownVehicles;
 
-const sampleEngines:Record<string,string[]>={Volkswagen:['1.2 TSI','1.4 TSI','1.6 TDI','2.0 TDI','1.6 MPI'],Renault:['0.9 TCe','1.2 16V','1.5 dCi','1.6 16V'],Peugeot:['1.2 PureTech','1.4 HDi','1.6 HDi','1.6 VTi'],Hyundai:['1.2 MPI','1.4 MPI','1.1 CRDi','1.4 CRDi'],Dacia:['1.2 16V','0.9 TCe','1.5 dCi','1.6 MPI'],BMW:['316i','318d','320d','320i']};
+type StepKey='brand'|'model'|'generation'|'year'|'engine'|'details';
+const slug=(value:string)=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const brandLogo=(brand:string)=>'/logos/'+slug(brand)+'.svg';
+const parseYears=(value?:string)=>{
+ if(!value)return [];
+ const matches=value.match(/\d{4}/g)?.map(Number)||[];
+ if(matches.length===0)return [];
+ const start=matches[0],end=matches.length>1?matches[matches.length-1]:start;
+ if(end<start||end-start>80)return [String(start)];
+ return Array.from({length:end-start+1},(_,i)=>String(end-i));
+};
+const yearRange=(value?:string)=>{
+ const years=parseYears(value);
+ return years.length?years[years.length-1]+'–'+years[0]:(value||'Years not specified');
+};
+const modelGenerations=(model:ModelData):GenerationOption[]=>{
+ if(Array.isArray(model.phases)){
+  return model.phases.map(phase=>{
+   const years=phase.years||phase.name.match(/\(([^)]+)\)/)?.[1]||'';
+   const variants=(model.variants||[]).filter(v=>!v.phase||v.phase===phase.name);
+   return {key:phase.name,label:phase.name,years,variants,transmissions:model.transmissions||[],phase:phase.name};
+  });
+ }
+ return Object.entries(model).filter(([,value])=>value&&typeof value==='object').map(([key,value])=>{
+  const generation=value as GenerationData;
+  return {key,label:key,years:generation.production_years||'',variants:generation.variants||[],transmissions:generation.transmissions||model.transmissions||[]};
+ });
+};
+const fuelLabel=(energy?:string)=>energy==='petrol'?'Petrol':energy==='diesel'?'Diesel':energy==='hybrid'?'Hybrid':energy==='electric'?'Electric':energy||'Unknown';
+const legacyId=(make:string,model:string,generation:string)=>{
+ const aliases:[string,string,string,string][]=[
+  ['Volkswagen','Golf','VII (Mk7)','golf7'],['Volkswagen','Golf','VI (Mk6)','golf6'],
+  ['Renault','Clio','IV','clio4'],['Peugeot','208','I','208'],['Renault','Mégane','III','megane3'],
+  ['Hyundai','i20','II','i20'],['Dacia','Logan','II','logan'],['BMW','3 Series','F30/F31','bmw3']
+ ];
+ const found=aliases.find(([a,b,c])=>a===make&&b===model&&(generation.includes(c)||c.includes(generation)));
+ return found?found[3]:slug(make)+'-'+slug(model)+'-'+slug(generation);
+};
 
 export default function VehicleSelector({onSelect}:{onSelect:(v:Vehicle)=>void;selectedId?:string}){
  const {t}=useLanguage();
  const stepLabel=(s:StepKey)=>t('vehicle.'+s);
- const [step,setStep]=useState(0);const [chosen,setChosen]=useState<Partial<Vehicle>>({});const [query,setQuery]=useState('');
- const detailsOptions=[{label:t('vehicle.petrolManual'),fuel:'Petrol',transmission:'Manual'},{label:t('vehicle.petrolAuto'),fuel:'Petrol',transmission:'Automatic'},{label:t('vehicle.dieselManual'),fuel:'Diesel',transmission:'Manual'},{label:t('vehicle.dieselAuto'),fuel:'Diesel',transmission:'Automatic'},{label:t('vehicle.hybridOther'),fuel:'Hybrid',transmission:'Other'},{label:t('vehicle.notSure'),fuel:'Unknown',transmission:'Unknown'}];
- const detailsLabel=(fuel?:string,transmission?:string)=>{const key=fuel==='Petrol'?(transmission==='Manual'?'vehicle.petrolManual':'vehicle.petrolAuto'):fuel==='Diesel'?(transmission==='Manual'?'vehicle.dieselManual':'vehicle.dieselAuto'):fuel==='Hybrid'?'vehicle.hybridOther':'vehicle.notSure';return fuel?t(key):'';};
+ const [step,setStep]=useState(0);
+ const [chosen,setChosen]=useState<Partial<Vehicle>&{catalogGeneration?:string;catalogVariant?:string}>({});
+ const [query,setQuery]=useState('');
+ const brands=useMemo(()=>Object.keys(database).sort((a,b)=>a.localeCompare(b)),[]);
+ const modelNames=useMemo(()=>Object.keys(database[chosen.make||'']?.models||{}).sort((a,b)=>a.localeCompare(b)),[chosen.make]);
+ const selectedModel=chosen.make&&chosen.model?database[chosen.make]?.models[chosen.model]:undefined;
+ const generations=useMemo(()=>selectedModel?modelGenerations(selectedModel):[],[selectedModel]);
+ const selectedGeneration=generations.find(g=>g.key===chosen.catalogGeneration)||generations.find(g=>g.label===chosen.generation);
+ const yearOptions=useMemo(()=>parseYears(selectedGeneration?.years),[selectedGeneration]);
+ const variants=useMemo(()=>{
+  if(!selectedGeneration)return [];
+  return selectedGeneration.variants;
+ },[selectedGeneration]);
+ const engineOptions=useMemo(()=>[...new Set(variants.map(v=>v.name).filter(Boolean))],[variants]);
+ const detailOptions=useMemo(()=>{
+  const fuels=[...new Set(variants.map(v=>fuelLabel(v.energy)))];
+  const transmissions=selectedGeneration?.transmissions||[];
+  const fuelsToShow=fuels.length?fuels:['Unknown'];
+  const gears=transmissions.length?transmissions:['Unknown'];
+  return fuelsToShow.flatMap(fuel=>gears.map(transmission=>({label:fuel+' · '+transmission,fuel,transmission})));
+ },[variants,selectedGeneration]);
  const steps:StepKey[]=['brand','model','generation','year','engine','details'];
- const models=useMemo(()=>vehicleOptions.filter(v=>v.make===chosen.make),[chosen.make]);
  const options=useMemo(()=>{
-  if(step===0)return [...new Set(vehicleOptions.map(v=>v.make))];
-  if(step===1)return [...new Set(models.map(v=>v.model))];
-  if(step===2)return models.filter(v=>v.model===chosen.model).map(v=>v.generation||'Standard');
-  if(step===3){const v=models.find(x=>x.model===chosen.model&&x.generation===chosen.generation);const [a,b]=(v?.years||'2010–2020').split('–').map(Number);return Array.from({length:b-a+1},(_,i)=>String(b-i));}
-  if(step===4)return sampleEngines[chosen.make||'']||[t('vehicle.fallbackPetrol'),t('vehicle.fallbackDiesel'),t('vehicle.fallbackOther')];
-  return detailsOptions.map(option=>option.label);
- },[step,models,chosen,t]);
+  if(step===0)return brands;
+  if(step===1)return modelNames;
+  if(step===2)return generations.map(g=>g.label);
+  if(step===3)return yearOptions.length?yearOptions:['Not specified'];
+  if(step===4)return engineOptions.length?engineOptions:['Engine not listed'];
+  return detailOptions.map(option=>option.label);
+ },[step,brands,modelNames,generations,yearOptions,engineOptions,detailOptions]);
  const currentValue=step===0?chosen.make:step===1?chosen.model:step===2?chosen.generation:step===3?chosen.year:step===4?chosen.engine:[chosen.fuel,chosen.transmission].filter(Boolean).join(' · ');
- const applyChoice=(base:Partial<Vehicle>,value:string):Partial<Vehicle>=>{
-  const next={...base};
-  if(step===0)return {make:value};
-  if(step===1){const v=models.find(x=>x.model===value);return {...next,model:value,generation:v?.generation,id:v?.id,years:v?.years,image:v?.image,category:v?.category};}
-  if(step===2){const v=models.find(x=>x.model===chosen.model&&x.generation===value);return {...next,generation:value,id:v?.id,years:v?.years,image:v?.image,category:v?.category};}
-  if(step===3)return {...next,year:value};
-  if(step===4)return {...next,engine:value};
-  const detail=detailsOptions.find(option=>option.label===value);return {...next,fuel:detail?.fuel||'Unknown',transmission:detail?.transmission||'Unknown'};
- };
  const choose=(value:string)=>{
-  const next=applyChoice(chosen,value);setChosen(next);setQuery('');
-  if(step<5){setStep(step+1);return;}
-  const v=vehicleOptions.find(x=>x.id===next.id);
-  if(v)onSelect({...v,...next,id:v.id,make:v.make,model:v.model,years:v.years,category:v.category,image:v.image});
+  setQuery('');
+  if(step===0){setChosen({make:value});setStep(1);return;}
+  if(step===1){setChosen({...chosen,model:value,generation:undefined,catalogGeneration:undefined,year:undefined,engine:undefined});setStep(2);return;}
+  if(step===2){
+   const generation=generations.find(g=>g.label===value);
+   setChosen({...chosen,generation:value,catalogGeneration:generation?.key,years:generation?yearRange(generation.years):'',year:undefined,engine:undefined});
+   setStep(3);return;
+  }
+  if(step===3){setChosen({...chosen,year:value==='Not specified'?'':value,engine:undefined});setStep(4);return;}
+  if(step===4){setChosen({...chosen,engine:value==='Engine not listed'?'':value});setStep(5);return;}
+  const detail=detailOptions.find(option=>option.label===value);
+  const make=chosen.make||'',model=chosen.model||'',generation=chosen.generation||'';
+  const legacy=knownVehicles.find(v=>v.id===legacyId(make,model,generation));
+  const variant=variants.find(v=>v.name===chosen.engine);
+  const finalVehicle:Vehicle={
+   id:legacy?.id||legacyId(make,model,generation),make,model,generation,
+   years:chosen.years||'Years not specified',year:chosen.year,engine:chosen.engine,
+   fuel:detail?.fuel||'Unknown',transmission:detail?.transmission||'Unknown',
+   category:legacy?.category||'Vehicle',image:legacy?.image||'',
+   catalogGeneration:chosen.catalogGeneration,catalogVariant:variant?.engine||variant?.name
+  };
+  onSelect(finalVehicle);
  };
  const filtered=options.filter(x=>x.toLowerCase().includes(query.toLowerCase()));
  const reset=()=>{setStep(0);setChosen({});setQuery('');};
@@ -60,9 +132,11 @@ export default function VehicleSelector({onSelect}:{onSelect:(v:Vehicle)=>void;s
   <div className="wizard-body" key={step}><div className="wizard-main">
    <div className="wizard-step-heading"><div><span className="eyebrow" style={{color:'var(--teal)'}}>{t('vehicle.step')} {step+1} {t('vehicle.of')} {steps.length}</span><h3>{[t('vehicle.chooseBrand'),t('vehicle.chooseModel'),t('vehicle.chooseGeneration'),t('vehicle.chooseYear'),t('vehicle.chooseEngine'),t('vehicle.chooseDetails')][step]}</h3><p>{[t('vehicle.helpBrand'),t('vehicle.helpModel'),t('vehicle.helpGeneration'),t('vehicle.helpYear'),t('vehicle.helpEngine'),t('vehicle.helpDetails')][step]}</p></div></div>
    <label className="wizard-search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('vehicle.search')+' '+stepLabel(steps[step]).toLowerCase()+'…'}/></label>
-   <div className="wizard-options">{filtered.map(value=><button key={value} onClick={()=>choose(value)} className={'wizard-option '+(currentValue===value?'chosen':'')}><span className="wizard-option-icon">{step===0?value.slice(0,2).toUpperCase():step===3?value:step===5?'⚙':'›'}</span><span><strong>{value}</strong><small>{step===0?t('vehicle.manufacturer'):step===1?t('vehicle.modelFamily'):step===2?t('vehicle.platform'):step===3?t('vehicle.modelYear'):step===4?t('vehicle.engineVerify'):t('vehicle.fuelGearbox')}</small></span>{currentValue===value&&<Check size={18}/>}</button>)}</div>
+   <div className="wizard-options">{filtered.map(value=><button key={value} onClick={()=>choose(value)} className={'wizard-option '+(currentValue===value?'chosen':'')}>
+    <span className={'wizard-option-icon '+(step===0?'wizard-brand-icon':'')}>{step===0?<img className="wizard-brand-logo" src={brandLogo(value)} alt={value+' logo'} loading="lazy"/>:step===3?value:step===5?'⚙':'›'}</span>
+    <span><strong>{value}</strong><small>{step===0?t('vehicle.manufacturer'):step===1?t('vehicle.modelFamily'):step===2?t('vehicle.platform'):step===3?t('vehicle.modelYear'):step===4?t('vehicle.engineVerify'):t('vehicle.fuelGearbox')}</small></span>{currentValue===value&&<Check size={18}/>}</button>)}</div>
    <div className="wizard-hint"><Check size={14}/> {t('vehicle.autoAdvance')}</div>
-  </div><aside className="wizard-confirm-panel"><div className="wizard-preview-car" style={{backgroundImage:chosen.image?'linear-gradient(0deg,rgba(9,28,32,.8),transparent),url('+chosen.image+')':undefined}}><span>{t('vehicle.yourVehicle')}</span><strong>{[chosen.make,chosen.model,chosen.generation].filter(Boolean).join(' ')||t('vehicle.notSelected')}</strong></div><div className="wizard-summary"><span>{t('vehicle.summary')}</span>{steps.map(s=>{const val=s==='brand'?chosen.make:s==='model'?chosen.model:s==='generation'?chosen.generation:s==='year'?chosen.year:s==='engine'?chosen.engine:detailsLabel(chosen.fuel,chosen.transmission);return <div className="wizard-summary-line" key={s}><small>{stepLabel(s)}</small><b>{val||'—'}</b></div>;})}</div><div className="wizard-actions">{step>0&&<button className="ghost-btn" onClick={()=>setStep(step-1)}><ChevronLeft size={15}/> {t('vehicle.back')}</button>}<button className="ghost-btn" onClick={reset}>{t('vehicle.reset')}</button></div><small className="wizard-touch-note">{t('vehicle.noConfirm')}</small></aside></div>
+  </div><aside className="wizard-confirm-panel"><div className="wizard-preview-car" style={{backgroundImage:chosen.image?'linear-gradient(0deg,rgba(9,28,32,.8),transparent),url('+chosen.image+')':undefined}}><span>{t('vehicle.yourVehicle')}</span><strong>{[chosen.make,chosen.model,chosen.generation].filter(Boolean).join(' ')||t('vehicle.notSelected')}</strong></div><div className="wizard-summary"><span>{t('vehicle.summary')}</span>{steps.map(s=>{const val=s==='brand'?chosen.make:s==='model'?chosen.model:s==='generation'?chosen.generation:s==='year'?chosen.year:s==='engine'?chosen.engine:[chosen.fuel,chosen.transmission].filter(Boolean).join(' · ');return <div className="wizard-summary-line" key={s}><small>{stepLabel(s)}</small><b>{val||'—'}</b></div>;})}</div><div className="wizard-actions">{step>0&&<button className="ghost-btn" onClick={()=>setStep(step-1)}><ChevronLeft size={15}/> {t('vehicle.back')}</button>}<button className="ghost-btn" onClick={reset}>{t('vehicle.reset')}</button></div><small className="wizard-touch-note">{t('vehicle.noConfirm')}</small></aside></div>
   <div className="wizard-footnote">{t('vehicle.disclaimer')}</div>
  </section>;
 }
