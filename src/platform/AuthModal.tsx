@@ -12,6 +12,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -40,6 +41,10 @@ export default function AuthModal({ onClose }: AuthModalProps) {
       setErrorMessage(t('auth.nameError'));
       return;
     }
+    if (mode === 'signup' && phone.trim().replace(/[\\s()+.-]/g, '').length < 8) {
+      setErrorMessage(t('auth.phoneError'));
+      return;
+    }
     if (password.length < 8) {
       setErrorMessage(t('auth.passwordError'));
       return;
@@ -52,7 +57,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
           email: email.trim(),
           password,
           options: {
-            data: { display_name: displayName.trim() },
+            data: { display_name: displayName.trim(), phone: phone.trim() },
             emailRedirectTo: window.location.origin,
           },
         });
@@ -99,6 +104,11 @@ export default function AuthModal({ onClose }: AuthModalProps) {
           {mode === 'signup' && (
             <label className="muted">{t('auth.fullName')}
               <input className="field" autoComplete="name" required minLength={2} value={displayName} onChange={event => setDisplayName(event.target.value)} placeholder={t('auth.fullName')}/>
+            </label>
+          )}
+          {mode === 'signup' && (
+            <label className="muted">{t('auth.phone')}
+              <input className="field" type="tel" autoComplete="tel" required value={phone} onChange={event => setPhone(event.target.value)} placeholder={t('auth.phoneHint')}/>
             </label>
           )}
           <label className="muted">{t('auth.email')}
