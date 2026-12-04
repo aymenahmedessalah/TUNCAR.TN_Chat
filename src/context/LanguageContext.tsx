@@ -335,10 +335,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const controller = new AbortController();
     const cached = window.localStorage.getItem('tuncar.fx');
+    let hasFreshCache = false;
     if (cached) {
       try {
-        const parsed = JSON.parse(cached) as { rates: Record<string, number>; time_last_update_utc?: string; fetchedAt?: number };
-        if (parsed.rates && Date.now() - (parsed.fetchedAt ?? 0) < 12 * 60 * 60 * 1000) {
+        const parsed = JSON.parse(cached) as { rates: Record<string, number>; time_last_update_utc?: string; time_next_update_unix?: number; fetchedAt?: number };
+        const freshUntil = parsed.time_next_update_unix ? parsed.time_next_update_unix * 1000 : (parsed.fetchedAt ?? 0) + 24 * 60 * 60 * 1000;
+        if (parsed.rates && Date.now() < freshUntil) {
+          hasFreshCache = true;
           setRates(parsed.rates);
           setRateUpdatedAt(parsed.time_last_update_utc ?? null);
           setRateStatus('ready');
@@ -346,15 +349,16 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       } catch { /* ignore invalid local cache */ }
     }
     const loadRates = async () => {
+      if (hasFreshCache) return;
       try {
         const response = await fetch('https://open.er-api.com/v6/latest/TND', { signal: controller.signal });
         if (!response.ok) throw new Error('Exchange rate request failed');
-        const data = await response.json() as { result?: string; rates?: Record<string, number>; time_last_update_utc?: string };
+        const data = await response.json() as { result?: string; rates?: Record<string, number>; time_last_update_utc?: string; time_next_update_unix?: number };
         if (data.result !== 'success' || !data.rates?.EUR || !data.rates?.USD) throw new Error('Exchange rates are incomplete');
         setRates(data.rates);
         setRateUpdatedAt(data.time_last_update_utc ?? null);
         setRateStatus('ready');
-        window.localStorage.setItem('tuncar.fx', JSON.stringify({ rates: data.rates, time_last_update_utc: data.time_last_update_utc, fetchedAt: Date.now() }));
+        window.localStorage.setItem('tuncar.fx', JSON.stringify({ rates: data.rates, time_last_update_utc: data.time_last_update_utc, time_next_update_unix: data.time_next_update_unix, fetchedAt: Date.now() }));
       } catch (error) {
         if (controller.signal.aborted) return;
         setRateStatus(current => current === 'ready' ? 'ready' : 'error');
