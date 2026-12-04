@@ -1,8 +1,10 @@
-import { useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Info, MousePointer2 } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, ChevronRight, Info, Search } from 'lucide-react';
 import type { Vehicle } from './VehicleSelector';
 
-type PartNode={id:string;name:string;description:string;children:{id:string;name:string;description:string;components:{id:string;name:string;ref:string;description:string}[]}[]};
+type Component={id:string;name:string;ref:string;description:string};
+type Subsystem={id:string;name:string;description:string;components:Component[]};
+type PartNode={id:string;name:string;description:string;children:Subsystem[]};
 const systems:PartNode[]=[
  {id:'engine',name:'Engine',description:'Engine assembly, lubrication, cooling and air intake.',children:[
   {id:'cooling',name:'Cooling system',description:'Coolant circulation and engine temperature control.',components:[{id:'water-pump',name:'Water pump',ref:'03C 121 004 J',description:'Circulates coolant through the engine and radiator.'},{id:'thermostat',name:'Thermostat',ref:'03C 121 110',description:'Controls coolant flow according to temperature.'},{id:'radiator',name:'Radiator',ref:'Sample reference',description:'Transfers heat from engine coolant to ambient air.'}]},
@@ -19,28 +21,56 @@ const systems:PartNode[]=[
  {id:'electrical',name:'Electrical',description:'Starting, charging, lighting and electronic systems.',children:[{id:'charging',name:'Charging system',description:'Alternator and belt drive.',components:[{id:'alternator',name:'Alternator',ref:'06F 903 023 F',description:'Generates electrical power and charges the battery.'}]}]},
  {id:'body',name:'Body & interior',description:'Exterior panels, trim and interior components.',children:[{id:'front-body',name:'Front body',description:'Bumper, grille and front lighting.',components:[{id:'headlamp',name:'Headlamp',ref:'Sample reference',description:'Front lighting unit.'}]}]}
 ];
+const systemPositions=[{x:50,y:22},{x:50,y:78},{x:77,y:50},{x:23,y:50},{x:31,y:28},{x:69,y:28}];
 export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle;onPartConfirmed:(part:{system:string;subsystem:string;name:string;ref:string;id:string})=>void}){
- const [system,setSystem]=useState<PartNode|null>(null);
- const [subsystem,setSubsystem]=useState<PartNode['children'][number]|null>(null);
- const [component,setComponent]=useState<PartNode['children'][number]['components'][number]|null>(null);
+ const [systemId,setSystemId]=useState<string|null>(null);
+ const [subsystemId,setSubsystemId]=useState<string|null>(null);
+ const [componentId,setComponentId]=useState<string|null>(null);
  const [hovered,setHovered]=useState<string|null>(null);
+ const [search,setSearch]=useState('');
  const hoverTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
- const active=useMemo(()=>systems.find(s=>s.id===system?.id)||null,[system]);
- const startHover=(id:string)=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);setHovered(null);hoverTimer.current=setTimeout(()=>setHovered(id),2000);};
+ const active=useMemo(()=>systems.find(s=>s.id===systemId)||null,[systemId]);
+ const subsystem=active?.children.find(s=>s.id===subsystemId)||null;
+ const component=subsystem?.components.find(c=>c.id===componentId)||null;
+ const startHover=(id:string)=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);hoverTimer.current=setTimeout(()=>setHovered(id),450);};
  const stopHover=()=>{if(hoverTimer.current)clearTimeout(hoverTimer.current);setHovered(null);};
- const chooseSystem=(node:PartNode)=>{stopHover();setSystem(node);setSubsystem(null);setComponent(null);};
+ const chooseSystem=(id:string)=>{stopHover();setSystemId(id);setSubsystemId(null);setComponentId(null);setSearch('');};
+ const chooseSubsystem=(id:string)=>{setSubsystemId(id);setComponentId(null);setSearch('');};
  const confirmComponent=()=>{if(!active||!subsystem||!component)return;onPartConfirmed({system:active.name,subsystem:subsystem.name,name:component.name,ref:component.ref,id:component.id});};
- const reset=()=>{setSystem(null);setSubsystem(null);setComponent(null);setHovered(null);};
- const contextConfirm=(e:MouseEvent,fn:()=>void)=>{e.preventDefault();fn();};
+ const reset=()=>{setSystemId(null);setSubsystemId(null);setComponentId(null);setSearch('');stopHover();};
+ const crumb=(label:string,fn:()=>void)=><button onClick={fn}>{label}</button>;
+ const mapTitle=!active?'VEHICLE SYSTEMS':!subsystem?'SYSTEM SUBASSEMBLIES': 'COMPONENT MAP';
+ const visibleComponents=subsystem?.components.filter(c=>(c.name+' '+c.ref).toLowerCase().includes(search.toLowerCase()))||[];
  return <section className="parts-explorer">
-  <div className="parts-explorer-heading"><div><span className="garage-kicker">INTERACTIVE PARTS MAP</span><h2>{system?(subsystem?subsystem.name:system.name):'Select a vehicle system'}</h2><p>{vehicle.make} {vehicle.model} {vehicle.generation||''} · {vehicle.year||vehicle.years} · {vehicle.engine||'Engine not specified'}</p></div><span className="map-demo-label">CATALOGUE PREVIEW</span></div>
-  <div className="parts-breadcrumb"><button onClick={reset}>Vehicle</button><ChevronRight size={14}/>{system?<><button onClick={()=>{setSubsystem(null);setComponent(null);}}>Systems</button><ChevronRight size={14}/></>:null}{system&&<><button onClick={()=>{setSubsystem(null);setComponent(null);}}>{system.name}</button>{subsystem&&<><ChevronRight size={14}/><button onClick={()=>setComponent(null)}>{subsystem.name}</button></>}</>}</div>
-  {!system?<div className="vehicle-map-layout"><div className="vehicle-map-canvas"><div className="vehicle-map-caption"><span>VEHICLE SYSTEMS</span><small>Hover for 2 seconds to preview · click to open</small></div><svg viewBox="0 0 760 390" role="img" aria-label="Illustrative top-down vehicle system map" className="vehicle-schematic"><defs><linearGradient id="carbody" x1="0" x2="1"><stop offset="0" stopColor="#e5efec"/><stop offset="1" stopColor="#b9d2ca"/></linearGradient></defs><path d="M160 190 Q175 105 265 82 L500 82 Q590 105 610 190 L610 240 Q590 315 500 330 L265 330 Q175 315 160 240Z" fill="url(#carbody)" stroke="#66877e" strokeWidth="4"/><path d="M255 112 L505 112 Q550 130 565 190 L195 190 Q210 130 255 112Z" fill="#91aaa3" opacity=".7"/><path d="M195 220 L565 220 Q550 285 505 302 L255 302 Q210 285 195 220Z" fill="#91aaa3" opacity=".55"/><rect x="95" y="125" width="58" height="82" rx="16" fill="#263b42"/><rect x="95" y="230" width="58" height="82" rx="16" fill="#263b42"/><rect x="617" y="125" width="58" height="82" rx="16" fill="#263b42"/><rect x="617" y="230" width="58" height="82" rx="16" fill="#263b42"/><rect x="285" y="130" width="190" height="70" rx="16" fill="#d3e3de" stroke="#6e9187" strokeWidth="2"/><rect x="285" y="225" width="190" height="55" rx="14" fill="#d3e3de" stroke="#6e9187" strokeWidth="2"/></svg>
-    {systems.map((s,i)=>{const pos=[{left:'48%',top:'36%'},{left:'48%',top:'72%'},{left:'73%',top:'53%'},{left:'25%',top:'52%'},{left:'32%',top:'27%'},{left:'65%',top:'25%'}][i];return <button key={s.id} className={'map-hotspot '+(hovered===s.id?'hotspot-hover':'')} style={pos} onMouseEnter={()=>startHover(s.id)} onMouseLeave={stopHover} onFocus={()=>startHover(s.id)} onBlur={stopHover} onClick={()=>chooseSystem(s)} onContextMenu={e=>contextConfirm(e,()=>chooseSystem(s))}><span className="hotspot-dot"/><b>{s.name}</b>{hovered===s.id&&<span className="hotspot-tooltip"><strong>{s.name}</strong><small>{s.description}</small><em>{s.children.length} subcategories</em></span>}</button>})}
-   </div><aside className="system-list"><h3>Browse systems</h3>{systems.map(s=><button key={s.id} onMouseEnter={()=>startHover(s.id)} onMouseLeave={stopHover} onClick={()=>chooseSystem(s)}><span>{s.name}</span><small>{s.children.length} groups</small><ArrowRight size={15}/></button>)}</aside></div>
-  :!subsystem?<div className="exploded-stage"><div className="exploded-visual"><div className="exploded-label">EXPLODED VIEW · {active?.name.toUpperCase()}</div><div className="exploded-parts">{active?.children.map((c,i)=><button key={c.id} className={'exploded-node '+(hovered===c.id?'hotspot-hover':'')} style={{'--node-index':i} as CSSProperties} onMouseEnter={()=>startHover(c.id)} onMouseLeave={stopHover} onClick={()=>setSubsystem(c)} onContextMenu={e=>contextConfirm(e,()=>setSubsystem(c))}><span className="node-number">{String(i+1).padStart(2,'0')}</span><strong>{c.name}</strong><small>{c.components.length} components</small>{hovered===c.id&&<em>{c.description}</em>}</button>)}</div><div className="exploded-axis"/></div><aside className="exploded-info"><Info size={20}/><h3>{active?.name}</h3><p>{active?.description}</p><div className="notice">Select a subcategory to open its exploded component view. Right-click also confirms your selection.</div></aside></div>
-  :!component?<div className="exploded-stage"><div className="exploded-visual"><div className="exploded-label">SUBASSEMBLY · {subsystem.name.toUpperCase()}</div><div className="component-list">{subsystem.components.map((c,i)=><button key={c.id} className={'component-row '+(hovered===c.id?'hotspot-hover':'')} onMouseEnter={()=>startHover(c.id)} onMouseLeave={stopHover} onClick={()=>setComponent(c)} onContextMenu={e=>contextConfirm(e,()=>setComponent(c))}><span className="node-number">{i+1}</span><span><strong>{c.name}</strong><small>{c.ref}</small></span><ArrowRight size={16}/>{hovered===c.id&&<em>{c.description}</em>}</button>)}</div></div><aside className="exploded-info"><h3>{subsystem.name}</h3><p>{subsystem.description}</p><span className="status warn">Component selection required</span></aside></div>
-  :<div className="component-confirm-card"><div className="component-illustration"><span>PART</span><strong>{component.name}</strong><small>{component.ref}</small></div><div className="component-detail"><span className="eyebrow" style={{color:'var(--teal)'}}>FINAL COMPONENT</span><h3>{component.name}</h3><p>{component.description}</p><div className="component-ref">Reference: <b>{component.ref}</b></div><button className="primary-btn" onClick={confirmComponent}><Check size={16}/> Confirm component & show market</button><small>Right-click this component to confirm instantly. The marketplace stays hidden until you confirm.</small></div></div>}
-  {system&&<div className="explorer-footer"><button className="ghost-btn" onClick={()=>{if(component)setComponent(null);else if(subsystem)setSubsystem(null);else reset();}}><ArrowLeft size={15}/> Back one level</button><span><MousePointer2 size={13}/> Right-click confirms · use the button on touch devices</span>{component&&<button className="primary-btn" onClick={confirmComponent}><Check size={15}/> Confirm & show market</button>}</div>}
+  <div className="parts-explorer-heading"><div><span className="garage-kicker">INTERACTIVE PARTS MAP</span><h2>{component?component.name:subsystem?subsystem.name:active?active.name:'Explore your vehicle'}</h2><p>{vehicle.make} {vehicle.model} {vehicle.generation||''} · {vehicle.year||vehicle.years} · {vehicle.engine||'Engine not specified'}</p></div><span className="map-demo-label">ILLUSTRATIVE CATALOGUE MAP</span></div>
+  <div className="parts-breadcrumb">{crumb('Vehicle map',reset)}<ChevronRight size={14}/>{active&&<>{crumb('Systems',()=>{setSystemId(null);setSubsystemId(null);setComponentId(null);})}<ChevronRight size={14}/>{crumb(active.name,()=>{setSubsystemId(null);setComponentId(null);})}</>}{subsystem&&<>{crumb(subsystem.name,()=>setComponentId(null))}{component&&<><ChevronRight size={14}/><span>{component.name}</span></>}</>}</div>
+  <div className="parts-map-toolbar"><div><strong>{mapTitle}</strong><small>{!active?'Select a highlighted zone or use the system index.':!subsystem?'Choose a subassembly in the diagram.':'Select a numbered part to inspect its details.'}</small></div>{subsystem&&<label className="parts-map-search"><Search size={14}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a component…"/></label>}</div>
+  <div className="parts-map-workspace">
+   <div className="parts-map-canvas">
+    <div className="map-canvas-topline"><span>{vehicle.make.toUpperCase()} · {vehicle.model.toUpperCase()}</span><span>SCHEMATIC VIEW · NOT OEM EXPLODED DATA</span></div>
+    <svg className="parts-car-outline" viewBox="0 0 760 390" role="img" aria-label="Top-down vehicle schematic with interactive component zones">
+     <defs><linearGradient id="tuncarBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#f7fbf9"/><stop offset="100%" stopColor="#c5d9d2"/></linearGradient></defs>
+     <path d="M160 188 Q175 88 265 66 L495 66 Q585 88 605 188 L605 244 Q585 330 495 344 L265 344 Q175 330 160 244Z" fill="url(#tuncarBody)" stroke="#6f9388" strokeWidth="4"/>
+     <path d="M250 92 Q380 76 510 92 L552 175 L208 175Z" fill="#9db8ae" stroke="#6f9388" strokeWidth="2"/>
+     <path d="M208 215 L552 215 L510 315 Q380 332 250 315Z" fill="#9db8ae" stroke="#6f9388" strokeWidth="2"/>
+     <path d="M285 181 L475 181 L475 211 L285 211Z" fill="#dce9e4" stroke="#8eaaa0"/>
+     <rect x="90" y="115" width="70" height="80" rx="17" fill="#263b42"/><rect x="90" y="230" width="70" height="80" rx="17" fill="#263b42"/>
+     <rect x="605" y="115" width="70" height="80" rx="17" fill="#263b42"/><rect x="605" y="230" width="70" height="80" rx="17" fill="#263b42"/>
+     <path d="M380 80V330" stroke="#6f9388" strokeDasharray="5 7" opacity=".55"/>
+    </svg>
+    {active&&<div className="map-focus-label"><span>ACTIVE SYSTEM</span><strong>{active.name}</strong><small>{active.description}</small></div>}
+    {!active?systems.map((s,i)=>{const p=systemPositions[i];return <button key={s.id} className={'map-pin system-pin '+(hovered===s.id?'is-hovered':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(s.id)} onMouseLeave={stopHover} onFocus={()=>startHover(s.id)} onBlur={stopHover} onClick={()=>chooseSystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{s.name}</span><small>{s.children.length} groups</small></button>;})
+    :!subsystem?active.children.map((s,i)=>{const p=systemPositions[i%systemPositions.length];return <button key={s.id} className={'map-pin subassembly-pin '+(hovered===s.id?'is-hovered':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(s.id)} onMouseLeave={stopHover} onClick={()=>chooseSubsystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{s.name}</span><small>{s.components.length} parts</small></button>;})
+    :visibleComponents.map((c,i)=>{const p=systemPositions[i%systemPositions.length];return <button key={c.id} className={'map-pin component-pin '+(componentId===c.id?'is-selected':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(c.id)} onMouseLeave={stopHover} onClick={()=>setComponentId(c.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{c.name}</span><small>{c.ref}</small></button>;})}
+    {active&&<button className="map-back-chip" onClick={()=>{if(componentId)setComponentId(null);else if(subsystemId)setSubsystemId(null);else reset();}}><ArrowLeft size={14}/> Back one level</button>}
+   </div>
+   <aside className="parts-map-sidebar">
+    {!active?<><div className="map-sidebar-heading"><span>CATALOGUE INDEX</span><strong>All systems</strong><small>{systems.length} main systems</small></div>{systems.map((s,i)=><button className="map-index-row" key={s.id} onClick={()=>chooseSystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{s.name}</b><small>{s.children.length} subsystems · {s.children.reduce((n,x)=>n+x.components.length,0)} parts</small></span><ArrowRight size={15}/></button>)}</>
+    :!subsystem?<><div className="map-sidebar-heading"><span>ACTIVE SYSTEM</span><strong>{active.name}</strong><small>{active.description}</small></div>{active.children.map((s,i)=><button className="map-index-row" key={s.id} onClick={()=>chooseSubsystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{s.name}</b><small>{s.components.length} components</small></span><ArrowRight size={15}/></button>)}</>
+    :<><div className="map-sidebar-heading"><span>SUBASSEMBLY</span><strong>{subsystem.name}</strong><small>{subsystem.description}</small></div>{visibleComponents.map((c,i)=><button className={'map-index-row '+(componentId===c.id?'active':'')} key={c.id} onClick={()=>setComponentId(c.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{c.name}</b><small>{c.ref}</small></span><ArrowRight size={15}/></button>)}</>}
+   </aside>
+  </div>
+  {component&&<div className="map-part-detail"><div className="map-part-number">{String(subsystem!.components.findIndex(c=>c.id===component.id)+1).padStart(2,'0')}</div><div><span className="garage-kicker">SELECTED COMPONENT</span><h3>{component.name}</h3><p>{component.description}</p><small>Reference: <b>{component.ref}</b></small></div><button className="primary-btn" onClick={confirmComponent}>Show matching offers <ArrowRight size={15}/></button></div>}
+  <div className="explorer-footer"><span><Info size={14}/> Catalogue entries are illustrative until validated against manufacturer data and engine code.</span>{component&&<button className="ghost-btn" onClick={()=>setComponentId(null)}>Clear selection</button>}</div>
  </section>;
 }
