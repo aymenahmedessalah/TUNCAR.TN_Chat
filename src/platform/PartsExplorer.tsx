@@ -35,7 +35,8 @@ const vehicleShapes:Record<string,VehicleShape>={
  bmw3:{label:'BMW 3 SERIES F30 · SEDAN',body:'M166 190 Q174 116 244 78 Q286 54 380 54 Q474 54 516 78 Q586 116 594 190 L594 246 Q586 320 516 344 Q474 362 380 362 Q286 362 244 344 Q174 320 166 246Z',glass:'M248 90 L512 90 L544 176 L216 176Z',wheelY:[120,270],front:'M248 70 L512 70 L530 92 L230 92Z',rear:'M216 288 L544 288 L516 342 Q380 364 244 342Z'}
 };
 function VehicleSchematic({vehicle}:{vehicle:Vehicle}){
- const shape=vehicleShapes[vehicle.id]||vehicleShapes.golf7;
+ const baseShape=vehicleShapes[vehicle.id]||vehicleShapes.golf7;
+ const shape=vehicleShapes[vehicle.id]?baseShape:{...baseShape,label:(vehicle.make+' '+vehicle.model+' '+(vehicle.generation||'')).trim().toUpperCase()+' · VEHICLE VIEW'};
  return <svg className="parts-car-outline" viewBox="0 0 760 390" role="img" aria-label={shape.label+' top-down technical vehicle model'}>
   <defs><linearGradient id="tuncarBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#174657" stopOpacity=".9"/><stop offset="100%" stopColor="#061724" stopOpacity=".98"/></linearGradient><linearGradient id="tuncarGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1d5668" stopOpacity=".85"/><stop offset="100%" stopColor="#0b2738" stopOpacity=".95"/></linearGradient><filter id="hudGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
   <g transform="translate(0 0)">
