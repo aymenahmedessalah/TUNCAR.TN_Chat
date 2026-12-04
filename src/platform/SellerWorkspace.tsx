@@ -16,6 +16,11 @@ export default function SellerWorkspace() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    setPhone(profile?.phone ?? '');
+    setGovernorate(profile?.governorate ?? '');
+  }, [profile?.phone, profile?.governorate]);
+
+  useEffect(() => {
     let alive = true;
     const load = async () => {
       if (!supabase || !user) return;
