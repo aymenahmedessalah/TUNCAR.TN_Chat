@@ -139,7 +139,7 @@ export default function AccountSecurity({ open, onClose }: Props) {
           <button className="primary-btn" disabled={busy || code.length !== 6} onClick={() => void finishEnrollment()}>{busy ? t('common.loading') : t('security.enable')}</button>
         </div> : <div style={{ display: 'grid', gap: 10 }}>
           <div className="panel"><Smartphone size={20}/><h3 style={{ margin: '8px 0' }}>{t('security.app')}</h3><p className="muted">{t('security.appHelp')}</p></div>
-          <button className="primary-btn" disabled={busy} onClick={() => void beginEnrollment()}><LockKeyhole size={15}/> Set up Google Authenticator</button>
+          <button className="primary-btn" disabled={busy} onClick={() => void beginEnrollment()}><LockKeyhole size={15}/> {t('security.setup')}</button>
         </div>}
         {factors.length > 0 && profile?.role !== 'owner' && profile?.role !== 'super_admin' && <button className="ghost-btn" disabled={busy} onClick={() => void removeFactor()}>{t('security.remove')}</button>}
       </div>}
