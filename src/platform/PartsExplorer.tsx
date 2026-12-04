@@ -22,6 +22,38 @@ const systems:PartNode[]=[
  {id:'body',name:'Body & interior',description:'Exterior panels, trim and interior components.',children:[{id:'front-body',name:'Front body',description:'Bumper, grille and front lighting.',components:[{id:'headlamp',name:'Headlamp',ref:'Sample reference',description:'Front lighting unit.'}]}]}
 ];
 const systemPositions=[{x:50,y:22},{x:50,y:78},{x:77,y:50},{x:23,y:50},{x:31,y:28},{x:69,y:28}];
+type VehicleShape={body:string;glass:string;roof:string;wheelY:[number,number];front:string;rear:string;label:string};
+const vehicleShapes:Record<string,VehicleShape>={
+ golf6:{label:'VW GOLF VI · HATCHBACK',body:'M180 192 Q188 116 252 82 Q292 58 380 58 Q468 58 508 82 Q572 116 580 192 L580 242 Q572 312 508 332 Q468 350 380 350 Q292 350 252 332 Q188 312 180 242Z',glass:'M260 94 Q380 76 500 94 L535 174 L225 174Z',wheelY:[125,265],front:'M260 75 Q380 55 500 75 L515 95 Q380 78 245 95Z',rear:'M225 286 L535 286 L508 330 Q380 350 252 330Z'},
+ golf7:{label:'VW GOLF VII · HATCHBACK',body:'M184 190 Q192 112 258 78 Q300 56 380 56 Q460 56 502 78 Q568 112 576 190 L576 244 Q568 316 502 338 Q460 354 380 354 Q300 354 258 338 Q192 316 184 244Z',glass:'M254 91 Q380 72 506 91 L540 174 L220 174Z',wheelY:[125,265],front:'M254 72 Q380 52 506 72 L520 94 Q380 76 240 94Z',rear:'M220 286 L540 286 L502 336 Q380 356 258 336Z'},
+ clio4:{label:'RENAULT CLIO IV · HATCHBACK',body:'M196 194 Q202 126 260 90 Q300 65 380 65 Q460 65 500 90 Q558 126 564 194 L564 240 Q558 302 500 326 Q460 344 380 344 Q300 344 260 326 Q202 302 196 240Z',glass:'M270 103 Q380 83 490 103 L526 176 L234 176Z',wheelY:[128,262],front:'M270 83 Q380 62 490 83 L505 102 Q380 86 255 102Z',rear:'M234 288 L526 288 L500 324 Q380 346 260 324Z'},
+ '208':{label:'PEUGEOT 208 I · HATCHBACK',body:'M190 194 Q198 120 260 84 Q302 60 380 60 Q458 60 500 84 Q562 120 570 194 L570 242 Q562 310 500 334 Q458 350 380 350 Q302 350 260 334 Q198 310 190 242Z',glass:'M264 98 Q380 78 496 98 L532 176 L228 176Z',wheelY:[126,264],front:'M264 78 Q380 57 496 78 L512 98 Q380 82 248 98Z',rear:'M228 288 L532 288 L500 332 Q380 352 260 332Z'},
+ megane3:{label:'RENAULT MÉGANE III · COMPACT',body:'M174 190 Q184 112 252 78 Q300 54 380 54 Q460 54 508 78 Q576 112 586 190 L586 246 Q576 318 508 342 Q460 358 380 358 Q300 358 252 342 Q184 318 174 246Z',glass:'M250 91 Q380 70 510 91 L548 176 L212 176Z',wheelY:[122,268],front:'M250 70 Q380 50 510 70 L526 93 Q380 75 234 93Z',rear:'M212 290 L548 290 L508 340 Q380 360 252 340Z'},
+ i20:{label:'HYUNDAI i20 II · HATCHBACK',body:'M192 192 Q200 120 260 86 Q304 62 380 62 Q456 62 500 86 Q560 120 568 192 L568 242 Q560 308 500 332 Q456 348 380 348 Q304 348 260 332 Q200 308 192 242Z',glass:'M264 99 Q380 80 496 99 L530 176 L230 176Z',wheelY:[126,264],front:'M264 80 Q380 60 496 80 L510 100 Q380 84 250 100Z',rear:'M230 288 L530 288 L500 330 Q380 350 260 330Z'},
+ logan:{label:'DACIA LOGAN II · SEDAN',body:'M172 190 Q180 118 246 82 Q286 62 380 62 Q474 62 514 82 Q580 118 588 190 L588 244 Q580 316 514 340 Q474 356 380 356 Q286 356 246 340 Q180 316 172 244Z',glass:'M260 96 L500 96 L520 174 L240 174Z',wheelY:[122,268],front:'M260 76 L500 76 L518 96 L242 96Z',rear:'M240 286 L520 286 L514 338 Q380 358 246 338Z'},
+ bmw3:{label:'BMW 3 SERIES F30 · SEDAN',body:'M166 190 Q174 116 244 78 Q286 54 380 54 Q474 54 516 78 Q586 116 594 190 L594 246 Q586 320 516 344 Q474 362 380 362 Q286 362 244 344 Q174 320 166 246Z',glass:'M248 90 L512 90 L544 176 L216 176Z',wheelY:[120,270],front:'M248 70 L512 70 L530 92 L230 92Z',rear:'M216 288 L544 288 L516 342 Q380 364 244 342Z'}
+};
+function VehicleSchematic({vehicle}:{vehicle:Vehicle}){
+ const shape=vehicleShapes[vehicle.id]||vehicleShapes.golf7;
+ return <svg className="parts-car-outline" viewBox="0 0 760 390" role="img" aria-label={shape.label+' top-down technical vehicle model'}>
+  <defs><linearGradient id="tuncarBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#174657" stopOpacity=".9"/><stop offset="100%" stopColor="#061724" stopOpacity=".98"/></linearGradient><linearGradient id="tuncarGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1d5668" stopOpacity=".85"/><stop offset="100%" stopColor="#0b2738" stopOpacity=".95"/></linearGradient><filter id="hudGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g transform="translate(0 0)">
+   <path d={shape.body} fill="url(#tuncarBody)" stroke="#54d8e8" strokeWidth="2.4" filter="url(#hudGlow)"/>
+   <path d={shape.front} fill="#17485a" stroke="#4bc5d4" strokeWidth="1.4"/><path d={shape.rear} fill="#0b2635" stroke="#3aaebe" strokeWidth="1.3"/>
+   <path d={shape.glass} fill="url(#tuncarGlass)" stroke="#3aaebe" strokeWidth="1.5"/>
+   <path d="M228 215 L532 215 L510 286 L250 286Z" fill="#0b2c3b" stroke="#3aaebe" strokeWidth="1.2"/>
+   <path d="M380 88V326 M235 195H525" stroke="#3aaebe" strokeDasharray="4 7" opacity=".65"/>
+   <path d="M280 180 Q380 168 480 180 L480 211 Q380 220 280 211Z" fill="#164252" stroke="#4bc5d4" strokeWidth="1.2"/>
+   <path d="M210 188 Q380 200 550 188 M210 245 Q380 232 550 245" fill="none" stroke="#287f91" opacity=".55"/>
+   <rect x="142" y="112" width="48" height="76" rx="15" fill="#06131f" stroke="#3aaebe" strokeWidth="2"/><rect x="142" y="236" width="48" height="76" rx="15" fill="#06131f" stroke="#3aaebe" strokeWidth="2"/>
+   <rect x="570" y="112" width="48" height="76" rx="15" fill="#06131f" stroke="#3aaebe" strokeWidth="2"/><rect x="570" y="236" width="48" height="76" rx="15" fill="#06131f" stroke="#3aaebe" strokeWidth="2"/>
+   <path d="M278 72 L482 72 M278 342 L482 342" stroke="#70e8f1" strokeWidth="3" strokeLinecap="round" opacity=".9"/>
+   <path d="M250 65 L510 65 M250 350 L510 350" stroke="#2b91a4" strokeDasharray="3 8" opacity=".6"/>
+   <circle cx="380" cy="195" r="118" fill="none" stroke="#2c91a5" strokeDasharray="2 8" opacity=".45"/>
+  </g>
+  <text x="380" y="378" textAnchor="middle" fill="#78dce8" fontSize="10" letterSpacing="2">{shape.label}</text>
+ </svg>;
+}
 export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle;onPartConfirmed:(part:{system:string;subsystem:string;name:string;ref:string;id:string})=>void}){
  const [systemId,setSystemId]=useState<string|null>(null);
  const [subsystemId,setSubsystemId]=useState<string|null>(null);
@@ -42,29 +74,13 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
  const mapTitle=!active?'VEHICLE SYSTEMS':!subsystem?'SYSTEM SUBASSEMBLIES': 'COMPONENT MAP';
  const visibleComponents=subsystem?.components.filter(c=>(c.name+' '+c.ref).toLowerCase().includes(search.toLowerCase()))||[];
  return <section className="parts-explorer jarvis-explorer">
-  <div className="parts-explorer-heading"><div><span className="garage-kicker">INTERACTIVE PARTS MAP</span><h2>{component?component.name:subsystem?subsystem.name:active?active.name:'Explore your vehicle'}</h2><p>{vehicle.make} {vehicle.model} {vehicle.generation||''} · {vehicle.year||vehicle.years} · {vehicle.engine||'Engine not specified'}</p></div><span className="map-demo-label"><i className="hud-live-dot"/> SYSTEM ONLINE · SCHEMATIC DATA</span></div>
+  <div className="parts-explorer-heading"><div><span className="garage-kicker">INTERACTIVE PARTS MAP</span><h2>{component?component.name:subsystem?subsystem.name:active?active.name:'Explore your vehicle'}</h2><p>{vehicle.make} {vehicle.model} {vehicle.generation||''} · {vehicle.year||vehicle.years} · {vehicle.engine||'Engine not specified'}</p></div><span className="map-demo-label"><i className="hud-live-dot"/> SYSTEM ONLINE · VEHICLE PROFILE LOADED</span></div>
   <div className="parts-breadcrumb">{crumb('Vehicle map',reset)}<ChevronRight size={14}/>{active&&<>{crumb('Systems',()=>{setSystemId(null);setSubsystemId(null);setComponentId(null);})}<ChevronRight size={14}/>{crumb(active.name,()=>{setSubsystemId(null);setComponentId(null);})}</>}{subsystem&&<>{crumb(subsystem.name,()=>setComponentId(null))}{component&&<><ChevronRight size={14}/><span>{component.name}</span></>}</>}</div>
   <div className="parts-map-toolbar"><div><strong>{mapTitle}</strong><small>{!active?'Select a highlighted zone or use the system index.':!subsystem?'Choose a subassembly in the diagram.':'Select a numbered part to inspect its details.'}</small></div>{subsystem&&<label className="parts-map-search"><Search size={14}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a component…"/></label>}</div>
   <div className="parts-map-workspace">
    <div className="parts-map-canvas jarvis-canvas">
-    <div className="hud-grid" aria-hidden="true"/><div className="hud-scanline" aria-hidden="true"/><div className="hud-corner hud-corner-tl"/><div className="hud-corner hud-corner-tr"/><div className="hud-corner hud-corner-bl"/><div className="hud-corner hud-corner-br"/><div className="map-canvas-topline"><span><i className="hud-live-dot"/> VEHICLE INTERFACE / {vehicle.make.toUpperCase()} · {vehicle.model.toUpperCase()}</span><span>TACTICAL VIEW · ILLUSTRATIVE DATA</span></div><div className="hud-coordinate hud-coordinate-left">X: 04.82<br/>Y: 12.06<br/>Z: 00.34</div><div className="hud-coordinate hud-coordinate-right">TUNCAR<br/>SYSTEM MAP<br/>V 1.0</div>
-    <svg className="parts-car-outline" viewBox="0 0 760 390" role="img" aria-label="Top-down vehicle schematic with interactive component zones">
-     <defs>
-      <linearGradient id="tuncarBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#143a48" stopOpacity=".72"/><stop offset="100%" stopColor="#071c2b" stopOpacity=".9"/></linearGradient>
-      <filter id="hudGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-     </defs>
-     <path d="M160 188 Q175 88 265 66 L495 66 Q585 88 605 188 L605 244 Q585 330 495 344 L265 344 Q175 330 160 244Z" fill="url(#tuncarBody)" stroke="#54d8e8" strokeWidth="2" filter="url(#hudGlow)"/>
-     <path d="M250 92 Q380 76 510 92 L552 175 L208 175Z" fill="#0c3040" fillOpacity=".7" stroke="#3aaebe" strokeWidth="1.5"/>
-     <path d="M208 215 L552 215 L510 315 Q380 332 250 315Z" fill="#0c3040" fillOpacity=".7" stroke="#3aaebe" strokeWidth="1.5"/>
-     <path d="M285 181 L475 181 L475 211 L285 211Z" fill="#164252" stroke="#4bc5d4"/>
-     <rect x="90" y="115" width="70" height="80" rx="17" fill="#06131f" stroke="#3aaebe" strokeWidth="2"/><rect x="90" y="230" width="70" height="80" rx="17" fill="#06131f" stroke="#3aaebe" strokeWidth="2"/>
-     <rect x="605" y="115" width="70" height="80" rx="17" fill="#263b42"/><rect x="605" y="230" width="70" height="80" rx="17" fill="#263b42"/>
-     <path d="M380 80V330" stroke="#3aaebe" strokeDasharray="5 7" opacity=".7"/>
-     <path d="M190 195H570 M210 55H550 M210 355H550" stroke="#2b91a4" strokeDasharray="3 8" opacity=".65"/>
-     <circle cx="380" cy="195" r="118" fill="none" stroke="#2c91a5" strokeDasharray="2 8" opacity=".55"/>
-     <circle cx="380" cy="195" r="145" fill="none" stroke="#2c91a5" strokeDasharray="18 8 3 8" opacity=".35"/>
-     <path d="M380 35V52 M380 338V355 M130 195H150 M610 195H630" stroke="#67e7ef" strokeWidth="2" opacity=".8"/>
-    </svg>
+    <div className="hud-grid" aria-hidden="true"/><div className="hud-scanline" aria-hidden="true"/><div className="hud-corner hud-corner-tl"/><div className="hud-corner hud-corner-tr"/><div className="hud-corner hud-corner-bl"/><div className="hud-corner hud-corner-br"/><div className="map-canvas-topline"><span><i className="hud-live-dot"/> VEHICLE INTERFACE / {vehicle.make.toUpperCase()} · {vehicle.model.toUpperCase()}</span><span>VEHICLE PROFILE · {vehicle.id.toUpperCase()}</span></div><div className="hud-coordinate hud-coordinate-left">X: 04.82<br/>Y: 12.06<br/>Z: 00.34</div><div className="hud-coordinate hud-coordinate-right">TUNCAR<br/>SYSTEM MAP<br/>V 1.0</div>
+    <VehicleSchematic vehicle={vehicle}/>
     {active&&<div className="map-focus-label"><span><i className="hud-live-dot"/> ACTIVE SYSTEM</span><strong>{active.name}</strong><small>{active.description}</small></div>}
     {!active?systems.map((s,i)=>{const p=systemPositions[i];return <button key={s.id} className={'map-pin system-pin '+(hovered===s.id?'is-hovered':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(s.id)} onMouseLeave={stopHover} onFocus={()=>startHover(s.id)} onBlur={stopHover} onClick={()=>chooseSystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{s.name}</span><small>{s.children.length} groups</small></button>;})
     :!subsystem?active.children.map((s,i)=>{const p=systemPositions[i%systemPositions.length];return <button key={s.id} className={'map-pin subassembly-pin '+(hovered===s.id?'is-hovered':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(s.id)} onMouseLeave={stopHover} onClick={()=>chooseSubsystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{s.name}</span><small>{s.components.length} parts</small></button>;})
