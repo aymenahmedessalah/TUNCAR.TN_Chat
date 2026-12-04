@@ -24,7 +24,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
     try {
       const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin } });
       if (error) throw error;
-    } catch (error) { setErrorMessage(error instanceof Error ? error.message : 'Social sign-in failed.'); setBusy(false); }
+    } catch (error) { setErrorMessage(error instanceof Error ? error.message : t('auth.socialError')); setBusy(false); }
   };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -72,7 +72,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
         onClose();
       }
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Authentication failed. Please try again.');
+      setErrorMessage(error instanceof Error ? error.message : t('auth.failure'));
     } finally {
       setBusy(false);
     }
