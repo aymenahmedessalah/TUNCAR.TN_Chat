@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { Session, User } from '@supabase/supabase-js';
+import type { AuthSession, AuthUser } from '../lib/supabase';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 export type AppRole = 'customer' | 'seller' | 'catalog_admin' | 'orders_admin' | 'super_admin' | 'owner';
@@ -22,8 +22,8 @@ export type AccountProfile = {
 };
 
 type SupabaseAuthContextValue = {
-  user: User | null;
-  session: Session | null;
+  user: AuthUser | null;
+  session: AuthSession | null;
   profile: AccountProfile | null;
   loading: boolean;
   configured: boolean;
@@ -34,7 +34,7 @@ type SupabaseAuthContextValue = {
 const SupabaseAuthContext = createContext<SupabaseAuthContextValue | undefined>(undefined);
 
 export function SupabaseAuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<AuthSession | null>(null);
   const [profile, setProfile] = useState<AccountProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -48,12 +48,12 @@ export function SupabaseAuthProvider({ children }: { children: ReactNode }) {
     void supabase.auth.getSession().then(({ data, error }) => {
       if (!alive) return;
       if (error) console.error('Unable to restore authentication session:', error.message);
-      setSession(data.session);
+      setSession(data.session as AuthSession | null);
       setLoading(false);
     });
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
+      setSession(nextSession as AuthSession | null);
       if (!nextSession) setProfile(null);
       setLoading(false);
     });
