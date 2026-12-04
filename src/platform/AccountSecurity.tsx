@@ -56,10 +56,10 @@ export default function AccountSecurity({ open, onClose }: Props) {
     try {
       const { error: verifyError } = await supabase.auth.mfa.verify({ factorId, challengeId, code });
       if (verifyError) throw verifyError;
-      setCode(''); setGate(false); setMessage('Authenticator verified. Your session is now protected.');
+      setCode(''); setGate(false); setMessage(t('security.verified'));
       await supabase.auth.refreshSession();
       await load();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Code verification failed.'); }
+    } catch (err) { setError(err instanceof Error ? err.message : t('security.verify')); }
     finally { setBusy(false); }
   };
 
@@ -94,7 +94,7 @@ export default function AccountSecurity({ open, onClose }: Props) {
       setQrCode(''); setSecret(''); setCode(''); setMessage(t('security.enabled'));
       await supabase.auth.refreshSession();
       await load();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Authenticator setup failed.'); }
+    } catch (err) { setError(err instanceof Error ? err.message : t('security.setup')); }
     finally { setBusy(false); }
   };
 
@@ -104,7 +104,7 @@ export default function AccountSecurity({ open, onClose }: Props) {
     try {
       const { error: removeError } = await supabase.auth.mfa.unenroll({ factorId: factors[0].id });
       if (removeError) throw removeError;
-      setMessage('Authenticator removed from this account.');
+      setMessage(t('security.removed'));
       await supabase.auth.refreshSession();
       await load();
     } catch (err) { setError(err instanceof Error ? err.message : t('security.title')); }
@@ -113,7 +113,7 @@ export default function AccountSecurity({ open, onClose }: Props) {
 
   useEffect(() => {
     if (gate && factors[0] && !challengeId) {
-      void startChallenge(factors[0].id).catch(err => setError(err instanceof Error ? err.message : 'Could not start MFA challenge.'));
+      void startChallenge(factors[0].id).catch(err => setError(err instanceof Error ? err.message : t('security.challengeError')));
     }
   }, [gate, factors, challengeId]);
 
@@ -123,20 +123,20 @@ export default function AccountSecurity({ open, onClose }: Props) {
     <section className="modal" role="dialog" aria-modal="true" aria-labelledby="security-title" onClick={event => event.stopPropagation()} style={{ maxWidth: 480 }}>
       {!gate && <button className="modal-close" type="button" onClick={onClose} aria-label={t("common.close")}><X size={16}/></button>}
       <div className="brand" style={{ marginBottom: 16 }}><span className="brand-mark"><ShieldCheck size={18}/></span>TUNCAR<em>.TN</em></div>
-      <h2 id="security-title">{gate ? (factors.length ? 'Two-step verification' : 'Authenticator setup required') : t('security.title')}</h2>
-      <p className="muted">{gate ? (factors.length ? 'Enter the current code from Google Authenticator to continue.' : t('security.required')) : t('security.description')}</p>
+      <h2 id="security-title">{gate ? (factors.length ? t('security.twoStep') : t('security.requiredTitle')) : t('security.title')}</h2>
+      <p className="muted">{gate ? (factors.length ? t('security.enterCurrent') : t('security.required')) : t('security.description')}</p>
       {error && <div className="notice" role="alert">{error}</div>}
       {message && <div className="notice" role="status">{message}</div>}
       {loading ? <div className="panel">Checking security settings…</div> : gate && factors.length > 0 ? <div style={{ display: 'grid', gap: 12, marginTop: 18 }}>
         <label className="muted">6-digit authenticator code<input className="field" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000"/></label>
-        <button className="primary-btn" disabled={busy || code.length !== 6 || !challengeId} onClick={() => void verify()}>{busy ? 'Verifying…' : t('security.verify')}</button>
+        <button className="primary-btn" disabled={busy || code.length !== 6 || !challengeId} onClick={() => void verify()}>{busy ? t('common.loading') : t('security.verify')}</button>
       </div> : <div style={{ display: 'grid', gap: 14, marginTop: 18 }}>
         {factors.length > 0 ? <div className="notice"><ShieldCheck size={16}/> Authenticator is enabled on this account.</div> : qrCode ? <div style={{ display: 'grid', gap: 10 }}>
           <p className="muted">1. Open Google Authenticator and scan this QR code.</p>
           <div style={{ background: '#fff', padding: 12, borderRadius: 12, width: 'fit-content', margin: '0 auto' }}><img src={qrCode} alt="Authenticator setup QR code" style={{ width: 190, height: 190 }}/></div>
           <details><summary>Can't scan the QR code?</summary><p className="muted" style={{ overflowWrap: 'anywhere' }}>Enter this setup key manually: <strong>{secret}</strong></p></details>
           <label className="muted">2. Enter the six-digit code from the app<input className="field" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000"/></label>
-          <button className="primary-btn" disabled={busy || code.length !== 6} onClick={() => void finishEnrollment()}>{busy ? 'Enabling…' : t('security.enable')}</button>
+          <button className="primary-btn" disabled={busy || code.length !== 6} onClick={() => void finishEnrollment()}>{busy ? t('common.loading') : t('security.enable')}</button>
         </div> : <div style={{ display: 'grid', gap: 10 }}>
           <div className="panel"><Smartphone size={20}/><h3 style={{ margin: '8px 0' }}>Authenticator app</h3><p className="muted">Add a time-based code from Google Authenticator, Authy, 1Password or another TOTP app.</p></div>
           <button className="primary-btn" disabled={busy} onClick={() => void beginEnrollment()}><LockKeyhole size={15}/> Set up Google Authenticator</button>
