@@ -196,3 +196,56 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .wizard-brand-logo{display:block;width:100%;height:100%;object-fit:contain}
 .wizard-option:has(.wizard-brand-logo){min-height:76px}
 .wizard-option:has(.wizard-brand-logo)>span:nth-child(2) strong{font-size:13px}
+
+
+/* Global visual consistency and accessible interaction states */
+:root {
+  color-scheme: light;
+  --ink: #17262d;
+  --muted: #68777d;
+  --line: #e4eae8;
+  --paper: #ffffff;
+  --canvas: #f4f7f6;
+  --teal: #087f70;
+  --teal-dark: #06695e;
+  --teal-soft: #e7f4f1;
+  --navy: #152a33;
+  --amber: #98651a;
+  --red: #b54747;
+  --focus-ring: #0b8f7e;
+  --shadow: 0 8px 30px rgba(20, 45, 48, .06);
+}
+body { padding-top: 0 !important; background: var(--canvas); color: var(--ink); }
+#root { min-height: 100vh; }
+button, input, select, textarea { color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+::selection { background: #cce9e1; color: #123d36; }
+.field, .search-card input, .wizard-search input, .parts-map-search input, .garage-search input {
+  color: var(--ink);
+}
+.field::placeholder, input::placeholder, textarea::placeholder { color: #7b898e; opacity: 1; }
+.primary-btn:disabled, .secondary-btn:disabled, .ghost-btn:disabled, .danger-btn:disabled {
+  opacity: .55; cursor: not-allowed; box-shadow: none;
+}
+.primary-btn:focus-visible, .secondary-btn:focus-visible, .ghost-btn:focus-visible, .danger-btn:focus-visible {
+  outline-offset: 3px;
+}
+a { color: var(--teal-dark); }
+a:hover { color: var(--teal); }
+.panel, .product-card, .metric-card, .plan-card, .garage-section, .garage-wizard, .parts-explorer {
+  color: var(--ink);
+}
+.status.ok { background: #e6f5ed; color: #23714a; }
+.status.warn { background: #fff3df; color: #86570e; }
+.status.bad { background: #ffeded; color: #a43e3e; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
