@@ -30,7 +30,8 @@ export default function AccountSecurity({ open, onClose }: Props) {
     if (factorResult.error) setError(factorResult.error.message);
     const verified = (factorResult.data?.totp ?? []).filter((factor: TotpFactor) => factor.status === 'verified');
     setFactors(verified);
-    const privileged = profile?.role === 'owner' || profile?.role === 'super_admin';\n    setGate(Boolean((verified.length && aalResult.data?.currentLevel !== 'aal2' && aalResult.data?.nextLevel === 'aal2') || (privileged && verified.length === 0)));
+    const privileged = profile?.role === 'owner' || profile?.role === 'super_admin';
+    setGate(Boolean((verified.length && aalResult.data?.currentLevel !== 'aal2' && aalResult.data?.nextLevel === 'aal2') || (privileged && verified.length === 0)));
     setLoading(false);
   }, [user?.id, profile?.role]);
 
@@ -124,7 +125,7 @@ export default function AccountSecurity({ open, onClose }: Props) {
       <p className="muted">{gate ? (factors.length ? 'Enter the current code from Google Authenticator to continue.' : 'Owner accounts must enable Google Authenticator before accessing the platform.') : 'Protect your account with an authenticator app such as Google Authenticator.'}</p>
       {error && <div className="notice" role="alert">{error}</div>}
       {message && <div className="notice" role="status">{message}</div>}
-      {loading ? <div className="panel">Checking security settings…</div> : gate ? <div style={{ display: 'grid', gap: 12, marginTop: 18 }}>
+      {loading ? <div className="panel">Checking security settings…</div> : gate && factors.length > 0 ? <div style={{ display: 'grid', gap: 12, marginTop: 18 }}>
         <label className="muted">6-digit authenticator code<input className="field" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000"/></label>
         <button className="primary-btn" disabled={busy || code.length !== 6 || !challengeId} onClick={() => void verify()}>{busy ? 'Verifying…' : 'Verify and continue'}</button>
       </div> : <div style={{ display: 'grid', gap: 14, marginTop: 18 }}>
