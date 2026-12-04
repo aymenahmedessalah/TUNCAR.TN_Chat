@@ -87,7 +87,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
         </div>
         <h2 id="auth-title">{mode === 'signin' ? t('auth.welcome') : t('auth.createTitle')}</h2>
         <p className="muted">{mode === 'signin' ? t('auth.signInDescription') : t('auth.signUpDescription')}</p>
-        {!configured && <div className="notice" role="alert">Supabase is not configured for this deployment. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY, then redeploy.</div>}
+        {!configured && <div className="notice" role="alert">{t('auth.configError')}</div>}
         {message && <div className="notice" role="status">{message}</div>}
         {errorMessage && <div className="notice" role="alert">{errorMessage}</div>}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 16 }}>
