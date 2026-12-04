@@ -64,7 +64,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
           setMode('signin');
         }
       } else {
-        const { error } = await supabase.auth.signInWith{t('auth.password')}({
+        const { error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
         });
@@ -105,7 +105,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
             <input className="field" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder={t('auth.email')}/>
           </label>
           <label className="muted">{t('auth.password')}
-            <input className="field" type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} required minLength={8} value={password} onChange={event => set{t('auth.password')}(event.target.value)} placeholder={t('auth.passwordHint')}/>
+            <input className="field" type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} required minLength={8} value={password} onChange={event => setPassword(event.target.value)} placeholder={t('auth.passwordHint')}/>
           </label>
           <button className="primary-btn" type="submit" disabled={busy || !configured} style={{ width: '100%', marginTop: 6 }}>
             {busy ? t('auth.wait') : mode === 'signin' ? t('auth.signIn') : t('auth.signUp')}
