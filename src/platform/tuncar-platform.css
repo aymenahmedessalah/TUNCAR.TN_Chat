@@ -271,3 +271,13 @@ a:hover { color: var(--teal); }
 .invoice-row{padding:11px 0;border-top:1px solid var(--line)}.invoice-row>div{display:grid;gap:5px;min-width:0}.invoice-row strong{font-size:12px}.invoice-row small{font-size:10px;color:var(--muted)}.invoice-row button{white-space:nowrap;font-size:11px}
 @media(max-width:760px){.order-detail-grid{grid-template-columns:1fr}.orders-heading{align-items:flex-start}.orders-heading h1{font-size:25px}.order-list-card{padding:15px}.order-list-top{align-items:flex-start}.order-list-top .status{flex:none}.order-list-bottom{flex-wrap:wrap}.order-detail-head{align-items:flex-start}.order-info{grid-template-columns:90px 1fr}}
 @media(max-width:420px){.order-list-top{flex-direction:column}.order-list-bottom{gap:8px}.invoice-row{align-items:flex-start;flex-direction:column}.invoice-row button{width:100%}}
+
+/* Detailed product imagery and fitment panel for the demo water-pump offers */
+.product-art{position:relative;display:flex;align-items:center;justify-content:center;min-height:175px;overflow:hidden;background:#f7f9f8}
+.product-art img{width:100%;height:190px;object-fit:contain;padding:12px;mix-blend-mode:multiply}
+.demo-offer-label{position:absolute;top:10px;left:10px;padding:5px 8px;border-radius:5px;background:#fff3d9;color:#855a13;border:1px solid #f0dfb8;font-size:9px;font-weight:800;letter-spacing:.06em}
+.product-tech-details{margin-top:12px;padding:10px 0;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.55}
+.product-tech-details summary{cursor:pointer;color:var(--teal-dark);font-weight:800}
+.product-tech-details p{margin:8px 0}
+.product-tech-details ul{margin:6px 0;padding-left:18px;display:grid;gap:4px}
+.product-tech-details li{padding-left:1px}
