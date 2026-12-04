@@ -1,6 +1,7 @@
 import {
   useMemo, useState } from 'react';
 import AuthModal from './AuthModal';
+import AccountSecurity from './AccountSecurity';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import OwnerDashboard from './OwnerDashboard';
 import SellerWorkspace from './SellerWorkspace';
@@ -34,7 +35,7 @@ export default function TuncarPlatform(){
   const [page,setPage]=useState<Page>('home'); const [query,setQuery]=useState(''); const [vin,setVin]=useState('');
   const [selectedVehicle,setSelectedVehicle]=useState<Vehicle|null>(null);
   const [selectedPart,setSelectedPart]=useState<{system:string;subsystem:string;name:string;ref:string;id:string}|null>(null);
-  const [showLogin,setShowLogin]=useState(false);
+  const [showLogin,setShowLogin]=useState(false); const [showSecurity,setShowSecurity]=useState(false);
   const { user, profile, signOut } = useSupabaseAuth();
   const isOwner = profile?.role === 'owner' || profile?.role === 'super_admin';
   const [activeProduct,setActiveProduct]=useState(products[0]); const [uploaded,setUploaded]=useState(false); const [confirmed,setConfirmed]=useState(false);
@@ -52,7 +53,7 @@ export default function TuncarPlatform(){
         <select className="select-compact" value={lang} onChange={e=>setLang(e.target.value as Lang)} aria-label="Language"><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select>
         <select className="select-compact" value={currency} onChange={e=>setCurrency(e.target.value as Currency)} aria-label="Currency"><option>TND</option><option>EUR</option><option>USD</option></select>
         <button className="top-link" onClick={()=>go('catalog')}>{selectedVehicle?selectedVehicle.model:'Choose car'}</button><button className="top-link" onClick={()=>go('seller')}>Sell parts</button><button className="top-link" onClick={()=>go('orders')}>{t.orders}</button>{isOwner&&<button className="top-link owner-demo-link" onClick={()=>go('owner')}>{t.owner}</button>}
-        {user ? <><span className="top-link account-name">{profile?.display_name || user.email}</span><button className="ghost-btn" onClick={()=>{void signOut().catch(error=>alert(error instanceof Error?error.message:'Sign out failed.'));}}>Sign out</button></> : <button className="primary-btn" onClick={()=>setShowLogin(true)}><LogIn size={15}/>{t.login}</button>}
+        {user ? <><span className="top-link account-name">{profile?.display_name || user.email}</span><button className="ghost-btn" onClick={()=>setShowSecurity(true)}>Security</button><button className="ghost-btn" onClick={()=>{void signOut().catch(error=>alert(error instanceof Error?error.message:'Sign out failed.'));}}>Sign out</button></> : <button className="primary-btn" onClick={()=>setShowLogin(true)}><LogIn size={15}/>{t.login}</button>}
       </div>
     </header>
     <main className="page-shell">
@@ -69,5 +70,6 @@ export default function TuncarPlatform(){
       <div className="footer-note">TUNCAR.TN · Automotive parts, fitment and commerce · {t.demoNote}</div>
     </main>
     {showLogin&&<AuthModal onClose={()=>setShowLogin(false)}/>}
+    <AccountSecurity open={showSecurity} onClose={()=>setShowSecurity(false)}/>
   </div>;
 }
