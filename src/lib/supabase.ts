@@ -1,11 +1,5 @@
 type SupabaseClient = {
-  auth: any;\n  /* auth: {
-    getSession: () => Promise<{ data: { session: AuthSession | null }; error: Error | null }>;
-    onAuthStateChange: (callback: (event: string, session: AuthSession | null) => void) => { data: { subscription: { unsubscribe: () => void } } };
-    signOut: () => Promise<{ error: Error | null }>;
-    signUp: (args: Record<string, unknown>) => Promise<{ data: { session: AuthSession | null }; error: Error | null }>;
-    signInWithPassword: (args: { email: string; password: string }) => Promise<{ error: Error | null }>;
-  };
+  auth: any;
   from: (table: string) => any;
 };
 
