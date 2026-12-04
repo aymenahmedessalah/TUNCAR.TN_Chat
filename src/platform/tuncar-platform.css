@@ -189,3 +189,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .rtl .modal-close{float:left}
 .rtl input,.rtl textarea,.rtl select{direction:rtl;text-align:right}
 @media(max-width:600px){.currency-rate-meta{text-align:start}.rtl .top-actions{flex-direction:row-reverse}}
+
+
+/* Manufacturer marks in the vehicle picker */
+.wizard-brand-icon{width:46px;height:46px;background:#fff;border:1px solid #e7eeeb;border-radius:10px;padding:5px}
+.wizard-brand-logo{display:block;width:100%;height:100%;object-fit:contain}
+.wizard-option:has(.wizard-brand-logo){min-height:76px}
+.wizard-option:has(.wizard-brand-logo)>span:nth-child(2) strong{font-size:13px}
