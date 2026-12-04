@@ -1,24 +1,14 @@
-type SupabaseClient = {
-  auth: any;
-  from: (table: string) => any;
-};
+import { createClient, type Session, type User } from '@supabase/supabase-js';
 
-export type AuthUser = { id: string; email?: string };
-export type AuthSession = { user: AuthUser; access_token: string };
-
-declare global {
-  interface Window {
-    supabase?: { createClient: (url: string, key: string, options?: Record<string, unknown>) => SupabaseClient };
-  }
-}
+export type AuthUser = User;
+export type AuthSession = Session;
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://wgubtckuwyoyrxvzoczw.supabase.co';
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_Wfe_oSWGHqJsDupPyyc6Ew_7u_Zftfq';
-const createClient = typeof window !== 'undefined' ? window.supabase?.createClient : undefined;
 
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey && createClient);
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabasePublishableKey);
 
-export const supabase = isSupabaseConfigured && createClient
+export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabasePublishableKey, {
       auth: {
         autoRefreshToken: true,
