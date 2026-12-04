@@ -7,7 +7,7 @@ type Props = { open: boolean; onClose: () => void };
 type TotpFactor = { id: string; friendly_name?: string; status: string; factor_type: string };
 
 export default function AccountSecurity({ open, onClose }: Props) {
-  const { user } = useSupabaseAuth();
+  const { user, profile } = useSupabaseAuth();
   const [factors, setFactors] = useState<TotpFactor[]>([]);
   const [gate, setGate] = useState(false);
   const [factorId, setFactorId] = useState('');
@@ -30,9 +30,9 @@ export default function AccountSecurity({ open, onClose }: Props) {
     if (factorResult.error) setError(factorResult.error.message);
     const verified = (factorResult.data?.totp ?? []).filter((factor: TotpFactor) => factor.status === 'verified');
     setFactors(verified);
-    setGate(Boolean(verified.length && aalResult.data?.currentLevel !== 'aal2' && aalResult.data?.nextLevel === 'aal2'));
+    const privileged = profile?.role === 'owner' || profile?.role === 'super_admin';\n    setGate(Boolean((verified.length && aalResult.data?.currentLevel !== 'aal2' && aalResult.data?.nextLevel === 'aal2') || (privileged && verified.length === 0)));
     setLoading(false);
-  }, [user?.id]);
+  }, [user?.id, profile?.role]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -120,8 +120,8 @@ export default function AccountSecurity({ open, onClose }: Props) {
     <section className="modal" role="dialog" aria-modal="true" aria-labelledby="security-title" onClick={event => event.stopPropagation()} style={{ maxWidth: 480 }}>
       {!gate && <button className="modal-close" type="button" onClick={onClose} aria-label="Close"><X size={16}/></button>}
       <div className="brand" style={{ marginBottom: 16 }}><span className="brand-mark"><ShieldCheck size={18}/></span>TUNCAR<em>.TN</em></div>
-      <h2 id="security-title">{gate ? 'Two-step verification' : 'Account security'}</h2>
-      <p className="muted">{gate ? 'Enter the current code from Google Authenticator to continue.' : 'Protect your account with an authenticator app such as Google Authenticator.'}</p>
+      <h2 id="security-title">{gate ? (factors.length ? 'Two-step verification' : 'Authenticator setup required') : 'Account security'}</h2>
+      <p className="muted">{gate ? (factors.length ? 'Enter the current code from Google Authenticator to continue.' : 'Owner accounts must enable Google Authenticator before accessing the platform.') : 'Protect your account with an authenticator app such as Google Authenticator.'}</p>
       {error && <div className="notice" role="alert">{error}</div>}
       {message && <div className="notice" role="status">{message}</div>}
       {loading ? <div className="panel">Checking security settings…</div> : gate ? <div style={{ display: 'grid', gap: 12, marginTop: 18 }}>
@@ -138,7 +138,7 @@ export default function AccountSecurity({ open, onClose }: Props) {
           <div className="panel"><Smartphone size={20}/><h3 style={{ margin: '8px 0' }}>Authenticator app</h3><p className="muted">Add a time-based code from Google Authenticator, Authy, 1Password or another TOTP app.</p></div>
           <button className="primary-btn" disabled={busy} onClick={() => void beginEnrollment()}><LockKeyhole size={15}/> Set up Google Authenticator</button>
         </div>}
-        {factors.length > 0 && <button className="ghost-btn" disabled={busy} onClick={() => void removeFactor()}>Remove authenticator</button>}
+        {factors.length > 0 && profile?.role !== 'owner' && profile?.role !== 'super_admin' && <button className="ghost-btn" disabled={busy} onClick={() => void removeFactor()}>Remove authenticator</button>}
       </div>}
     </section>
   </div>;
