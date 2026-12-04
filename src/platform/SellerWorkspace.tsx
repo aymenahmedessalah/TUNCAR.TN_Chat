@@ -71,22 +71,22 @@ export default function SellerWorkspace() {
     await refreshProfile();
   };
 
-  if (!user) return <section className="panel empty-state"><h2>Sign in required</h2><p className="muted">Create a customer account before applying to sell on TUNCAR.</p></section>;
-  if (profile?.role === 'seller') return <section className="panel"><h2>Seller account approved</h2><p className="muted">Your account has seller permissions. Listing creation and inventory tools are the next marketplace module.</p></section>;
-  if (profile?.role === 'owner' || profile?.role === 'super_admin') return <section className="panel"><h2>Seller workspace preview</h2><p className="muted">Owner access does not create or impersonate a seller account. Use a separate approved seller account to test seller operations.</p></section>;
+  if (!user) return <section className="panel empty-state"><h2>{t('seller.signIn')}</h2><p className="muted">{t('seller.signInHelp')}</p></section>;
+  if (profile?.role === 'seller') return <section className="panel"><h2>{t('seller.approved')}</h2><p className="muted">{t('seller.approvedHelp')}</p></section>;
+  if (profile?.role === 'owner' || profile?.role === 'super_admin') return <section className="panel"><h2>{t('seller.preview')}</h2><p className="muted">{t('seller.ownerHelp')}</p></section>;
 
   return <div style={{ maxWidth: 720, margin: '24px auto' }}>
     <section className="panel">
       <h2>{t('seller.title')}</h2>
-      <p className="muted">Your account stays a customer account until an administrator reviews and approves this application.</p>
-      {application && <div className="notice">{t('seller.latest')}: <strong>{application.business_name}</strong> · <span className={'status ' + (application.status === 'approved' ? 'ok' : 'warn')}>{application.status}</span></div>}
+      <p className="muted">{t('seller.description')}</p>
+      {application && <div className="notice">{t('seller.latest')}: <strong>{application.business_name}</strong> · <span className={'status ' + (application.status === 'approved' ? 'ok' : 'warn')}>{t('seller.status.'+application.status)}</span></div>}
       {message && <div className="notice" role="status">{message}</div>}
       {error && <div className="notice" role="alert">{error}</div>}
       {!application && <form onSubmit={submit} style={{ display: 'grid', gap: 12, marginTop: 18 }}>
-        <label className="muted">Business name<input className="field" required minLength={2} value={businessName} onChange={event => setBusinessName(event.target.value)}/></label>
-        <label className="muted">Contact phone<input className="field" required minLength={6} value={phone} onChange={event => setPhone(event.target.value)}/></label>
-        <label className="muted">Governorate<input className="field" required value={governorate} onChange={event => setGovernorate(event.target.value)}/></label>
-        <label className="muted">Tax identifier (optional)<input className="field" value={taxIdentifier} onChange={event => setTaxIdentifier(event.target.value)}/></label>
+        <label className="muted">{t('seller.business')}<input className="field" required minLength={2} value={businessName} onChange={event => setBusinessName(event.target.value)}/></label>
+        <label className="muted">{t('seller.phone')}<input className="field" required minLength={6} value={phone} onChange={event => setPhone(event.target.value)}/></label>
+        <label className="muted">{t('seller.governorate')}<input className="field" required value={governorate} onChange={event => setGovernorate(event.target.value)}/></label>
+        <label className="muted">{t('seller.tax')}<input className="field" value={taxIdentifier} onChange={event => setTaxIdentifier(event.target.value)}/></label>
         <button className="primary-btn" type="submit" disabled={busy}>{busy ? t('common.loading') : t('seller.submit')}</button>
       </form>}
     </section>
