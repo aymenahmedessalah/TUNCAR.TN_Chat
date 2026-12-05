@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronLeft, Search } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import vehicleDatabase from '../data/vehicles.json';
@@ -74,6 +74,48 @@ const legacyId=(make:string,model:string,generation:string)=>{
 
 export default function VehicleSelector({onSelect}:{onSelect:(v:Vehicle)=>void;selectedId?:string}){
  const {t}=useLanguage();
+ const [modelPhotos,setModelPhotos]=useState<Record<string,string>>({});
+ const [photoLoading,setPhotoLoading]=useState(false);
+ const [activePhoto,setActivePhoto]=useState('threeQuarter');
+ const photoTypes=[
+  {key:'top',label:'Top view',query:'top view'},
+  {key:'side',label:'Side view',query:'side view'},
+  {key:'threeQuarter',label:'3/4 view',query:'three quarter view'},
+  {key:'technical',label:'Technical drawing',query:'technical drawing'}
+ ] as const;
+ const photoKey=(make:string,model:string,generation:string)=>[make,model,generation].join('|').toLowerCase();
+ useEffect(()=>{
+  if(!chosen.make||!chosen.model)return;
+  const generation=chosen.generation||'';
+  const key=photoKey(chosen.make,chosen.model,generation);
+  const saved=localStorage.getItem('tuncar:vehicle-photos:'+key);
+  if(saved){try{setModelPhotos(JSON.parse(saved));}catch{setModelPhotos({});}}
+  else setModelPhotos({});
+  let cancelled=false;
+  setPhotoLoading(true);
+  const searchPhoto=async(view:string)=>{
+   const searchText=(chosen.make+' '+chosen.model+' '+generation+' car '+view).trim();
+   const url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('filetype:bitmap '+searchText)+'&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=1000&format=json&origin=*';
+   try{
+    const response=await fetch(url);
+    if(!response.ok)return null;
+    const data=await response.json();
+    const page=Object.values(data.query?.pages||{})[0] as any;
+    const info=page?.imageinfo?.[0];
+    return info?.thumburl||info?.url||null;
+   }catch{return null;}
+  };
+  Promise.all(photoTypes.map(async item=>[item.key,await searchPhoto(item.query)] as const)).then(results=>{
+   if(cancelled)return;
+   const photos=Object.fromEntries(results.filter(([,url])=>!!url)) as Record<string,string>;
+   setModelPhotos(photos);
+   if(Object.keys(photos).length)localStorage.setItem('tuncar:vehicle-photos:'+key,JSON.stringify(photos));
+   setPhotoLoading(false);
+  });
+  return()=>{cancelled=true;};
+ },[chosen.make,chosen.model,chosen.generation]);
+ const activeImage=modelPhotos[activePhoto]||modelPhotos.threeQuarter||modelPhotos.side||modelPhotos.top||modelPhotos.technical||chosen.image||'';
+
  const stepLabel=(s:StepKey)=>t('vehicle.'+s);
  const [step,setStep]=useState(0);
  const [chosen,setChosen]=useState<Partial<Vehicle>&{catalogGeneration?:string;catalogVariant?:string}>({});
@@ -125,7 +167,7 @@ export default function VehicleSelector({onSelect}:{onSelect:(v:Vehicle)=>void;s
    id:legacy?.id||legacyId(make,model,generation),make,model,generation,
    years:chosen.years||'Years not specified',year:chosen.year,engine:chosen.engine,
    fuel:detail?.fuel||'Unknown',transmission:detail?.transmission||'Unknown',
-   category:legacy?.category||'Vehicle',image:legacy?.image||'',
+   category:legacy?.category||'Vehicle',image:activeImage||legacy?.image||'',
    catalogGeneration:chosen.catalogGeneration,catalogVariant:variant?.engine||variant?.name
   };
   onSelect(finalVehicle);
@@ -142,7 +184,9 @@ export default function VehicleSelector({onSelect}:{onSelect:(v:Vehicle)=>void;s
     <span className={'wizard-option-icon '+(step===0?'wizard-brand-icon':'')}>{step===0?<img className="wizard-brand-logo" src={brandLogo(value)} alt={value+' logo'} loading="lazy"/>:step===3?value:step===5?'⚙':'›'}</span>
     <span><strong>{value}</strong><small>{step===0?t('vehicle.manufacturer'):step===1?t('vehicle.modelFamily'):step===2?t('vehicle.platform'):step===3?t('vehicle.modelYear'):step===4?t('vehicle.engineVerify'):t('vehicle.fuelGearbox')}</small></span>{currentValue===value&&<Check size={18}/>}</button>)}</div>
    <div className="wizard-hint"><Check size={14}/> {t('vehicle.autoAdvance')}</div>
-  </div><aside className="wizard-confirm-panel"><div className="wizard-preview-car" style={{backgroundImage:chosen.image?'linear-gradient(0deg,rgba(9,28,32,.8),transparent),url('+chosen.image+')':undefined}}><span>{t('vehicle.yourVehicle')}</span><strong>{[chosen.make,chosen.model,chosen.generation].filter(Boolean).join(' ')||t('vehicle.notSelected')}</strong></div><div className="wizard-summary"><span>{t('vehicle.summary')}</span>{steps.map(s=>{const val=s==='brand'?chosen.make:s==='model'?chosen.model:s==='generation'?chosen.generation:s==='year'?chosen.year:s==='engine'?chosen.engine:[chosen.fuel,chosen.transmission].filter(Boolean).join(' · ');return <div className="wizard-summary-line" key={s}><small>{stepLabel(s)}</small><b>{val||'—'}</b></div>;})}</div><div className="wizard-actions">{step>0&&<button className="ghost-btn" onClick={()=>setStep(step-1)}><ChevronLeft size={15}/> {t('vehicle.back')}</button>}<button className="ghost-btn" onClick={reset}>{t('vehicle.reset')}</button></div><small className="wizard-touch-note">{t('vehicle.noConfirm')}</small></aside></div>
+  </div><aside className="wizard-confirm-panel"><div className="wizard-preview-car" style={{backgroundImage:activeImage?'linear-gradient(0deg,rgba(9,28,32,.82),rgba(9,28,32,.08)),url('+activeImage+')':undefined,backgroundSize:'cover',backgroundPosition:'center'}}><span>{t('vehicle.yourVehicle')}</span><strong>{[chosen.make,chosen.model,chosen.generation].filter(Boolean).join(' ')||t('vehicle.notSelected')}</strong>{photoLoading&&<small className="vehicle-photo-status">Loading vehicle photos…</small>}</div>
+   {(chosen.make&&chosen.model)&&<div className="vehicle-photo-picker"><div className="vehicle-photo-heading"><b>Vehicle reference images</b><small>{chosen.make} {chosen.model} {chosen.generation||''}</small></div><div className="vehicle-photo-tabs">{photoTypes.map(photo=><button type="button" key={photo.key} className={activePhoto===photo.key?'active':''} onClick={()=>setActivePhoto(photo.key)}>{photo.label}</button>)}</div><div className="vehicle-photo-grid">{photoTypes.map(photo=><button type="button" key={photo.key} className={'vehicle-photo-tile '+(activePhoto===photo.key?'active':'')} onClick={()=>setActivePhoto(photo.key)}>{modelPhotos[photo.key]?<img src={modelPhotos[photo.key]} alt={chosen.make+' '+chosen.model+' '+photo.label} loading="lazy"/>:<span className="vehicle-photo-placeholder">{photoLoading?'Searching…':'No image found'}</span>}<small>{photo.label}</small></button>)}</div><small className="vehicle-photo-attribution">Prototype images from Wikimedia Commons search. Verify model accuracy and image licence before production use.</small></div>}
+   <div className="wizard-summary"><span>{t('vehicle.summary')}</span>{steps.map(s=>{const val=s==='brand'?chosen.make:s==='model'?chosen.model:s==='generation'?chosen.generation:s==='year'?chosen.year:s==='engine'?chosen.engine:[chosen.fuel,chosen.transmission].filter(Boolean).join(' · ');return <div className="wizard-summary-line" key={s}><small>{stepLabel(s)}</small><b>{val||'—'}</b></div>;})}</div><div className="wizard-actions">{step>0&&<button className="ghost-btn" onClick={()=>setStep(step-1)}><ChevronLeft size={15}/> {t('vehicle.back')}</button>}<button className="ghost-btn" onClick={reset}>{t('vehicle.reset')}</button></div><small className="wizard-touch-note">{t('vehicle.noConfirm')}</small></aside></div>
   <div className="wizard-footnote">{t('vehicle.disclaimer')}</div>
  </section>;
 }
