@@ -69,6 +69,7 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
  const [componentId,setComponentId]=useState<string|null>(null);
  const [hovered,setHovered]=useState<string|null>(null);
  const [search,setSearch]=useState('');
+ const [viewMode,setViewMode]=useState<'2d'|'3d'>('3d');
  const hoverTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const active=useMemo(()=>systems.find(s=>s.id===systemId)||null,[systemId]);
  const subsystem=active?.children.find(s=>s.id===subsystemId)||null;
@@ -81,12 +82,23 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
  const reset=()=>{setSystemId(null);setSubsystemId(null);setComponentId(null);setSearch('');stopHover();};
  const crumb=(label:string,fn:()=>void)=><button onClick={fn}>{label}</button>;
  const mapTitle=!active?t('parts.systems'):!subsystem?t('parts.subassemblies'):t('parts.componentMap');
+ const stageTitle=component?partName(component):subsystem?subName(subsystem):active?sysName(active):'Vehicle Explorer';
  const visibleComponents=subsystem?.components.filter(c=>(partName(c)+' '+c.name+' '+c.ref).toLowerCase().includes(search.toLowerCase()))||[];
  return <section className="parts-explorer jarvis-explorer">
-  <div className="parts-explorer-heading"><div><span className="garage-kicker">{t('parts.interactive')}</span><h2>{component?partName(component):subsystem?subName(subsystem):active?sysName(active):t('parts.explore')}</h2><p>{vehicle.make} {vehicle.model} {vehicle.generation||''} · {vehicle.year||vehicle.years} · {vehicle.engine||t('parts.engineNotSpecified')}</p></div><span className="map-demo-label"><i className="hud-live-dot"/> {t('parts.systemOnline')}</span></div>
-  <div className="parts-isometric-stage">
-   <Vehicle3DMap brand={vehicle.make} model={vehicle.model} year={vehicle.year||vehicle.years} onSystemSelect={id=>chooseSystem(id==='chassis'?'brakes':id)}/>
+  <div className="parts-explorer-heading">
+   <div className="parts-brand-heading"><span className="garage-kicker">TUNCAR</span><h2>{stageTitle}</h2><p>{vehicle.make} {vehicle.model} {vehicle.generation||''} · {vehicle.year||vehicle.years} · {vehicle.engine||t('parts.engineNotSpecified')}</p></div>
+   <div className="parts-heading-actions">
+    <div className="parts-view-switch" role="group" aria-label="Choose vehicle map view">
+     <button type="button" className={viewMode==='2d'?'active':''} aria-pressed={viewMode==='2d'} onClick={()=>setViewMode('2d')}>2D</button>
+     <button type="button" className={viewMode==='3d'?'active':''} aria-pressed={viewMode==='3d'} onClick={()=>setViewMode('3d')}>3D</button>
+    </div>
+    <span className="map-demo-label"><i className="hud-live-dot"/> {viewMode==='3d'?'ISOMETRIC VIEW':'2D SYSTEM MAP'}</span>
+   </div>
   </div>
+  {viewMode==='3d'&&<div className="parts-isometric-stage">
+   <Vehicle3DMap brand={vehicle.make} model={vehicle.model} year={vehicle.year||vehicle.years} onSystemSelect={id=>chooseSystem(id==='chassis'?'brakes':id)}/>
+  </div>}
+  {viewMode==='2d'&&<>
   <div className="parts-breadcrumb">{crumb(t('parts.map'),reset)}<ChevronRight size={14}/>{active&&<>{crumb(t('parts.systems'),()=>{setSystemId(null);setSubsystemId(null);setComponentId(null);})}<ChevronRight size={14}/>{crumb(sysName(active),()=>{setSubsystemId(null);setComponentId(null);})}</>}{subsystem&&<>{crumb(subName(subsystem),()=>setComponentId(null))}{component&&<><ChevronRight size={14}/><span>{partName(component)}</span></>}</>}</div>
   <div className="parts-map-toolbar"><div><strong>{mapTitle}</strong><small>{!active?t('parts.hintSystems'):!subsystem?t('parts.hintSub'):t('parts.hintComponent')}</small></div>{subsystem&&<label className="parts-map-search"><Search size={14}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t('parts.search')}/></label>}</div>
   <div className="parts-map-workspace">
@@ -107,5 +119,6 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
   </div>
   {component&&<div className="map-part-detail"><div className="map-part-number">{String(subsystem!.components.findIndex(c=>c.id===component.id)+1).padStart(2,'0')}</div><div><span className="garage-kicker">{t('parts.selected')}</span><h3>{partName(component)}</h3><p>{localized('catalog.partdesc.'+component.id,component.description)}</p><small>{t('parts.ref')}: <b>{component.ref}</b></small></div><button className="primary-btn" onClick={confirmComponent}>{t('parts.showOffers')} <ArrowRight size={15}/></button></div>}
   <div className="explorer-footer"><span><Info size={14}/> {t('parts.disclaimer')}</span>{component&&<button className="ghost-btn" onClick={()=>setComponentId(null)}>{t('parts.clear')}</button>}</div>
+  </>}
  </section>;
 }
