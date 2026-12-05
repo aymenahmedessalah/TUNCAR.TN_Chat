@@ -74,6 +74,9 @@ const legacyId=(make:string,model:string,generation:string)=>{
 
 export default function VehicleSelector({onSelect}:{onSelect:(v:Vehicle)=>void;selectedId?:string}){
  const {t}=useLanguage();
+ const [step,setStep]=useState(0);
+ const [chosen,setChosen]=useState<Partial<Vehicle>&{catalogGeneration?:string;catalogVariant?:string}>({});
+ const [query,setQuery]=useState('');
  const [modelPhotos,setModelPhotos]=useState<Record<string,string>>({});
  const [photoLoading,setPhotoLoading]=useState(false);
  const [activePhoto,setActivePhoto]=useState('threeQuarter');
@@ -117,9 +120,6 @@ export default function VehicleSelector({onSelect}:{onSelect:(v:Vehicle)=>void;s
  const activeImage=modelPhotos[activePhoto]||modelPhotos.threeQuarter||modelPhotos.side||modelPhotos.top||modelPhotos.technical||chosen.image||'';
 
  const stepLabel=(s:StepKey)=>t('vehicle.'+s);
- const [step,setStep]=useState(0);
- const [chosen,setChosen]=useState<Partial<Vehicle>&{catalogGeneration?:string;catalogVariant?:string}>({});
- const [query,setQuery]=useState('');
  const brands=useMemo(()=>Object.keys(database).sort((a,b)=>a.localeCompare(b)),[]);
  const modelNames=useMemo(()=>Object.keys(database[chosen.make||'']?.models||{}).sort((a,b)=>a.localeCompare(b)),[chosen.make]);
  const selectedModel=chosen.make&&chosen.model?database[chosen.make]?.models[chosen.model]:undefined;
