@@ -9,7 +9,7 @@ const systems: { id: SystemId; label: string; detail: string }[] = [
   { id: 'electrical', label: 'ELECTRICAL', detail: 'Battery · ECU · sensors · wiring' },
 ];
 
-export default function Vehicle3DMap({ brand = 'Vehicle', model = '3D Explorer', year = '' }: { brand?: string; model?: string; year?: string }) {
+export default function Vehicle3DMap({ brand = 'Vehicle', model = '3D Explorer', year = '', onSystemSelect }: { brand?: string; model?: string; year?: string; onSystemSelect?: (id: SystemId) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hovered, setHovered] = useState<SystemId | null>(null);
   const [selected, setSelected] = useState<SystemId | null>(null);
@@ -83,12 +83,12 @@ export default function Vehicle3DMap({ brand = 'Vehicle', model = '3D Explorer',
       onPointerDown={e=>{drag.current={x:e.clientX,rotation};e.currentTarget.setPointerCapture(e.pointerId);}}
       onPointerMove={e=>{if(drag.current){setRotation(drag.current.rotation+(e.clientX-drag.current.x));return;}setHovered(hit(e));}}
       onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}}
-      onClick={e=>{const id=hit(e);if(id){setSelected(id);setExploded(true);}}}
+      onClick={e=>{const id=hit(e);if(id){setSelected(id);setExploded(true);onSystemSelect?.(id);}}}
       onPointerLeave={()=>{if(!drag.current)setHovered(null);}}/>
       <div className="v3d-hint">↔ DRAG TO ROTATE <span>·</span> HOVER / CLICK A SYSTEM</div>
       {active&&<div className="v3d-selection"><span>SELECTED SUBSYSTEM</span><strong>{active.label}</strong><small>{active.detail}</small><button onClick={()=>{setSelected(null);setExploded(false);}}>← BACK TO VEHICLE</button></div>}
     </div>
-    <nav className="v3d-system-row">{systems.map(s=><button key={s.id} className={selected===s.id?'chosen':''} onMouseEnter={()=>setHovered(s.id)} onMouseLeave={()=>setHovered(null)} onClick={()=>{setSelected(s.id);setExploded(true);}}><i/>{s.label}<span>↗</span></button>)}</nav>
+    <nav className="v3d-system-row">{systems.map(s=><button key={s.id} className={selected===s.id?'chosen':''} onMouseEnter={()=>setHovered(s.id)} onMouseLeave={()=>setHovered(null)} onClick={()=>{setSelected(s.id);setExploded(true);onSystemSelect?.(s.id);}}><i/>{s.label}<span>↗</span></button>)}</nav>
     <footer className="v3d-footnote">Prototype geometry for interaction testing — not yet an OEM-accurate vehicle assembly.</footer>
   </section>;
 }
