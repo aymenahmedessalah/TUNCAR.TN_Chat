@@ -23,7 +23,7 @@ export default function Vehicle3DMap({ brand = 'Vehicle', model = '3D Explorer',
   const [modelLoaded, setModelLoaded] = useState(false);
   const [modelError, setModelError] = useState(false);
   const [hovered, setHovered] = useState<SystemId | null>(null);
-  const [selected, setSelected] = useState<SystemId | null>(null);\n  const [wireframe, setWireframe] = useState(false);\n  const [hotspotPositions, setHotspotPositions] = useState<Record<SystemId, string>>({ engine: '0m 0.2m 0.6m', transmission: '-0.18m 0.12m 0.28m', chassis: '0.35m 0.08m 0.45m', electrical: '0.3m 0.22m 0.42m' });
+  const [selected, setSelected] = useState<SystemId | null>(null);\n  const [wireframe, setWireframe] = useState(false);\n  const [hotspotPositions, setHotspotPositions] = useState<Record<SystemId, string[]>>({ engine: ['0m 0.2m 0.6m'], transmission: ['-0.18m 0.12m 0.28m'], chassis: ['0.35m 0.08m 0.45m'], electrical: ['0.3m 0.22m 0.42m'] });
 
   useEffect(() => {
     if (customElements.get('model-viewer')) { setViewerReady(true); return; }
@@ -46,7 +46,7 @@ export default function Vehicle3DMap({ brand = 'Vehicle', model = '3D Explorer',
   useEffect(() => {
     const viewer = viewerRef.current;
     if (!viewer) return;
-    const onLoad = () => {\n      setModelLoaded(true); setModelError(false);\n      const size = viewer.getDimensions?.();\n      if (size && size.x > 0 && size.z > 0) {\n        const halfX = size.x / 2, halfZ = size.z / 2;\n        // Generic transverse front-engine/FWD layout: nose assumed at +Z.\n        setHotspotPositions({\n          engine: `0m ${Math.max(size.y * 0.2, 0.12)}m ${halfZ * 0.58}m`,\n          transmission: `${-halfX * 0.28}m ${Math.max(size.y * 0.14, 0.08)}m ${halfZ * 0.38}m`,\n          chassis: `${halfX * 0.78}m ${Math.max(size.y * 0.08, 0.05)}m ${halfZ * 0.48}m`,\n          electrical: `${halfX * 0.56}m ${Math.max(size.y * 0.22, 0.12)}m ${halfZ * 0.58}m`,\n        });\n      }\n    };
+    const onLoad = () => {\n      setModelLoaded(true); setModelError(false);\n      const size = viewer.getDimensions?.();\n      if (size && size.x > 0 && size.z > 0) {\n        const halfX = size.x / 2, halfZ = size.z / 2;\n        // Generic transverse front-engine/FWD layout: nose assumed at +Z.\n        setHotspotPositions({\n          engine: [`0m ${Math.max(size.y * 0.2, 0.12)}m ${halfZ * 0.58}m`],\n          transmission: [`${-halfX * 0.28}m ${Math.max(size.y * 0.14, 0.08)}m ${halfZ * 0.38}m`],\n          chassis: [\n            `${-halfX * 0.78}m ${Math.max(size.y * 0.08, 0.05)}m ${halfZ * 0.58}m`,\n            `${halfX * 0.78}m ${Math.max(size.y * 0.08, 0.05)}m ${halfZ * 0.58}m`,\n            `${-halfX * 0.78}m ${Math.max(size.y * 0.08, 0.05)}m ${-halfZ * 0.58}m`,\n            `${halfX * 0.78}m ${Math.max(size.y * 0.08, 0.05)}m ${-halfZ * 0.58}m`,\n          ],\n          electrical: [`${-halfX * 0.56}m ${Math.max(size.y * 0.22, 0.12)}m ${halfZ * 0.58}m`],\n        });\n      }\n    };
     const onError = () => setModelError(true);
     viewer.addEventListener('load', onLoad);
     viewer.addEventListener('error', onError);
