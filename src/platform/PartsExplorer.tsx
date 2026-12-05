@@ -38,23 +38,25 @@ const vehicleShapes:Record<string,VehicleShape>={
 function VehicleSchematic({vehicle}:{vehicle:Vehicle}){
  const baseShape=vehicleShapes[vehicle.id]||vehicleShapes.golf7;
  const shape=vehicleShapes[vehicle.id]?baseShape:{...baseShape,label:(vehicle.make+' '+vehicle.model+' '+(vehicle.generation||'')).trim().toUpperCase()+' · VEHICLE VIEW'};
- return <svg className="parts-car-outline" viewBox="0 0 760 390" role="img" aria-label={shape.label+' top-down technical vehicle model'}>
-  <defs><linearGradient id="tuncarBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#174657" stopOpacity=".9"/><stop offset="100%" stopColor="#061724" stopOpacity=".98"/></linearGradient><linearGradient id="tuncarGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1d5668" stopOpacity=".85"/><stop offset="100%" stopColor="#0b2738" stopOpacity=".95"/></linearGradient><filter id="hudGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-  <g transform="translate(0 0)">
-   <path d={shape.body} fill="url(#tuncarBody)" stroke="#54d8e8" strokeWidth="2.4" filter="url(#hudGlow)"/>
-   <path d={shape.front} fill="#17485a" stroke="#4bc5d4" strokeWidth="1.4"/><path d={shape.rear} fill="#0b2635" stroke="#3aaebe" strokeWidth="1.3"/>
-   <path d={shape.glass} fill="url(#tuncarGlass)" stroke="#3aaebe" strokeWidth="1.5"/>
-   <path d="M228 215 L532 215 L510 286 L250 286Z" fill="#0b2c3b" stroke="#3aaebe" strokeWidth="1.2"/>
-   <path d="M380 88V326 M235 195H525" stroke="#3aaebe" strokeDasharray="4 7" opacity=".65"/>
-   <path d="M280 180 Q380 168 480 180 L480 211 Q380 220 280 211Z" fill="#164252" stroke="#4bc5d4" strokeWidth="1.2"/>
-   <path d="M210 188 Q380 200 550 188 M210 245 Q380 232 550 245" fill="none" stroke="#287f91" opacity=".55"/>
-   <rect x="142" y="112" width="48" height="76" rx="15" fill="#06131f" stroke="#3aaebe" strokeWidth="2"/><rect x="142" y="236" width="48" height="76" rx="15" fill="#06131f" stroke="#3aaebe" strokeWidth="2"/>
-   <rect x="570" y="112" width="48" height="76" rx="15" fill="#06131f" stroke="#3aaebe" strokeWidth="2"/><rect x="570" y="236" width="48" height="76" rx="15" fill="#06131f" stroke="#3aaebe" strokeWidth="2"/>
-   <path d="M278 72 L482 72 M278 342 L482 342" stroke="#70e8f1" strokeWidth="3" strokeLinecap="round" opacity=".9"/>
-   <path d="M250 65 L510 65 M250 350 L510 350" stroke="#2b91a4" strokeDasharray="3 8" opacity=".6"/>
-   <circle cx="380" cy="195" r="118" fill="none" stroke="#2c91a5" strokeDasharray="2 8" opacity=".45"/>
+ return <svg className="parts-car-outline parts-car-wireframe" viewBox="0 0 760 430" role="img" aria-label={shape.label+' detailed top-down automotive wireframe schematic'}>
+  <defs><linearGradient id="wireBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0d5264" stopOpacity=".3"/><stop offset=".5" stopColor="#071d2b" stopOpacity=".08"/><stop offset="1" stopColor="#0b5360" stopOpacity=".25"/></linearGradient><filter id="wireGlow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g filter="url(#wireGlow)">
+   <path d="M380 24 C326 24 285 42 257 72 L224 113 C203 139 194 177 190 222 L190 305 C194 351 222 384 264 398 Q380 430 496 398 C538 384 566 351 570 305 L570 222 C566 177 557 139 536 113 L503 72 C475 42 434 24 380 24Z" fill="url(#wireBody)" stroke="#61dce9" strokeWidth="2.2"/>
+   <path d="M257 72 Q380 48 503 72 L532 112 Q380 94 228 112Z M190 305 Q380 326 570 305 L551 354 Q380 391 209 354Z" fill="none" stroke="#39aabd" strokeWidth="1.5"/>
+   <path d="M228 113 Q380 91 532 113 L520 196 Q380 209 240 196Z M240 200 Q380 212 520 200 L531 287 Q380 300 229 287Z" fill="#0b3040" fillOpacity=".3" stroke="#4bb9c9" strokeWidth="1.4"/>
+   <path d="M252 118 L508 118 M245 190 L515 190 M235 290 L525 290 M380 28 V405" fill="none" stroke="#267f91" strokeDasharray="4 6"/>
+   <path d="M270 119 Q380 108 490 119 L475 181 Q380 190 285 181Z M285 211 Q380 220 475 211 L489 276 Q380 286 271 276Z" fill="none" stroke="#3b9eae" strokeWidth="1.1"/>
+   <path d="M280 128H350V177H280Z M410 128H480V177H410Z M280 220H350V267H280Z M410 220H480V267H410Z" fill="#0c3949" fillOpacity=".4" stroke="#287e8f"/>
+   <path d="M350 128L380 115L410 128V177L380 190L350 177Z M350 220L380 207L410 220V267L380 280L350 267Z" fill="none" stroke="#48b9c8"/>
+   <path d="M270 72Q380 55 490 72 M258 84Q380 67 502 84 M242 103Q380 86 518 103 M230 310Q380 329 530 310 M220 328Q380 352 540 328 M250 370Q380 397 510 370" fill="none" stroke="#72e8ee" strokeWidth="1.2"/>
+   <path d="M193 156L221 153L234 184L228 218L193 220Z M567 156L539 153L526 184L532 218L567 220Z M193 260L226 260L237 292L220 320L193 315Z M567 260L534 260L523 292L540 320L567 315Z" fill="#07131e" stroke="#58c8d7" strokeWidth="1.6"/>
+   <g fill="none" stroke="#4bc4d3" strokeWidth="1.1"><circle cx="252" cy="145" r="11"/><circle cx="508" cy="145" r="11"/><circle cx="252" cy="250" r="11"/><circle cx="508" cy="250" r="11"/><circle cx="252" cy="145" r="5"/><circle cx="508" cy="145" r="5"/><circle cx="252" cy="250" r="5"/><circle cx="508" cy="250" r="5"/><path d="M252 134V156M241 145H263M508 134V156M497 145H519M252 239V261M241 250H263M508 239V261M497 250H519"/></g>
+   <g fill="none" stroke="#2e8b9c"><path d="M300 94V112M460 94V112M300 287V310M460 287V310M228 224H250M510 224H532M228 232H250M510 232H532"/></g>
+   <path d="M330 45H430 M320 51H440 M332 394H428 M322 388H438" stroke="#72e8ee" strokeWidth="2" strokeLinecap="round"/>
+   <g fill="#77e5ee" fontSize="8" fontFamily="monospace" letterSpacing="1"><text x="380" y="15" textAnchor="middle">FRONT / ENGINE BAY</text><text x="380" y="427" textAnchor="middle">REAR AXLE</text></g>
   </g>
-  <text x="380" y="378" textAnchor="middle" fill="#78dce8" fontSize="10" letterSpacing="2">{shape.label}</text>
+  <g fill="none" stroke="#2c8798" strokeWidth="1" opacity=".65"><path d="M115 42V394M109 42H121M109 394H121M645 42V394M639 42H651M639 394H651"/><path d="M145 215H185M575 215H615" strokeDasharray="3 5"/><circle cx="380" cy="215" r="184" strokeDasharray="2 9"/></g>
+  <text x="380" y="412" textAnchor="middle" fill="#78dce8" fontSize="9" letterSpacing="2">{shape.label}</text>
  </svg>;
 }
 export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle;onPartConfirmed:(part:{system:string;subsystem:string;name:string;ref:string;id:string;systemId:string;subsystemId:string})=>void}){
