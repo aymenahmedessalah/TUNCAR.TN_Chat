@@ -295,3 +295,10 @@ a:hover { color: var(--teal); }
 .parts-isometric-stage .v3d-topline{display:none}
 .parts-isometric-stage .v3d-shell{border-radius:10px}
 @media(max-width:650px){.parts-explorer-heading{align-items:flex-start;flex-direction:column}.parts-heading-actions{width:100%;justify-content:space-between}.parts-heading-actions .map-demo-label{margin-left:auto}}
+
+/* Detailed 2D technical wireframe vehicle schematic */
+.jarvis-canvas .parts-car-outline.parts-car-wireframe{width:min(100%,760px);height:auto;max-height:100%;overflow:visible;filter:drop-shadow(0 0 10px #27b8c955)}
+.parts-car-wireframe text{user-select:none}
+.jarvis-canvas:has(.parts-car-wireframe){background-image:radial-gradient(ellipse at 50% 48%,#0c3544a8 0%,#06172300 68%)}
+.jarvis-canvas .parts-car-wireframe path,.jarvis-canvas .parts-car-wireframe circle{vector-effect:non-scaling-stroke}
+@media(max-width:700px){.jarvis-canvas .parts-car-outline.parts-car-wireframe{width:112%;max-width:none;transform:translateX(-5%)}}
