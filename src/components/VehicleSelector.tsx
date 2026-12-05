@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { translations } from '../translations';
 import vehicleData from '../data/vehicles.json';
 import Vehicle3DMap from './Vehicle3DMap';
+// Interactive vehicle explorer prototype.
 import './VehicleSelector.css';
 
 const data = (vehicleData as any) || {};
