@@ -281,3 +281,17 @@ a:hover { color: var(--teal); }
 .product-tech-details p{margin:8px 0}
 .product-tech-details ul{margin:6px 0;padding-left:18px;display:grid;gap:4px}
 .product-tech-details li{padding-left:1px}
+
+
+/* TUNCAR vehicle explorer: persistent brand, stage title and 2D/3D selector */
+.parts-explorer-heading{align-items:center}
+.parts-brand-heading .garage-kicker{display:block}
+.parts-brand-heading h2{margin:5px 0 4px}
+.parts-heading-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.parts-view-switch{display:inline-flex;gap:4px;padding:4px;border:1px solid #236475;border-radius:8px;background:#071b29}
+.parts-view-switch button{min-width:48px;padding:8px 13px;border:1px solid transparent;border-radius:5px;background:transparent;color:#8dbbc5;font:800 11px ui-monospace,monospace;letter-spacing:.08em;cursor:pointer}
+.parts-view-switch button:hover{color:#e8fbfc;border-color:#327c8c}
+.parts-view-switch button.active{background:#ff9b42;border-color:#ff9b42;color:#14212a;box-shadow:0 0 16px #ff9b4238}
+.parts-isometric-stage .v3d-topline{display:none}
+.parts-isometric-stage .v3d-shell{border-radius:10px}
+@media(max-width:650px){.parts-explorer-heading{align-items:flex-start;flex-direction:column}.parts-heading-actions{width:100%;justify-content:space-between}.parts-heading-actions .map-demo-label{margin-left:auto}}
