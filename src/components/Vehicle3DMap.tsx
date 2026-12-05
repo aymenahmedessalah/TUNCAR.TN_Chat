@@ -68,7 +68,7 @@ export default function Vehicle3DMap({ brand = 'Vehicle', model = '3D Explorer',
     ctx.fillStyle='#527f91';ctx.fillText('DRAG TO ROTATE  ·  HOVER TO INSPECT  ·  CLICK TO EXPLODE',32,h-26);
   },[hovered,selected,rotation,exploded]);
 
-  const hit = (e: React.PointerEvent<HTMLCanvasElement>): SystemId|null => {
+  const hit = (e: React.MouseEvent<HTMLCanvasElement>): SystemId|null => {
     const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1000,y=(e.clientY-r.top)/r.height*620;
     if(x>390&&x<535&&y>205&&y<310)return 'engine';
     if(x>470&&x<650&&y>290&&y<390)return 'transmission';
