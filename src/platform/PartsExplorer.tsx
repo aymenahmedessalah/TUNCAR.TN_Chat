@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronRight, Info, Search } from 'lucide-react';
 import type { Vehicle } from './VehicleSelector';
 import { useLanguage } from '../context/LanguageContext';
+import Vehicle3DMap from '../components/Vehicle3DMap';
 
 type Component={id:string;name:string;ref:string;description:string};
 type Subsystem={id:string;name:string;description:string;components:Component[]};
@@ -83,6 +84,9 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
  const visibleComponents=subsystem?.components.filter(c=>(partName(c)+' '+c.name+' '+c.ref).toLowerCase().includes(search.toLowerCase()))||[];
  return <section className="parts-explorer jarvis-explorer">
   <div className="parts-explorer-heading"><div><span className="garage-kicker">{t('parts.interactive')}</span><h2>{component?partName(component):subsystem?subName(subsystem):active?sysName(active):t('parts.explore')}</h2><p>{vehicle.make} {vehicle.model} {vehicle.generation||''} · {vehicle.year||vehicle.years} · {vehicle.engine||t('parts.engineNotSpecified')}</p></div><span className="map-demo-label"><i className="hud-live-dot"/> {t('parts.systemOnline')}</span></div>
+  <div className="parts-isometric-stage">
+   <Vehicle3DMap brand={vehicle.make} model={vehicle.model} year={vehicle.year||vehicle.years} onSystemSelect={id=>chooseSystem(id==='chassis'?'brakes':id)}/>
+  </div>
   <div className="parts-breadcrumb">{crumb(t('parts.map'),reset)}<ChevronRight size={14}/>{active&&<>{crumb(t('parts.systems'),()=>{setSystemId(null);setSubsystemId(null);setComponentId(null);})}<ChevronRight size={14}/>{crumb(sysName(active),()=>{setSubsystemId(null);setComponentId(null);})}</>}{subsystem&&<>{crumb(subName(subsystem),()=>setComponentId(null))}{component&&<><ChevronRight size={14}/><span>{partName(component)}</span></>}</>}</div>
   <div className="parts-map-toolbar"><div><strong>{mapTitle}</strong><small>{!active?t('parts.hintSystems'):!subsystem?t('parts.hintSub'):t('parts.hintComponent')}</small></div>{subsystem&&<label className="parts-map-search"><Search size={14}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t('parts.search')}/></label>}</div>
   <div className="parts-map-workspace">
