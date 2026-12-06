@@ -23,7 +23,8 @@ const systems:PartNode[]=[
  {id:'electrical',name:'Electrical',description:'Starting, charging, lighting and electronic systems.',children:[{id:'charging',name:'Charging system',description:'Alternator and belt drive.',components:[{id:'alternator',name:'Alternator',ref:'06F 903 023 F',description:'Generates electrical power and charges the battery.'}]}]},
  {id:'body',name:'Body & interior',description:'Exterior panels, trim and interior components.',children:[{id:'front-body',name:'Front body',description:'Bumper, grille and front lighting.',components:[{id:'headlamp',name:'Headlamp',ref:'Sample reference',description:'Front lighting unit.'}]}]}
 ];
-const systemPositions=[{x:50,y:22},{x:50,y:78},{x:77,y:50},{x:23,y:50},{x:31,y:28},{x:69,y:28}];
+const systemPositions=[{x:50,y:19},{x:30,y:34},{x:61,y:27},{x:29,y:67},{x:39,y:22},{x:50,y:82}];
+const vehiclePhotoViews=[{key:'technical',label:'Technical / 2D'},{key:'top',label:'Top'},{key:'side',label:'Side'},{key:'threeQuarter',label:'3/4'}] as const;
 type VehicleShape={body:string;glass:string;roof?:string;wheelY:[number,number];front:string;rear:string;label:string};
 const vehicleShapes:Record<string,VehicleShape>={
  golf6:{label:'VW GOLF VI · HATCHBACK',body:'M180 192 Q188 116 252 82 Q292 58 380 58 Q468 58 508 82 Q572 116 580 192 L580 242 Q572 312 508 332 Q468 350 380 350 Q292 350 252 332 Q188 312 180 242Z',glass:'M260 94 Q380 76 500 94 L535 174 L225 174Z',wheelY:[125,265],front:'M260 75 Q380 55 500 75 L515 95 Q380 78 245 95Z',rear:'M225 286 L535 286 L508 330 Q380 350 252 330Z'},
@@ -72,6 +73,9 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
  const [hovered,setHovered]=useState<string|null>(null);
  const [search,setSearch]=useState('');
  const [viewMode,setViewMode]=useState<'2d'|'3d'>('3d');
+ const [photoView,setPhotoView]=useState<'technical'|'top'|'side'|'threeQuarter'>('technical');
+ const selectedPhoto=vehicle.photos?.[photoView]||'';
+ const hasTechnicalPhoto=Boolean(vehicle.photos?.technical);
  const hoverTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const active=useMemo(()=>systems.find(s=>s.id===systemId)||null,[systemId]);
  const subsystem=active?.children.find(s=>s.id===subsystemId)||null;
@@ -85,6 +89,7 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
  const crumb=(label:string,fn:()=>void)=><button onClick={fn}>{label}</button>;
  const mapTitle=!active?t('parts.systems'):!subsystem?t('parts.subassemblies'):t('parts.componentMap');
  const stageTitle=component?partName(component):subsystem?subName(subsystem):active?sysName(active):'Vehicle Explorer';
+ const showTechnicalMap=photoView==='technical'&&!hasTechnicalPhoto;
  const visibleComponents=subsystem?.components.filter(c=>(partName(c)+' '+c.name+' '+c.ref).toLowerCase().includes(search.toLowerCase()))||[];
  return <section className="parts-explorer jarvis-explorer">
   <div className="parts-explorer-heading">
@@ -104,16 +109,16 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
   <div className="parts-breadcrumb">{crumb(t('parts.map'),reset)}<ChevronRight size={14}/>{active&&<>{crumb(t('parts.systems'),()=>{setSystemId(null);setSubsystemId(null);setComponentId(null);})}<ChevronRight size={14}/>{crumb(sysName(active),()=>{setSubsystemId(null);setComponentId(null);})}</>}{subsystem&&<>{crumb(subName(subsystem),()=>setComponentId(null))}{component&&<><ChevronRight size={14}/><span>{partName(component)}</span></>}</>}</div>
   <div className="parts-map-toolbar"><div><strong>{mapTitle}</strong><small>{!active?t('parts.hintSystems'):!subsystem?t('parts.hintSub'):t('parts.hintComponent')}</small></div>{subsystem&&<label className="parts-map-search"><Search size={14}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t('parts.search')}/></label>}</div>
   <div className="parts-map-workspace">
-   <div className="parts-map-canvas jarvis-canvas">
+   <div className={'parts-map-canvas jarvis-canvas '+(selectedPhoto?'has-reference-photo':'')}>
     <div className="hud-grid" aria-hidden="true"/><div className="hud-scanline" aria-hidden="true"/><div className="hud-corner hud-corner-tl"/><div className="hud-corner hud-corner-tr"/><div className="hud-corner hud-corner-bl"/><div className="hud-corner hud-corner-br"/><div className="map-canvas-topline"><span><i className="hud-live-dot"/> {t('parts.vehicleInterface')} / {vehicle.make.toUpperCase()} · {vehicle.model.toUpperCase()}</span><span>{t('parts.vehicleProfile')} · {vehicle.id.toUpperCase()}</span></div><div className="hud-coordinate hud-coordinate-left">X: 04.82<br/>Y: 12.06<br/>Z: 00.34</div><div className="hud-coordinate hud-coordinate-right">TUNCAR<br/>{t('parts.systemMap')}<br/>V 1.0</div>
-    <VehicleSchematic vehicle={vehicle}/>
+    {selectedPhoto&&<img className={'parts-map-reference-photo '+(photoView==='technical'?'is-technical':'')} src={selectedPhoto} alt={vehicle.make+' '+vehicle.model+' '+vehiclePhotoViews.find(v=>v.key===photoView)?.label+' reference'}/>}\n    {showTechnicalMap&&<VehicleSchematic vehicle={vehicle}/>}
     {active&&<div className="map-focus-label"><span><i className="hud-live-dot"/> {t('parts.activeSystem')}</span><strong>{sysName(active)}</strong><small>{sysDescription(active)}</small></div>}
     {!active?systems.map((s,i)=>{const p=systemPositions[i];return <button key={s.id} className={'map-pin system-pin '+(hovered===s.id?'is-hovered':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(s.id)} onMouseLeave={stopHover} onFocus={()=>startHover(s.id)} onBlur={stopHover} onClick={()=>chooseSystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{sysName(s)}</span><small>{s.children.length} {t('parts.groups')}</small></button>;})
     :!subsystem?active.children.map((s,i)=>{const p=systemPositions[i%systemPositions.length];return <button key={s.id} className={'map-pin subassembly-pin '+(hovered===s.id?'is-hovered':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(s.id)} onMouseLeave={stopHover} onClick={()=>chooseSubsystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{subName(s)}</span><small>{s.components.length} {t('parts.parts')}</small></button>;})
     :visibleComponents.map((c,i)=>{const p=systemPositions[i%systemPositions.length];return <button key={c.id} className={'map-pin component-pin '+(componentId===c.id?'is-selected':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(c.id)} onMouseLeave={stopHover} onClick={()=>setComponentId(c.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{partName(c)}</span><small>{c.ref}</small></button>;})}
     {active&&<button className="map-back-chip" onClick={()=>{if(componentId)setComponentId(null);else if(subsystemId)setSubsystemId(null);else reset();}}><ArrowLeft size={14}/> {t('parts.backLevel')}</button>}
    </div>
-   <aside className="parts-map-sidebar jarvis-sidebar">
+   <aside className="parts-map-sidebar jarvis-sidebar"><div className="map-photo-rail"><div className="map-photo-rail-heading"><b>REFERENCE VIEWS</b><small>{vehicle.make} {vehicle.model}</small></div>{vehiclePhotoViews.map(photo=>{const src=vehicle.photos?.[photo.key];return <button type="button" key={photo.key} className={'map-photo-view '+(photoView===photo.key?'active':'')} onClick={()=>{setPhotoView(photo.key);if(photo.key==='technical'&&!vehicle.photos?.technical)setViewMode('2d');}}>{src?<img src={src} alt="" loading="lazy"/>:<span className="map-photo-fallback">{photo.key==='technical'?'2D':'—'}</span>}<span>{photo.label}</span></button>;})}</div>
     {!active?<><div className="map-sidebar-heading"><span><i className="hud-live-dot"/> {t('parts.index')}</span><strong>{t('parts.allSystems')}</strong><small>{systems.length} {t('parts.systemsCount')}</small></div>{systems.map((s,i)=><button className="map-index-row" key={s.id} onClick={()=>chooseSystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{sysName(s)}</b><small>{s.children.length} {t('parts.groupsCount')} · {s.children.reduce((n,x)=>n+x.components.length,0)} {t('parts.parts')}</small></span><ArrowRight size={15}/></button>)}</>
     :!subsystem?<><div className="map-sidebar-heading"><span><i className="hud-live-dot"/> {t('parts.activeSystem')}</span><strong>{sysName(active)}</strong><small>{sysDescription(active)}</small></div>{active.children.map((s,i)=><button className="map-index-row" key={s.id} onClick={()=>chooseSubsystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{subName(s)}</b><small>{s.components.length} {t('parts.components')}</small></span><ArrowRight size={15}/></button>)}</>
     :<><div className="map-sidebar-heading"><span><i className="hud-live-dot"/> {t('parts.subassembly')}</span><strong>{subName(subsystem)}</strong><small>{localized('catalog.subdesc.'+subsystem.id,subsystem.description)}</small></div>{visibleComponents.map((c,i)=><button className={'map-index-row '+(componentId===c.id?'active':'')} key={c.id} onClick={()=>setComponentId(c.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{partName(c)}</b><small>{c.ref}</small></span><ArrowRight size={15}/></button>)}</>}
