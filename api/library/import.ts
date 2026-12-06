@@ -1,18 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { safePublicUrl, readBodyLimited } from './_security';
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(['application/pdf', 'text/html', 'text/plain', 'application/xhtml+xml']);
 
 function send(res: any, status: number, body: unknown) { return res.status(status).json(body); }
-function safeUrl(raw: string, domains: string[]) {
-  const url = new URL(raw);
-  if (!['https:'].includes(url.protocol) || url.username || url.password || url.port) throw new Error('Only public HTTPS URLs on approved domains are accepted.');
-  const host = url.hostname.toLowerCase();
-  if (host === 'localhost' || /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(':')) throw new Error('Private and IP-address hosts are not accepted.');
-  if (!domains.some(d => host === d.toLowerCase() || host.endsWith('.' + d.toLowerCase()))) throw new Error('This URL is outside the source approved domains.');
-  return url;
-}
-
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(res, 405, { error: 'Method not allowed' }); }
   const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -35,14 +27,14 @@ export default async function handler(req: any, res: any) {
     if (!source || source.user_id !== user.id) return send(res, 404, { error: 'Source not found.' });
     if (source.rights_status !== 'approved' || !source.rights_evidence?.trim()) return send(res, 403, { error: 'This source is not approved for importing. Record the permission or licence basis first.' });
 
-    let target = safeUrl(body.url, source.allowed_domains || []);
+    let target = await safePublicUrl(body.url, source.allowed_domains || []);
     let response: Response | undefined;
     for (let i = 0; i < 4; i++) {
       response = await fetch(target, { redirect: 'manual', headers: { 'User-Agent': 'TUNCAR-LibraryImporter/1.0 (contact: site administrator)' } });
       if ([301,302,303,307,308].includes(response.status)) {
         const location = response.headers.get('location');
         if (!location || i === 3) return send(res, 400, { error: 'Too many or invalid redirects.' });
-        target = safeUrl(new URL(location, target).toString(), source.allowed_domains || []);
+        target = await safePublicUrl(new URL(location, target).toString(), source.allowed_domains || []);
         continue;
       }
       break;
@@ -52,8 +44,8 @@ export default async function handler(req: any, res: any) {
     if (!ALLOWED_TYPES.has(contentType)) return send(res, 415, { error: 'Only PDF, HTML and plain-text documents can be imported.' });
     const declared = Number(response.headers.get('content-length') || 0);
     if (declared > MAX_BYTES) return send(res, 413, { error: 'File exceeds the 15 MB per-document limit.' });
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (!bytes.byteLength || bytes.byteLength > MAX_BYTES) return send(res, 413, { error: 'Downloaded file is empty or exceeds the 15 MB limit.' });
+    const bytes = await readBodyLimited(response, MAX_BYTES);
+    if (!bytes.byteLength) return send(res, 413, { error: 'Downloaded file is empty.' });
 
     const id = randomUUID();
     const ext = contentType === 'application/pdf' ? 'pdf' : contentType === 'text/plain' ? 'txt' : 'html';
