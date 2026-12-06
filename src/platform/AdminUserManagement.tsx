@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { KeyRound, Plus, RefreshCw, Search, ShieldCheck, Trash2, UserRound, UserX } from 'lucide-react';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
+import { useLanguage } from '../context/LanguageContext';
 
 type ManagedUser={id:string;email:string|null;display_name:string;phone:string|null;role:string;is_suspended:boolean;created_at:string|null;last_sign_in_at:string|null;email_confirmed_at:string|null};
 type Role='customer'|'seller'|'catalog_admin'|'orders_admin'|'owner'|'super_admin';
@@ -12,7 +13,7 @@ const labels={
 } as const;
 export default function AdminUserManagement(){
  const {session,profile}=useSupabaseAuth();
- const lang=(typeof document!=='undefined'?document.documentElement.lang:'en') as 'ar'|'fr'|'en';
+ const {lang}=useLanguage();
  const t=labels[lang]||labels.en;
  const [users,setUsers]=useState<ManagedUser[]>([]);
  const [loading,setLoading]=useState(true);
