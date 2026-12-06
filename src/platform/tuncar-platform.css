@@ -718,3 +718,22 @@ html[data-tuncar-theme="dark"]{--surface:#17252b;--surface-soft:#203238}
 .tn-app[data-theme="dark"] .garage-selector-modal .wizard-confirm-panel{background:#17252b}
 .tn-app[data-theme="dark"] :is(.cart-line,.invoice-row,.order-total-row,.order-line-item,.warranty-item,.profile-divider){border-color:var(--line)}
 .tn-app[data-theme="dark"] :is(button:disabled,input:disabled,select:disabled,textarea:disabled){opacity:.58}
+
+
+/* Dark-mode sweep for older marketplace, garage, catalog and admin surfaces */
+.tn-app[data-theme="dark"] :is(.garage-section,.garage-car,.garage-controls select,.garage-search,.garage-rail-header button,.rail-arrow-inline,.catalog-gate-card,.parts-explorer,.parts-map-sidebar,.component-row,.component-confirm-card,.market-reveal,.owner-role-switch,.owner-dashboard,.admin-user-card,.technical-library-entry,.modal,.cart-product-row,.cart-summary,.checkout-form,.payment-method-note,.profile-panel,.profile-form,.address-form,.address-list,.address-card){background:#17262c!important;border-color:#34484e!important;color:#e4ecec}
+.tn-app[data-theme="dark"] :is(.catalog-gate-card p,.parts-explorer-heading p,.map-sidebar-heading small,.component-row small,.market-reveal p,.owner-role-switch small,.garage-car p,.garage-car small,.profile-panel p,.address-card small){color:#a0b0b3}
+.tn-app[data-theme="dark"] :is(.component-confirm-card,.market-reveal,.catalog-gate-card,.payment-method-note){background:#1a2d32!important}
+.tn-app[data-theme="dark"] :is(.parts-map-canvas,.vehicle-map-canvas){border-color:#34484e;background:radial-gradient(ellipse at center,#1c3036 0%,#101d22 75%)}
+.tn-app[data-theme="dark"] :is(.component-row:hover,.garage-car:hover,.map-index-row:hover){background:#20383d;border-color:#32b5a1}
+.tn-app[data-theme="dark"] :is(.status.ok,.tag-best,.tag-low){background:#183a31;color:#9be1c0}
+.tn-app[data-theme="dark"] :is(.status.warn,.tag-high){background:#3c3020;color:#f0c77e}
+.tn-app[data-theme="dark"] :is(.status.bad,.danger-btn){background:#3b2427;color:#ffb2b2}
+.tn-app[data-theme="dark"] :is(.tag-normal,.tag-unknown){background:#29383d;color:#c1cecf}
+.tn-app[data-theme="dark"] .demo-offer-label{background:#3c3020;border-color:#69552f;color:#f0d89b}
+.tn-app[data-theme="dark"] .order-success-icon{background:#183a31;color:#9be1c0}
+.tn-app[data-theme="dark"] .default-address-tag{background:#183a31;color:#9be1c0}
+.tn-app[data-theme="dark"] .wizard-brand-icon{background:#f7faf8;border-color:#34484e}
+.tn-app[data-theme="dark"] .garage-selector-modal-head .ghost-btn{background:#17262c;color:#e4ecec}
+.tn-app[data-theme="dark"] :is(.profile-page,.profile-page label,.profile-page h1,.profile-page h2,.profile-page h3){color:var(--ink)}
+.tn-app[data-theme="dark"] :is(.profile-page .panel,.profile-page .address-card,.profile-page .profile-section){background:#17262c;border-color:#34484e}
