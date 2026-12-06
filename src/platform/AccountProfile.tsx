@@ -98,7 +98,7 @@ export default function AccountProfile({ open, onClose }: Props) {
       alternate_phone:address.alternate_phone||'',governorate:address.governorate,city:address.city,
       postal_code:address.postal_code||'',address_line:address.address_line,
       additional_directions:address.additional_directions||'',is_default:address.is_default
-    }:blankAddress(name||profile?.display_name||'',phone||profile?.phone||''));
+    }:{...blankAddress(name||profile?.display_name||'',phone||profile?.phone||''),is_default:addresses.length===0});
     setError('');setMessage('');
   };
   const saveAddress=async(event:FormEvent<HTMLFormElement>)=>{
