@@ -320,3 +320,21 @@ a:hover { color: var(--teal); }
 .vehicle-photo-placeholder{display:flex;height:82px;align-items:center;justify-content:center;color:#7e9da6;font-size:10px}
 .vehicle-photo-status{display:block;margin-top:5px;color:#b4e5e9;font-size:10px}
 @media(max-width:760px){.vehicle-photo-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.vehicle-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Four-view vehicle reference rail beside the interactive map */
+.parts-map-workspace{grid-template-columns:minmax(0,1fr) minmax(215px,270px)}
+.parts-map-sidebar{display:flex;flex-direction:column;gap:10px}
+.map-photo-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px;border:1px solid #1b5362;border-radius:7px;background:#071723}
+.map-photo-rail-heading{grid-column:1/-1;display:grid;gap:3px;padding-bottom:5px;border-bottom:1px solid #174452}
+.map-photo-rail-heading b{font:800 9px ui-monospace,monospace;letter-spacing:1px;color:#65dce6}
+.map-photo-rail-heading small{font-size:10px;color:#80aeb7}
+.map-photo-view{display:grid;gap:5px;min-width:0;padding:5px;border:1px solid #174452;border-radius:5px;background:#0a2431;color:#a9d5dc;text-align:left;cursor:pointer}
+.map-photo-view.active{border-color:#ff9b42;box-shadow:0 0 0 1px #ff9b4255}
+.map-photo-view img,.map-photo-fallback{width:100%;height:58px;object-fit:contain;background:#102c39;border-radius:3px}
+.map-photo-fallback{display:grid;place-items:center;color:#6ee5eb;font:800 17px ui-monospace,monospace}
+.map-photo-view>span:last-child{font-size:9px;font-weight:700}
+.parts-map-reference-photo{position:absolute;z-index:1;inset:12% 10% 8%;width:80%;height:80%;object-fit:contain;filter:drop-shadow(0 0 10px #27b8c955)}
+.parts-map-reference-photo.is-technical{object-fit:contain}
+.parts-map-canvas.has-reference-photo .parts-car-wireframe{display:none}
+.parts-map-canvas.has-reference-photo .map-pin{z-index:4}
+@media(max-width:760px){.parts-map-workspace{grid-template-columns:1fr}.parts-map-sidebar{display:grid;grid-template-columns:1fr}.map-photo-rail{grid-template-columns:repeat(4,minmax(0,1fr))}.map-photo-rail-heading{grid-column:1/-1}.map-photo-view img,.map-photo-fallback{height:48px}}
