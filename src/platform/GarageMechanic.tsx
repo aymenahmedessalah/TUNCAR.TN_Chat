@@ -222,7 +222,7 @@ export default function GarageMechanic({ onLogin, onVehicleSelect, pendingVehicl
         <div className="garage-panel-head"><div><h2><CarFront size={19}/>{t.title}</h2><small>{t.cap}</small></div><button className="primary-btn" disabled={cars.length>=5||adding} onClick={()=>setAdding(true)}><Plus size={16}/>{t.add}</button></div>
         {error&&<div className="garage-error"><CircleAlert size={16}/>{error}</div>}
         {loading?<p className="garage-muted">Loading…</p>:cars.length===0&&!adding?<div className="garage-empty"><CarFront size={34}/><strong>{t.empty}</strong><span>{t.emptyHelp}</span><button className="primary-btn" onClick={()=>setAdding(true)}>{t.addFirst}</button></div>:null}
-        {adding&&<div className="garage-add-form"><div className="garage-add-meta"><label>{t.nickname}<input value={nickname} onChange={e=>setNickname(e.target.value)} placeholder="Golf 6 / My car"/></label><label>{t.mileage}<input type="number" min="0" value={mileage} onChange={e=>setMileage(e.target.value)}/></label><button className="ghost-btn" onClick={()=>setAdding(false)}><X size={15}/></button></div><VehicleSelector onSelect={vehicle=>void addVehicle(vehicle)}/></div>}
+        {adding&&}
         <div className="garage-car-list">{cars.map(car=><article key={car.id} className={'garage-car-card '+(activeCar?.id===car.id?'active':'')}>
           <button className="garage-car-select" onClick={()=>{setActiveCarId(car.id);onVehicleSelect(toVehicle(car));}}><div className="garage-car-icon"><CarFront size={22}/></div><div className="garage-car-info"><strong>{car.nickname||car.make+' '+car.model}</strong><span>{car.make} {car.model} {car.generation||''}</span><small>{[car.year,car.engine,car.fuel,car.transmission].filter(Boolean).join(' · ')}</small><small><Gauge size={12}/>{(car.mileage_km||0).toLocaleString()} km</small></div>{activeCar?.id===car.id&&<Check size={18} className="garage-selected-check"/>}</button>
           <button className="garage-remove" title={t.remove} onClick={()=>void removeVehicle(car.id)}><Trash2 size={15}/></button>
@@ -236,6 +236,13 @@ export default function GarageMechanic({ onLogin, onVehicleSelect, pendingVehicl
         {chatError&&<div className="garage-error"><CircleAlert size={15}/>{chatError}</div>}
         <form className="mechanic-compose" onSubmit={e=>{e.preventDefault();void send();}}><textarea value={draft} onChange={e=>setDraft(e.target.value)} placeholder={activeCar?t.prompt:t.choose} disabled={!activeCar||sending} rows={2}/><button className="primary-btn" type="submit" disabled={!activeCar||!draft.trim()||sending}><Send size={16}/>{t.send}</button></form>
         <div className="mechanic-disclaimer"><Wrench size={14}/>{t.disclaimer}</div>
+      </section>
+    </div>}
+    {adding&&<div className="garage-selector-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setAdding(false);}}>
+      <section className="garage-selector-modal" role="dialog" aria-modal="true" aria-label="Add vehicle to garage">
+        <div className="garage-selector-modal-head"><div><span className="garage-kicker">TUNCAR GARAGE</span><h2>{t.add}</h2><p>Select the exact vehicle details, then confirm to save it to your garage.</p></div><button type="button" className="ghost-btn" onClick={()=>setAdding(false)} aria-label="Close vehicle selector"><X size={18}/></button></div>
+        <div className="garage-add-meta"><label>{t.nickname}<input value={nickname} onChange={e=>setNickname(e.target.value)} placeholder="Golf 6 / My car"/></label><label>{t.mileage}<input type="number" min="0" value={mileage} onChange={e=>setMileage(e.target.value)}/></label></div>
+        <VehicleSelector onSelect={vehicle=>void addVehicle(vehicle)}/>
       </section>
     </div>}
   </section>;
