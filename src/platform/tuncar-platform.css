@@ -746,3 +746,88 @@ html[data-tuncar-theme="dark"]{--surface:#17252b;--surface-soft:#203238}
 .tn-app[data-theme="dark"] .catalog-gate-icon{background:#1d3936;color:#64d0bc}
 .tn-app[data-theme="dark"] .garage-car-image{background:#203238}
 .tn-app[data-theme="dark"] .account-dropdown-title{border-color:#34484e}
+
+
+/* Search result contrast and theme-aware surfaces */
+.tn-app[data-theme="dark"]{
+  --ink:#e7eff0;
+  --muted:#a8b8bb;
+  --line:#35494f;
+  --paper:#17272d;
+  --canvas:#0f1c21;
+  --surface:#17272d;
+  --surface-soft:#22383e;
+  --teal-soft:#173b38;
+}
+.tn-app[data-theme="dim"]{
+  --ink:#26363a;
+  --muted:#586b70;
+  --line:#d0dbd7;
+  --paper:#f5f8f6;
+  --canvas:#e9efec;
+  --surface:#f5f8f6;
+  --surface-soft:#e4ece8;
+}
+.tn-app .smart-search-results{
+  background:var(--paper,#fff)!important;
+  color:var(--ink,#17262d)!important;
+  border:1px solid var(--line,#dce5e2)!important;
+  box-shadow:0 18px 48px rgba(8,25,30,.24);
+}
+.tn-app .smart-search-group>small{
+  color:var(--muted,#68777d)!important;
+}
+.tn-app .smart-search-row,
+.tn-app .smart-search-pick{
+  color:var(--ink,#17262d)!important;
+}
+.tn-app .smart-search-row b{
+  color:var(--ink,#17262d)!important;
+  font-weight:800;
+}
+.tn-app .smart-search-row span small{
+  color:var(--muted,#68777d)!important;
+}
+.tn-app .smart-search-row:hover,
+.tn-app .smart-search-row:focus-visible{
+  background:var(--surface-soft,#f2f6f4)!important;
+  outline:2px solid color-mix(in srgb,var(--teal) 48%,transparent);
+  outline-offset:-2px;
+}
+.tn-app .smart-search-add{
+  background:var(--surface-soft,#f2f6f4)!important;
+  color:var(--teal-dark,#06695e)!important;
+  border-color:var(--line,#dce5e2)!important;
+}
+.tn-app .smart-search-add:hover{
+  background:var(--teal-soft,#e7f4f1)!important;
+  color:var(--teal-dark,#06695e)!important;
+}
+.tn-app[data-theme="dark"] .smart-search-results{
+  background:#17272d!important;
+  color:#e7eff0!important;
+  border-color:#40565d!important;
+}
+.tn-app[data-theme="dark"] .smart-search-row b,
+.tn-app[data-theme="dark"] .smart-search-pick{
+  color:#e7eff0!important;
+}
+.tn-app[data-theme="dark"] .smart-search-row span small,
+.tn-app[data-theme="dark"] .smart-search-group>small,
+.tn-app[data-theme="dark"] .smart-search-empty{
+  color:#afc0c3!important;
+}
+.tn-app[data-theme="dark"] .smart-search-row:hover,
+.tn-app[data-theme="dark"] .smart-search-row:focus-visible{
+  background:#29434a!important;
+  outline-color:#4bc6b2;
+}
+.tn-app[data-theme="dark"] .smart-search-add{
+  background:#20383e!important;
+  color:#83e0d0!important;
+  border-color:#456068!important;
+}
+.tn-app[data-theme="dark"] .smart-search-add:hover{
+  background:#28534f!important;
+  color:#b5f3e8!important;
+}
