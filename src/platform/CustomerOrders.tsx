@@ -48,10 +48,11 @@ export default function CustomerOrders({ lang='en', formatMoney, onLogin }: { la
   const [error,setError] = useState('');
   const [downloading,setDownloading] = useState<string|null>(null);
   const load = useCallback(async () => {
-    if (!supabase || !user) { setOrders([]); setLoading(false); return; }
+    if (!user) { setOrders([]); setLoading(false); return; }
+    if (!supabase) { setOrders(createDemoOrders()); setLoading(false); return; }
     setLoading(true); setError('');
     const {data: rows,error: orderError} = await supabase.from('orders').select('*').eq('buyer_id',user.id).order('created_at',{ascending:false});
-    if (orderError) { setError(orderError.message); setLoading(false); return; }
+    if (orderError) { setOrders(createDemoOrders()); setError(orderError.message); setLoading(false); return; }
     const list = (rows||[]) as OrderRow[];
     const demoOrders=createDemoOrders();
     if (!list.length) { setOrders(demoOrders); setLoading(false); return; }
@@ -62,6 +63,7 @@ export default function CustomerOrders({ lang='en', formatMoney, onLogin }: { la
       supabase.from('order_invoices').select('*').in('order_id',ids).order('issued_at',{ascending:false})
     ]);
     if (itemResult.error || eventResult.error || invoiceResult.error) {
+      setOrders(demoOrders);
       setError((itemResult.error||eventResult.error||invoiceResult.error)?.message || t.failed);
       setLoading(false); return;
     }
@@ -83,7 +85,8 @@ export default function CustomerOrders({ lang='en', formatMoney, onLogin }: { la
   if (!user) return <section className="panel empty-state"><h2>{t.title}</h2><p>{t.emptyHint}</p><button className="primary-btn" onClick={onLogin}>Sign in to view orders</button></section>;
   return <section className={'customer-orders '+(lang==='ar'?'rtl':'')} dir={lang==='ar'?'rtl':'ltr'}>
     <div className="orders-heading"><div><div className="eyebrow">TUNCAR · ACCOUNT</div><h1>{t.title}</h1><p>{t.subtitle}</p><small className="orders-demo-note">{t.demoHint}</small></div><button className="ghost-btn" onClick={()=>void load()} disabled={loading}><RefreshCw size={15}/>{t.refresh}</button></div>
-    {loading?<div className="panel orders-message">{t.loading}</div>:error?<div className="notice orders-error">{t.failed} <small>{error}</small><button className="ghost-btn" onClick={()=>void load()}>{t.refresh}</button></div>:selected?
+    {error&&<div className="notice orders-error">{t.failed} <small>{error}</small><button className="ghost-btn" onClick={()=>void load()}>{t.refresh}</button></div>}
+    {loading?<div className="panel orders-message">{t.loading}</div>:selected?
       <div className="order-detail-view">
         <button className="ghost-btn orders-back" onClick={()=>setSelectedId(null)}><ArrowLeft size={15}/>{t.back}</button>
         <div className="order-detail-head"><div><span className="eyebrow">{t.order} #{selected.order.order_number} {selected.isDemo&&<em className="orders-demo-badge">{t.demo}</em>}</span><h2>{statusLabel(selected.order.status)}</h2><p>{t.placed} · {dateText(selected.order.created_at,lang)}</p></div><span className={'status '+(['completed','delivered'].includes(selected.order.status)?'ok':['cancelled','refunded','disputed'].includes(selected.order.status)?'bad':'warn')}>{statusLabel(selected.order.status)}</span></div>
