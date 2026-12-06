@@ -23,8 +23,7 @@ const systems:PartNode[]=[
  {id:'electrical',name:'Electrical',description:'Starting, charging, lighting and electronic systems.',children:[{id:'charging',name:'Charging system',description:'Alternator and belt drive.',components:[{id:'alternator',name:'Alternator',ref:'06F 903 023 F',description:'Generates electrical power and charges the battery.'}]}]},
  {id:'body',name:'Body & interior',description:'Exterior panels, trim and interior components.',children:[{id:'front-body',name:'Front body',description:'Bumper, grille and front lighting.',components:[{id:'headlamp',name:'Headlamp',ref:'Sample reference',description:'Front lighting unit.'}]}]}
 ];
-const systemPositions=[{x:50,y:19},{x:30,y:34},{x:61,y:27},{x:29,y:67},{x:39,y:22},{x:50,y:82}];
-const vehiclePhotoViews=[{key:'technical',label:'Technical / 2D'},{key:'top',label:'Top'},{key:'side',label:'Side'},{key:'threeQuarter',label:'3/4'}] as const;
+const systemPositions=[{x:22,y:48},{x:31,y:78},{x:44,y:53},{x:68,y:78},{x:49,y:32},{x:76,y:47}];
 type VehicleShape={body:string;glass:string;roof?:string;wheelY:[number,number];front:string;rear:string;label:string};
 const vehicleShapes:Record<string,VehicleShape>={
  golf6:{label:'VW GOLF VI · HATCHBACK',body:'M180 192 Q188 116 252 82 Q292 58 380 58 Q468 58 508 82 Q572 116 580 192 L580 242 Q572 312 508 332 Q468 350 380 350 Q292 350 252 332 Q188 312 180 242Z',glass:'M260 94 Q380 76 500 94 L535 174 L225 174Z',wheelY:[125,265],front:'M260 75 Q380 55 500 75 L515 95 Q380 78 245 95Z',rear:'M225 286 L535 286 L508 330 Q380 350 252 330Z'},
@@ -36,28 +35,20 @@ const vehicleShapes:Record<string,VehicleShape>={
  logan:{label:'DACIA LOGAN II · SEDAN',body:'M172 190 Q180 118 246 82 Q286 62 380 62 Q474 62 514 82 Q580 118 588 190 L588 244 Q580 316 514 340 Q474 356 380 356 Q286 356 246 340 Q180 316 172 244Z',glass:'M260 96 L500 96 L520 174 L240 174Z',wheelY:[122,268],front:'M260 76 L500 76 L518 96 L242 96Z',rear:'M240 286 L520 286 L514 338 Q380 358 246 338Z'},
  bmw3:{label:'BMW 3 SERIES F30 · SEDAN',body:'M166 190 Q174 116 244 78 Q286 54 380 54 Q474 54 516 78 Q586 116 594 190 L594 246 Q586 320 516 344 Q474 362 380 362 Q286 362 244 344 Q174 320 166 246Z',glass:'M248 90 L512 90 L544 176 L216 176Z',wheelY:[120,270],front:'M248 70 L512 70 L530 92 L230 92Z',rear:'M216 288 L544 288 L516 342 Q380 364 244 342Z'}
 };
-function VehicleSchematic({vehicle}:{vehicle:Vehicle}){
- const baseShape=vehicleShapes[vehicle.id]||vehicleShapes.golf7;
- const shape=vehicleShapes[vehicle.id]?baseShape:{...baseShape,label:(vehicle.make+' '+vehicle.model+' '+(vehicle.generation||'')).trim().toUpperCase()+' · VEHICLE VIEW'};
- return <svg className="parts-car-outline parts-car-wireframe" viewBox="0 0 760 430" role="img" aria-label={shape.label+' detailed top-down automotive wireframe schematic'}>
-  <defs><linearGradient id="wireBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0d5264" stopOpacity=".3"/><stop offset=".5" stopColor="#071d2b" stopOpacity=".08"/><stop offset="1" stopColor="#0b5360" stopOpacity=".25"/></linearGradient><filter id="wireGlow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-  <g filter="url(#wireGlow)">
-   <path d="M380 24 C326 24 285 42 257 72 L224 113 C203 139 194 177 190 222 L190 305 C194 351 222 384 264 398 Q380 430 496 398 C538 384 566 351 570 305 L570 222 C566 177 557 139 536 113 L503 72 C475 42 434 24 380 24Z" fill="url(#wireBody)" stroke="#61dce9" strokeWidth="2.2"/>
-   <path d="M257 72 Q380 48 503 72 L532 112 Q380 94 228 112Z M190 305 Q380 326 570 305 L551 354 Q380 391 209 354Z" fill="none" stroke="#39aabd" strokeWidth="1.5"/>
-   <path d="M228 113 Q380 91 532 113 L520 196 Q380 209 240 196Z M240 200 Q380 212 520 200 L531 287 Q380 300 229 287Z" fill="#0b3040" fillOpacity=".3" stroke="#4bb9c9" strokeWidth="1.4"/>
-   <path d="M252 118 L508 118 M245 190 L515 190 M235 290 L525 290 M380 28 V405" fill="none" stroke="#267f91" strokeDasharray="4 6"/>
-   <path d="M270 119 Q380 108 490 119 L475 181 Q380 190 285 181Z M285 211 Q380 220 475 211 L489 276 Q380 286 271 276Z" fill="none" stroke="#3b9eae" strokeWidth="1.1"/>
-   <path d="M280 128H350V177H280Z M410 128H480V177H410Z M280 220H350V267H280Z M410 220H480V267H410Z" fill="#0c3949" fillOpacity=".4" stroke="#287e8f"/>
-   <path d="M350 128L380 115L410 128V177L380 190L350 177Z M350 220L380 207L410 220V267L380 280L350 267Z" fill="none" stroke="#48b9c8"/>
-   <path d="M270 72Q380 55 490 72 M258 84Q380 67 502 84 M242 103Q380 86 518 103 M230 310Q380 329 530 310 M220 328Q380 352 540 328 M250 370Q380 397 510 370" fill="none" stroke="#72e8ee" strokeWidth="1.2"/>
-   <path d="M193 156L221 153L234 184L228 218L193 220Z M567 156L539 153L526 184L532 218L567 220Z M193 260L226 260L237 292L220 320L193 315Z M567 260L534 260L523 292L540 320L567 315Z" fill="#07131e" stroke="#58c8d7" strokeWidth="1.6"/>
-   <g fill="none" stroke="#4bc4d3" strokeWidth="1.1"><circle cx="252" cy="145" r="11"/><circle cx="508" cy="145" r="11"/><circle cx="252" cy="250" r="11"/><circle cx="508" cy="250" r="11"/><circle cx="252" cy="145" r="5"/><circle cx="508" cy="145" r="5"/><circle cx="252" cy="250" r="5"/><circle cx="508" cy="250" r="5"/><path d="M252 134V156M241 145H263M508 134V156M497 145H519M252 239V261M241 250H263M508 239V261M497 250H519"/></g>
-   <g fill="none" stroke="#2e8b9c"><path d="M300 94V112M460 94V112M300 287V310M460 287V310M228 224H250M510 224H532M228 232H250M510 232H532"/></g>
-   <path d="M330 45H430 M320 51H440 M332 394H428 M322 388H438" stroke="#72e8ee" strokeWidth="2" strokeLinecap="round"/>
-   <g fill="#77e5ee" fontSize="8" fontFamily="monospace" letterSpacing="1"><text x="380" y="15" textAnchor="middle">FRONT / ENGINE BAY</text><text x="380" y="427" textAnchor="middle">REAR AXLE</text></g>
-  </g>
-  <g fill="none" stroke="#2c8798" strokeWidth="1" opacity=".65"><path d="M115 42V394M109 42H121M109 394H121M645 42V394M639 42H651M639 394H651"/><path d="M145 215H185M575 215H615" strokeDasharray="3 5"/><circle cx="380" cy="215" r="184" strokeDasharray="2 9"/></g>
-  <text x="380" y="412" textAnchor="middle" fill="#78dce8" fontSize="9" letterSpacing="2">{shape.label}</text>
+function SideVehicleSchematic({vehicle}:{vehicle:Vehicle}){
+ const sedan=/sedan|saloon|series/i.test(vehicle.category||vehicle.model);
+ const label=(vehicle.make+' '+vehicle.model+' '+(vehicle.generation||'')).trim().toUpperCase();
+ return <svg className="parts-car-outline parts-car-side" viewBox="0 0 1000 430" role="img" aria-label={label+' side profile 2D vehicle map'}>
+  <defs><linearGradient id="sideBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1d7280" stopOpacity=".35"/><stop offset="1" stopColor="#0b2734" stopOpacity=".12"/></linearGradient></defs>
+  <path d={sedan?"M90 286 L115 245 Q145 222 220 215 L330 196 Q380 110 475 96 L650 96 Q730 110 790 190 L875 214 Q920 230 930 270 L930 300 L90 300Z":"M90 286 L112 244 Q150 215 238 210 L330 190 Q390 102 480 94 L650 94 Q740 104 800 198 L884 218 Q925 235 930 272 L930 300 L90 300Z"} fill="url(#sideBody)" stroke="#65d8e5" strokeWidth="4" strokeLinejoin="round"/>
+  <path d={sedan?"M345 190 L400 115 Q430 105 475 105 L560 105 L560 190Z M580 105 L645 105 Q715 116 770 190 L580 190Z":"M350 184 L410 112 Q435 103 485 103 L565 103 L565 184Z M585 103 L650 103 Q722 116 775 190 L585 184Z"} fill="#17495a" fillOpacity=".55" stroke="#49b7c8" strokeWidth="2"/>
+  <path d="M90 286H930 M220 215L238 190 M800 198L820 215 M330 190H800" fill="none" stroke="#54bdcb" strokeWidth="2"/>
+  <path d="M115 246H205 M815 246H900 M470 198V280 M580 198V280" stroke="#3c91a2" strokeWidth="2" fill="none"/>
+  <g fill="#071722" stroke="#62d7e3" strokeWidth="4"><circle cx="280" cy="294" r="61"/><circle cx="280" cy="294" r="30"/><circle cx="760" cy="294" r="61"/><circle cx="760" cy="294" r="30"/></g>
+  <g fill="none" stroke="#55bdcb" strokeWidth="2"><circle cx="280" cy="294" r="13"/><circle cx="760" cy="294" r="13"/><path d="M280 264V324M250 294H310M760 264V324M730 294H790"/></g>
+  <path d="M120 280L170 280 M860 280L910 280" stroke="#8ceaf0" strokeWidth="6" strokeLinecap="round"/>
+  <text x="500" y="375" textAnchor="middle" fill="#79dce8" fontSize="17" letterSpacing="3">{label} · SIDE ELEVATION</text>
+  <text x="130" y="228" fill="#77dfe9" fontSize="12">FRONT</text><text x="850" y="228" fill="#77dfe9" fontSize="12">REAR</text>
  </svg>;
 }
 export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle;onPartConfirmed:(part:{system:string;subsystem:string;name:string;ref:string;id:string;systemId:string;subsystemId:string})=>void}){
@@ -72,10 +63,8 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
  const [componentId,setComponentId]=useState<string|null>(null);
  const [hovered,setHovered]=useState<string|null>(null);
  const [search,setSearch]=useState('');
- const [viewMode,setViewMode]=useState<'2d'|'3d'>('3d');
- const [photoView,setPhotoView]=useState<'technical'|'top'|'side'|'threeQuarter'>('technical');
- const selectedPhoto=vehicle.photos?.[photoView]||'';
- const hasTechnicalPhoto=Boolean(vehicle.photos?.technical);
+ const [viewMode,setViewMode]=useState<'2d'|'3d'>('2d');
+ const selectedPhoto=vehicle.photos?.side||'';
  const hoverTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const active=useMemo(()=>systems.find(s=>s.id===systemId)||null,[systemId]);
  const subsystem=active?.children.find(s=>s.id===subsystemId)||null;
@@ -89,7 +78,7 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
  const crumb=(label:string,fn:()=>void)=><button onClick={fn}>{label}</button>;
  const mapTitle=!active?t('parts.systems'):!subsystem?t('parts.subassemblies'):t('parts.componentMap');
  const stageTitle=component?partName(component):subsystem?subName(subsystem):active?sysName(active):'Vehicle Explorer';
- const showTechnicalMap=photoView==='technical'&&!hasTechnicalPhoto;
+ const showTechnicalMap=!selectedPhoto;
  const visibleComponents=subsystem?.components.filter(c=>(partName(c)+' '+c.name+' '+c.ref).toLowerCase().includes(search.toLowerCase()))||[];
  return <section className="parts-explorer jarvis-explorer">
   <div className="parts-explorer-heading">
@@ -109,17 +98,17 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
   <div className="parts-breadcrumb">{crumb(t('parts.map'),reset)}<ChevronRight size={14}/>{active&&<>{crumb(t('parts.systems'),()=>{setSystemId(null);setSubsystemId(null);setComponentId(null);})}<ChevronRight size={14}/>{crumb(sysName(active),()=>{setSubsystemId(null);setComponentId(null);})}</>}{subsystem&&<>{crumb(subName(subsystem),()=>setComponentId(null))}{component&&<><ChevronRight size={14}/><span>{partName(component)}</span></>}</>}</div>
   <div className="parts-map-toolbar"><div><strong>{mapTitle}</strong><small>{!active?t('parts.hintSystems'):!subsystem?t('parts.hintSub'):t('parts.hintComponent')}</small></div>{subsystem&&<label className="parts-map-search"><Search size={14}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t('parts.search')}/></label>}</div>
   <div className="parts-map-workspace">
-   <div className={'parts-map-canvas jarvis-canvas '+(selectedPhoto?'has-reference-photo':'')}>
+   <div className={'parts-map-canvas jarvis-canvas '+(selectedPhoto?'has-side-photo':'')}>
     <div className="hud-grid" aria-hidden="true"/><div className="hud-scanline" aria-hidden="true"/><div className="hud-corner hud-corner-tl"/><div className="hud-corner hud-corner-tr"/><div className="hud-corner hud-corner-bl"/><div className="hud-corner hud-corner-br"/><div className="map-canvas-topline"><span><i className="hud-live-dot"/> {t('parts.vehicleInterface')} / {vehicle.make.toUpperCase()} · {vehicle.model.toUpperCase()}</span><span>{t('parts.vehicleProfile')} · {vehicle.id.toUpperCase()}</span></div><div className="hud-coordinate hud-coordinate-left">X: 04.82<br/>Y: 12.06<br/>Z: 00.34</div><div className="hud-coordinate hud-coordinate-right">TUNCAR<br/>{t('parts.systemMap')}<br/>V 1.0</div>
-    {selectedPhoto&&<img className={'parts-map-reference-photo '+(photoView==='technical'?'is-technical':'')} src={selectedPhoto} alt={vehicle.make+' '+vehicle.model+' '+vehiclePhotoViews.find(v=>v.key===photoView)?.label+' reference'}/>}
-    {showTechnicalMap&&<VehicleSchematic vehicle={vehicle}/>}
+    {selectedPhoto&&<img className="parts-map-side-photo" src={selectedPhoto} alt={vehicle.make+' '+vehicle.model+' side profile'}/>}
+     {showTechnicalMap&&<SideVehicleSchematic vehicle={vehicle}/ >}
     {active&&<div className="map-focus-label"><span><i className="hud-live-dot"/> {t('parts.activeSystem')}</span><strong>{sysName(active)}</strong><small>{sysDescription(active)}</small></div>}
     {!active?systems.map((s,i)=>{const p=systemPositions[i];return <button key={s.id} className={'map-pin system-pin '+(hovered===s.id?'is-hovered':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(s.id)} onMouseLeave={stopHover} onFocus={()=>startHover(s.id)} onBlur={stopHover} onClick={()=>chooseSystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{sysName(s)}</span><small>{s.children.length} {t('parts.groups')}</small></button>;})
     :!subsystem?active.children.map((s,i)=>{const p=systemPositions[i%systemPositions.length];return <button key={s.id} className={'map-pin subassembly-pin '+(hovered===s.id?'is-hovered':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(s.id)} onMouseLeave={stopHover} onClick={()=>chooseSubsystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{subName(s)}</span><small>{s.components.length} {t('parts.parts')}</small></button>;})
     :visibleComponents.map((c,i)=>{const p=systemPositions[i%systemPositions.length];return <button key={c.id} className={'map-pin component-pin '+(componentId===c.id?'is-selected':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(c.id)} onMouseLeave={stopHover} onClick={()=>setComponentId(c.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{partName(c)}</span><small>{c.ref}</small></button>;})}
     {active&&<button className="map-back-chip" onClick={()=>{if(componentId)setComponentId(null);else if(subsystemId)setSubsystemId(null);else reset();}}><ArrowLeft size={14}/> {t('parts.backLevel')}</button>}
    </div>
-   <aside className="parts-map-sidebar jarvis-sidebar"><div className="map-photo-rail"><div className="map-photo-rail-heading"><b>REFERENCE VIEWS</b><small>{vehicle.make} {vehicle.model}</small></div>{vehiclePhotoViews.map(photo=>{const src=vehicle.photos?.[photo.key];return <button type="button" key={photo.key} className={'map-photo-view '+(photoView===photo.key?'active':'')} onClick={()=>{setPhotoView(photo.key);if(photo.key==='technical'&&!vehicle.photos?.technical)setViewMode('2d');}}>{src?<img src={src} alt="" loading="lazy"/>:<span className="map-photo-fallback">{photo.key==='technical'?'2D':'—'}</span>}<span>{photo.label}</span></button>;})}</div>
+   <aside className="parts-map-sidebar jarvis-sidebar">
     {!active?<><div className="map-sidebar-heading"><span><i className="hud-live-dot"/> {t('parts.index')}</span><strong>{t('parts.allSystems')}</strong><small>{systems.length} {t('parts.systemsCount')}</small></div>{systems.map((s,i)=><button className="map-index-row" key={s.id} onClick={()=>chooseSystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{sysName(s)}</b><small>{s.children.length} {t('parts.groupsCount')} · {s.children.reduce((n,x)=>n+x.components.length,0)} {t('parts.parts')}</small></span><ArrowRight size={15}/></button>)}</>
     :!subsystem?<><div className="map-sidebar-heading"><span><i className="hud-live-dot"/> {t('parts.activeSystem')}</span><strong>{sysName(active)}</strong><small>{sysDescription(active)}</small></div>{active.children.map((s,i)=><button className="map-index-row" key={s.id} onClick={()=>chooseSubsystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{subName(s)}</b><small>{s.components.length} {t('parts.components')}</small></span><ArrowRight size={15}/></button>)}</>
     :<><div className="map-sidebar-heading"><span><i className="hud-live-dot"/> {t('parts.subassembly')}</span><strong>{subName(subsystem)}</strong><small>{localized('catalog.subdesc.'+subsystem.id,subsystem.description)}</small></div>{visibleComponents.map((c,i)=><button className={'map-index-row '+(componentId===c.id?'active':'')} key={c.id} onClick={()=>setComponentId(c.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{partName(c)}</b><small>{c.ref}</small></span><ArrowRight size={15}/></button>)}</>}
