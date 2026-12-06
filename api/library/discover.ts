@@ -1,4 +1,4 @@
-import { safePublicUrl, readBodyLimited } from './_security';
+import { safePublicUrl, readBodyLimited, requireCatalogueAdmin } from './_security';
 
 function send(res: any, status: number, body: unknown) { return res.status(status).json(body); }
 
@@ -11,9 +11,8 @@ export default async function handler(req: any, res: any) {
   if (!base || !key) return send(res, 503, { error: 'Supabase server configuration is missing.' });
   const headers = { apikey: key, Authorization: 'Bearer ' + token };
   try {
-    const auth = await fetch(base + '/auth/v1/user', { headers });
-    if (!auth.ok) return send(res, 401, { error: 'Your session is invalid.' });
-    const user = await auth.json();
+    const user = await requireCatalogueAdmin(base, key, token);
+    if (!user) return send(res, 403, { error: 'Catalogue administrator access is required.' });
     const { sourceId, pageUrl } = req.body || {};
     if (!sourceId || typeof pageUrl !== 'string') return send(res, 400, { error: 'sourceId and pageUrl are required.' });
     const sourceRes = await fetch(base + '/rest/v1/automotive_library_sources?id=eq.' + encodeURIComponent(sourceId) + '&select=*', { headers });
