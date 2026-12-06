@@ -83,6 +83,19 @@ export default async function handler(req:any,res:any){
    if(banError){await admin.from('profiles').update({is_suspended:!suspended}).eq('id',id);return respond(res,500,{error:banError.message});}
    return respond(res,200,{ok:true});
   }
+  if(action==='profile'){
+   const display_name=String(body.display_name||'').trim().slice(0,120);
+   const phone=String(body.phone||'').trim().slice(0,40)||null;
+   const email=String(body.email||'').trim().toLowerCase();
+   if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return respond(res,400,{error:'Enter a valid email address.'});
+   const {error:profileUpdateError}=await admin.from('profiles').update({display_name,phone}).eq('id',id);
+   if(profileUpdateError)return respond(res,500,{error:profileUpdateError.message});
+   if(email){
+    const {error:emailError}=await admin.auth.admin.updateUserById(id,{email,email_confirm:true});
+    if(emailError)return respond(res,400,{error:'Profile details saved, but email update failed: '+emailError.message});
+   }
+   return respond(res,200,{ok:true});
+  }
   if(action==='password'){
    const password=String(body.password||'');
    if(password.length<8)return respond(res,400,{error:'Password must contain at least 8 characters.'});
