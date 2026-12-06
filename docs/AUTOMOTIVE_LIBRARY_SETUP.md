@@ -10,11 +10,19 @@ This feature adds the first backend foundation for a private, independently stor
 - Vehicle metadata fields for make, model, generation, year range, engine, subsystem and language.
 - RLS isolation: users can access only their own sources, document metadata and files.
 
+## Server configuration
+
+Add this Vercel environment variable before using discovery/import:
+
+- `TUNCAR_LIBRARY_ALLOWED_DOMAINS`: comma-separated host allowlist, for example `charm.li,lemon-manuals.la,example.org`.
+
+Only configure domains you intend to permit. A user's source record may use only domains on this server-side allowlist. The importer also resolves hostnames and rejects private/reserved IP addresses, validates redirects, uses HTTPS only and caps each document at 15 MB.
+
 ## Database setup
 
 Review and run `supabase/migrations/20261206000200_automotive_library.sql` in the Supabase SQL editor. It creates the tables, RLS policies and private `automotive-library` bucket.
 
-This migration is committed to the feature branch only. It has **not** been applied to the hosted project.
+This migration is committed to the feature branch only. It has **not** been applied to the hosted project. The Garage migration (`20261206000100_garage_mechanic.sql`) is separate and must also be applied if it has not already been applied.
 
 ## API
 
