@@ -24,6 +24,8 @@ const systems:PartNode[]=[
  {id:'body',name:'Body & interior',description:'Exterior panels, trim and interior components.',children:[{id:'front-body',name:'Front body',description:'Bumper, grille and front lighting.',components:[{id:'headlamp',name:'Headlamp',ref:'Sample reference',description:'Front lighting unit.'}]}]}
 ];
 const systemPositions=[{x:22,y:48},{x:31,y:78},{x:44,y:53},{x:68,y:78},{x:49,y:32},{x:76,y:47}];
+const mapPositions:Record<string,{x:number;y:number}>={cooling:{x:22,y:50},'air-intake':{x:24,y:39},'engine-mounting':{x:38,y:65},lubrication:{x:31,y:57},'front-brakes':{x:31,y:78},'rear-brakes':{x:76,y:78},clutch:{x:46,y:64},'front-suspension':{x:31,y:76},charging:{x:49,y:34},'front-body':{x:14,y:45},'water-pump':{x:24,y:51},thermostat:{x:21,y:44},radiator:{x:14,y:53},'air-filter':{x:25,y:39},'intake-manifold':{x:31,y:45},'engine-mount-right':{x:38,y:65},'oil-filter':{x:32,y:57},'brake-discs':{x:31,y:78},'brake-pads':{x:33,y:76},'rear-discs':{x:76,y:78},'clutch-kit':{x:46,y:64},'shock-absorber':{x:31,y:76},alternator:{x:43,y:38},headlamp:{x:13,y:46}};
+const mapPosition=(id:string,index:number)=>mapPositions[id]||systemPositions[index%systemPositions.length];
 type VehicleShape={body:string;glass:string;roof?:string;wheelY:[number,number];front:string;rear:string;label:string};
 const vehicleShapes:Record<string,VehicleShape>={
  golf6:{label:'VW GOLF VI · HATCHBACK',body:'M180 192 Q188 116 252 82 Q292 58 380 58 Q468 58 508 82 Q572 116 580 192 L580 242 Q572 312 508 332 Q468 350 380 350 Q292 350 252 332 Q188 312 180 242Z',glass:'M260 94 Q380 76 500 94 L535 174 L225 174Z',wheelY:[125,265],front:'M260 75 Q380 55 500 75 L515 95 Q380 78 245 95Z',rear:'M225 286 L535 286 L508 330 Q380 350 252 330Z'},
