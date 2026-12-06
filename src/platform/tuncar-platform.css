@@ -505,3 +505,21 @@ html[data-tuncar-theme="dark"] body{background:#0d171b;color:#e4ecec}
 .add-cart-btn{width:100%;display:flex;justify-content:center;align-items:center;gap:7px;margin:12px 0 8px;padding:10px;border:1px solid var(--teal);border-radius:9px;background:var(--teal-soft);color:var(--teal-dark);font-size:12px;font-weight:800}
 .add-cart-btn:disabled{opacity:.45;cursor:not-allowed}
 .tn-app[data-theme="dark"] .add-cart-btn{background:#1d3936;border-color:#32b5a1;color:#9be1d4}
+
+/* Global live search suggestions */
+.smart-search{position:relative;z-index:40}
+.smart-search-results{position:absolute;top:calc(100% + 10px);left:0;right:0;z-index:1000;max-height:min(70vh,520px);overflow:auto;background:var(--surface,#fff);color:var(--ink,#17262d);border:1px solid var(--line,#dce5e2);border-radius:14px;box-shadow:0 18px 48px rgba(13,35,39,.18);padding:8px;text-align:left}
+.smart-search-group{padding:7px 4px}
+.smart-search-group+ .smart-search-group{border-top:1px solid var(--line,#dce5e2)}
+.smart-search-group>small{display:block;padding:5px 9px 8px;color:var(--muted,#68777d);font-size:10px;font-weight:800;letter-spacing:.09em}
+.smart-search-row{display:flex;width:100%;align-items:center;gap:10px;padding:9px;border:0;border-radius:9px;background:transparent;color:inherit;text-align:left}
+.smart-search-row:hover{background:var(--surface-soft,#f2f6f4)}
+.smart-search-pick{display:flex;align-items:center;gap:10px;flex:1;min-width:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.smart-search-row svg{flex:none;color:var(--teal,#087f70)}
+.smart-search-row span{display:grid;gap:3px;min-width:0}
+.smart-search-row b{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.smart-search-row span small{font-size:11px;color:var(--muted,#68777d);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.smart-search-add{flex:none;border:1px solid var(--line,#dce5e2);border-radius:8px;background:var(--surface,#fff);color:var(--teal,#087f70);padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer}
+.smart-search-add:hover{background:var(--surface-soft,#f2f6f4)}
+.smart-search-empty{padding:18px 12px;color:var(--muted,#68777d);font-size:13px}
+@media(max-width:640px){.smart-search-results{left:-45px;right:-45px}.smart-search-add{font-size:10px;padding:6px}}
