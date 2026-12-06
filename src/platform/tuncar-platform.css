@@ -387,3 +387,109 @@ a:hover { color: var(--teal); }
 .mechanic-disclaimer svg{flex-shrink:0;margin-top:1px;color:#d6ad65}
 @media(max-width:900px){.garage-layout{grid-template-columns:1fr}}
 @media(max-width:560px){.garage-page-head{align-items:flex-start}.garage-add-meta{grid-template-columns:1fr 1fr}.garage-add-meta .ghost-btn{grid-column:2;justify-self:end}.garage-panel,.mechanic-panel{padding:12px}.mechanic-compose{align-items:stretch;flex-direction:column}.mechanic-compose .primary-btn{align-self:flex-end}}
+
+
+/* TUNCAR responsive shell, account menu and global appearance modes */
+html[data-tuncar-theme="light"]{color-scheme:light;--ink:#17262d;--muted:#68777d;--line:#e4eae8;--paper:#fff;--canvas:#f4f7f6;--teal:#087f70;--teal-dark:#06695e;--teal-soft:#e7f4f1;--navy:#152a33}
+html[data-tuncar-theme="dim"]{color-scheme:light;--ink:#29353a;--muted:#737e82;--line:#d8dfdc;--paper:#edf0ee;--canvas:#e4e9e6;--teal:#287c72;--teal-dark:#236a62;--teal-soft:#dce8e4;--navy:#26383e}
+html[data-tuncar-theme="dark"]{color-scheme:dark;--ink:#e4ecec;--muted:#a0b0b3;--line:#2b3b40;--paper:#17252b;--canvas:#0d171b;--teal:#32b5a1;--teal-dark:#249786;--teal-soft:#1d3936;--navy:#dce9e8}
+html[data-tuncar-theme="light"] body{background:#f4f7f6;color:#17262d}
+html[data-tuncar-theme="dim"] body{background:#e4e9e6;color:#29353a}
+html[data-tuncar-theme="dark"] body{background:#0d171b;color:#e4ecec}
+.tn-app{background:var(--canvas);color:var(--ink);min-height:100vh}
+.topbar{height:auto;min-height:76px;display:grid;grid-template-columns:minmax(170px,.72fr) minmax(260px,1.5fr) minmax(300px,1fr);gap:22px;padding:10px clamp(16px,3vw,48px);background:var(--paper);border-color:var(--line)}
+.brand{white-space:nowrap}
+.header-search{height:44px;display:flex;align-items:center;gap:10px;width:100%;max-width:680px;justify-self:center;padding:4px 5px 4px 14px;border:1px solid var(--line);border-radius:12px;background:var(--canvas);color:var(--muted)}
+.header-search>svg{flex:0 0 auto}
+.header-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--ink);font-size:13px}
+.header-search input::placeholder{color:var(--muted)}
+.header-search button{height:34px;padding:0 15px;border:0;border-radius:8px;background:var(--teal);color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
+.top-actions{justify-content:flex-end;gap:9px;min-width:0}
+.header-icon-btn{position:relative;width:39px;height:39px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.cart-count{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--teal);color:white;font-size:9px;font-weight:800;display:grid;place-items:center}
+.cart-wrap{position:relative}
+.cart-popover{position:absolute;top:calc(100% + 12px);right:0;z-index:60;width:260px;padding:16px;border:1px solid var(--line);border-radius:13px;background:var(--paper);color:var(--ink);box-shadow:0 18px 50px #0002}
+.cart-popover p{font-size:12px;color:var(--muted);line-height:1.5}
+.garage-header-btn{height:39px;display:inline-flex;align-items:center;gap:7px;padding:0 12px;border:1px solid var(--teal);border-radius:10px;background:var(--teal-soft);color:var(--teal-dark);font-size:12px;font-weight:800;white-space:nowrap}
+.header-login{height:39px;white-space:nowrap}
+.header-language{height:39px}
+.account-menu{position:relative}
+.account-menu>summary{height:44px;display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:3px 9px 3px 4px;border:1px solid var(--line);border-radius:11px;background:var(--paper);color:var(--ink)}
+.account-menu>summary::-webkit-details-marker{display:none}
+.account-avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:var(--teal-soft);color:var(--teal-dark)}
+.account-identity{display:grid;gap:2px;min-width:0;max-width:165px;text-align:left}
+.account-identity strong{font:800 12px/1.2 Manrope,'DM Sans',sans-serif;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.account-identity small{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-menu>summary>svg{color:var(--muted)}
+.account-dropdown{position:absolute;top:calc(100% + 10px);right:0;z-index:70;width:290px;max-height:min(78vh,620px);overflow:auto;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 20px 60px #0003}
+.account-dropdown-title{padding:7px 9px 11px;font:800 13px Manrope,sans-serif;border-bottom:1px solid var(--line);margin-bottom:6px}
+.account-dropdown>button{width:100%;display:flex;align-items:center;gap:9px;padding:10px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-size:12px;text-align:left}
+.account-dropdown>button:hover{background:var(--teal-soft)}
+.account-setting-row{display:grid;gap:6px;padding:10px 8px;border-top:1px solid var(--line)}
+.account-setting-row label,.account-theme>label{font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.account-setting-row select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--canvas);color:var(--ink);font-size:12px}
+.account-theme{display:grid;gap:8px;padding:11px 8px;border-top:1px solid var(--line)}
+.theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.theme-options button{display:grid;justify-items:center;gap:4px;padding:8px 3px;border:1px solid var(--line);border-radius:8px;background:var(--canvas);color:var(--muted);font-size:10px}
+.theme-options button.active{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark);font-weight:800}
+.account-dropdown>button.account-signout{border-top:1px solid var(--line);border-radius:0;color:#bd5555;margin-top:4px}
+.page-shell{width:100%;max-width:1600px;margin:0 auto;padding:clamp(18px,2.5vw,36px) clamp(14px,3vw,44px) 64px}
+.tn-app .panel,.tn-app .product-card,.tn-app .metric-card,.tn-app .plan-card{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.tn-app .section-head h2,.tn-app .product-body h3,.tn-app .price{color:var(--ink)}
+.tn-app .section-head p,.tn-app .product-sub,.tn-app .part-code,.tn-app .muted{color:var(--muted)}
+.tn-app .select-compact,.tn-app .top-link,.tn-app .ghost-btn{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.tn-app .field,.tn-app input.field,.tn-app select.field,.tn-app textarea.field{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.tn-app .notice{border-color:var(--line)}
+.tn-app .page-shell details{color:var(--ink)}
+.tn-app[data-theme="dim"] .hero-panel{filter:saturate(.78) brightness(.94)}
+.tn-app[data-theme="dim"] .product-art{filter:saturate(.72) brightness(.94)}
+.tn-app[data-theme="dark"] .topbar{background:#142126;border-color:#293b40}
+.tn-app[data-theme="dark"] .panel,.tn-app[data-theme="dark"] .product-card,.tn-app[data-theme="dark"] .metric-card,.tn-app[data-theme="dark"] .plan-card{background:#17262c;border-color:#2b3e44;color:#e4ecec}
+.tn-app[data-theme="dark"] .section-head h2,.tn-app[data-theme="dark"] .product-body h3,.tn-app[data-theme="dark"] .price{color:#e4ecec}
+.tn-app[data-theme="dark"] .section-head p,.tn-app[data-theme="dark"] .product-sub,.tn-app[data-theme="dark"] .part-code,.tn-app[data-theme="dark"] .muted{color:#a0b0b3}
+.tn-app[data-theme="dark"] .select-compact,.tn-app[data-theme="dark"] .top-link,.tn-app[data-theme="dark"] .ghost-btn,.tn-app[data-theme="dark"] .field,.tn-app[data-theme="dark"] input.field,.tn-app[data-theme="dark"] select.field,.tn-app[data-theme="dark"] textarea.field{background:#17262c;border-color:#34484e;color:#e4ecec}
+.tn-app[data-theme="dark"] .product-art{background:linear-gradient(135deg,#24383d,#1b2b30);color:#a9c7c0}
+.tn-app[data-theme="dark"] .notice{background:#1b2c31;color:#d8e5e4}
+.tn-app[data-theme="dark"] .garage-panel,.tn-app[data-theme="dark"] .mechanic-panel{background:linear-gradient(145deg,#172a31,#101d22);border-color:#344a50}
+.tn-app[data-theme="light"] .garage-page{color:#1c3037}
+.tn-app[data-theme="light"] .garage-panel,.tn-app[data-theme="light"] .mechanic-panel{background:#fff;border-color:#dfe8e4;color:#203239;box-shadow:0 8px 30px rgba(20,45,48,.06)}
+.tn-app[data-theme="light"] .garage-page-head p,.tn-app[data-theme="light"] .mechanic-head p,.tn-app[data-theme="light"] .garage-panel-head small,.tn-app[data-theme="light"] .garage-car-info span,.tn-app[data-theme="light"] .garage-car-info small,.tn-app[data-theme="light"] .garage-muted,.tn-app[data-theme="light"] .garage-empty span{color:#687b80}
+.tn-app[data-theme="light"] .garage-kicker{color:#087f70}
+.tn-app[data-theme="light"] .garage-head-count,.tn-app[data-theme="light"] .garage-car-card,.tn-app[data-theme="light"] .garage-add-form,.tn-app[data-theme="light"] .mechanic-vehicle,.tn-app[data-theme="light"] .mechanic-message p,.tn-app[data-theme="light"] .mechanic-compose textarea{background:#f3f7f5;border-color:#dce7e2;color:#263b40}
+.tn-app[data-theme="light"] .garage-car-card.active{background:#e7f4f1;border-color:#087f70}
+.tn-app[data-theme="light"] .garage-car-info strong,.tn-app[data-theme="light"] .garage-empty strong,.tn-app[data-theme="light"] .mechanic-head h2{color:#203239}
+.tn-app[data-theme="light"] .garage-car-icon,.tn-app[data-theme="light"] .mechanic-icon,.tn-app[data-theme="light"] .mechanic-message>span{background:#e2f1ed;color:#087f70}
+.tn-app[data-theme="light"] .garage-remove{background:#fff4f3;border-color:#f0d5d2;color:#b54747}
+.tn-app[data-theme="light"] .garage-add-meta label,.tn-app[data-theme="light"] .mechanic-controls label{color:#687b80}
+.tn-app[data-theme="light"] .garage-add-meta input,.tn-app[data-theme="light"] .mechanic-controls select{background:#fff;border-color:#dce7e2;color:#203239}
+.tn-app[data-theme="light"] .mechanic-vehicle{color:#48665f}
+.tn-app[data-theme="light"] .mechanic-message.user p{background:#e5f3ed}
+.tn-app[data-theme="light"] .mechanic-compose{border-color:#e0e9e5}
+.tn-app[data-theme="light"] .mechanic-disclaimer{color:#687b80}
+.tn-app[data-theme="dim"] .garage-panel,.tn-app[data-theme="dim"] .mechanic-panel{background:#e9eeeb;border-color:#d3dcd7;color:#293a3e;box-shadow:0 8px 24px #273b3510}
+.tn-app[data-theme="dim"] .garage-page{color:#293a3e}
+.tn-app[data-theme="dim"] .garage-page-head p,.tn-app[data-theme="dim"] .mechanic-head p,.tn-app[data-theme="dim"] .garage-panel-head small,.tn-app[data-theme="dim"] .garage-car-info span,.tn-app[data-theme="dim"] .garage-car-info small,.tn-app[data-theme="dim"] .garage-muted,.tn-app[data-theme="dim"] .garage-empty span{color:#727e7e}
+.tn-app[data-theme="dim"] .garage-kicker{color:#397f76}
+.tn-app[data-theme="dim"] .garage-head-count,.tn-app[data-theme="dim"] .garage-car-card,.tn-app[data-theme="dim"] .garage-add-form,.tn-app[data-theme="dim"] .mechanic-vehicle,.tn-app[data-theme="dim"] .mechanic-message p,.tn-app[data-theme="dim"] .mechanic-compose textarea{background:#dfe6e2;border-color:#cbd6d0;color:#344549}
+.tn-app[data-theme="dim"] .garage-car-card.active{background:#d9e9e3;border-color:#39877d}
+.tn-app[data-theme="dim"] .garage-car-info strong,.tn-app[data-theme="dim"] .garage-empty strong,.tn-app[data-theme="dim"] .mechanic-head h2{color:#293a3e}
+.tn-app[data-theme="dim"] .garage-car-icon,.tn-app[data-theme="dim"] .mechanic-icon,.tn-app[data-theme="dim"] .mechanic-message>span{background:#d4e5df;color:#397f76}
+.tn-app[data-theme="dim"] .garage-remove{background:#f0e4e2;border-color:#e1ceca;color:#a14f4b}
+.tn-app[data-theme="dim"] .garage-add-meta label,.tn-app[data-theme="dim"] .mechanic-controls label{color:#727e7e}
+.tn-app[data-theme="dim"] .garage-add-meta input,.tn-app[data-theme="dim"] .mechanic-controls select{background:#edf1ee;border-color:#cbd6d0;color:#293a3e}
+.tn-app[data-theme="dim"] .mechanic-vehicle{color:#4f6965}
+.tn-app[data-theme="dim"] .mechanic-message.user p{background:#d8e7df}
+.tn-app[data-theme="dim"] .mechanic-compose{border-color:#cbd6d0}
+.tn-app[data-theme="dim"] .mechanic-disclaimer{color:#727e7e}
+.tn-app[data-theme="light"] .library-note,.tn-app[data-theme="dim"] .library-note{background:var(--teal-soft);color:var(--teal-dark)}
+.tn-app[data-theme="dark"] .library-note,.tn-app[data-theme="dark"] .library-rights{background:#1b3936;color:#b4d8d0}
+.tn-app[data-theme="dark"] .library-source,.tn-app[data-theme="dark"] .library-candidate,.tn-app[data-theme="dark"] .library-doc-list article{background:#17262c;border-color:#34484e;color:#e4ecec}
+.tn-app[data-theme="dark"] .library-source.active{background:#1d3936;border-color:#32b5a1}
+.tn-app[data-theme="dark"] .library-source small,.tn-app[data-theme="dark"] .library-candidate small,.tn-app[data-theme="dark"] .library-doc-list small{color:#a0b0b3}
+.tn-app[data-theme="dark"] .library-source-list,.tn-app[data-theme="dark"] .library-add{border-color:#34484e}
+.tn-app[data-theme="light"] .library-source,.tn-app[data-theme="dim"] .library-source,.tn-app[data-theme="light"] .library-candidate,.tn-app[data-theme="dim"] .library-candidate,.tn-app[data-theme="light"] .library-doc-list article,.tn-app[data-theme="dim"] .library-doc-list article{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.tn-app[data-theme="light"] .library-source.active,.tn-app[data-theme="dim"] .library-source.active{background:var(--teal-soft);border-color:var(--teal)}
+@media(max-width:1120px){.topbar{grid-template-columns:auto minmax(200px,1fr) auto;gap:12px;padding-inline:16px}.account-identity{max-width:120px}.top-actions{gap:6px}.garage-header-btn{padding:0 9px}}
+@media(max-width:850px){.topbar{grid-template-columns:1fr auto;grid-template-areas:"brand actions" "search search";gap:10px;padding:10px 14px}.topbar>.brand{grid-area:brand}.topbar>.header-search{grid-area:search;max-width:none}.topbar>.top-actions{grid-area:actions}.page-shell{padding:18px 14px 48px}.account-identity{max-width:110px}}
+@media(max-width:560px){.topbar{position:sticky;top:0}.top-actions{gap:5px}.garage-header-btn{width:38px;padding:0;justify-content:center}.garage-header-btn span{display:none}.header-login{width:38px;padding:0;font-size:0}.header-login svg{margin:0}.account-identity{max-width:95px}.account-identity strong{font-size:10px}.account-identity small{display:none}.account-menu>summary{padding-right:5px;gap:4px}.account-dropdown{position:fixed;top:70px;right:10px;width:min(300px,calc(100vw - 20px))}.header-search{height:40px}.header-search button{padding:0 10px}.cart-popover{right:-50px;width:250px}}
+@media(max-width:370px){.account-identity{display:none}.account-menu>summary{padding:3px}.header-language{max-width:54px;padding:6px}.topbar{padding-inline:10px}}
