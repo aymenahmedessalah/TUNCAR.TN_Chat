@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Bot, CarFront, Check, ChevronRight, CircleAlert, Gauge, MessageCircle, Plus, Send, Trash2, Wrench, X } from 'lucide-react';
+import { Bot, CarFront, Check, CircleAlert, Gauge, MessageCircle, Plus, Send, Trash2, Wrench, X } from 'lucide-react';
 import VehicleSelector, { type Vehicle } from './VehicleSelector';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { supabase } from '../lib/supabase';
