@@ -51,7 +51,7 @@ export default async function handler(req: any, res: any) {
     const ext = contentType === 'application/pdf' ? 'pdf' : contentType === 'text/plain' ? 'txt' : 'html';
     const path = user.id + '/' + source.id + '/' + id + '.' + ext;
     const upload = await fetch(base + '/storage/v1/object/automotive-library/' + path.split('/').map(encodeURIComponent).join('/'), {
-      method: 'POST', headers: { ...headers, 'Content-Type': contentType, 'x-upsert': 'false' }, body: bytes
+      method: 'POST', headers: { ...headers, 'Content-Type': contentType, 'x-upsert': 'false' }, body: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer
     });
     if (!upload.ok) return send(res, 502, { error: 'Storage upload failed: ' + (await upload.text()).slice(0, 300) });
 
