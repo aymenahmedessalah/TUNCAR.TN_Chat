@@ -14,7 +14,7 @@ type GarageCar = {
   is_default: boolean; created_at: string;
 };
 type ChatMessage = { id: string; role: 'user' | 'assistant'; content: string };
-type Props = { onLogin: () => void; onVehicleSelect: (vehicle: Vehicle) => void };
+type Props = { onLogin: () => void; onVehicleSelect: (vehicle: Vehicle) => void; pendingVehicle?: Vehicle | null };
 
 const words = {
   en: {
@@ -61,7 +61,7 @@ const words = {
   }
 } as const;
 
-export default function GarageMechanic({ onLogin, onVehicleSelect }: Props) {
+export default function GarageMechanic({ onLogin, onVehicleSelect, pendingVehicle }: Props) {
   const { user, session } = useSupabaseAuth();
   const { lang } = useLanguage();
   const t = words[lang];
@@ -155,6 +155,15 @@ export default function GarageMechanic({ onLogin, onVehicleSelect }: Props) {
     setCars(next); setActiveCarId((data as GarageCar).id); setAdding(false); setNickname(''); setMileage('0');
     onVehicleSelect(toVehicle(data as GarageCar));
   };
+
+  useEffect(() => {
+    if (!pendingVehicle) return;
+    if (!user) { onLogin(); return; }
+    if (loading) return;
+    const existing = cars.find(car => car.make === pendingVehicle.make && car.model === pendingVehicle.model && (car.generation || '') === (pendingVehicle.generation || ''));
+    if (existing) { setActiveCarId(existing.id); onVehicleSelect(toVehicle(existing)); return; }
+    void addVehicle(pendingVehicle);
+  }, [pendingVehicle?.id, user?.id, loading]);
 
   const removeVehicle = async (id:string) => {
     if (!supabase || !window.confirm(t.deleteConfirm)) return;
