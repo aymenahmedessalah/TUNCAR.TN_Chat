@@ -159,13 +159,23 @@ export default function GarageMechanic({ onLogin, onVehicleSelect }: Props) {
     setCars(next); if (activeCarId===id) setActiveCarId(next[0]?.id||'');
   };
 
-  const startNewChat = async () => {\n    if (!supabase || !user || !activeCar) return;\n    const {data,error:newError}=await supabase.from('mechanic_conversations').insert({user_id:user.id,vehicle_id:activeCar.id,title:'New diagnosis'}).select('id').single();\n    if (newError) { setChatError(newError.message); return; }\n    setConversationId(data.id); setMessages([{id:'welcome-'+data.id,role:'assistant',content:t.hello}]); setChatError('');\n  };
+  const startNewChat = async () => {
+    if (!supabase || !user || !activeCar) return;
+    const {data,error:newError}=await supabase.from('mechanic_conversations').insert({user_id:user.id,vehicle_id:activeCar.id,title:'New diagnosis'}).select('id').single();
+    if (newError) { setChatError(newError.message); return; }
+    setConversationId(data.id); setMessages([{id:'welcome-'+data.id,role:'assistant',content:t.hello}]); setChatError('');
+  };
   const send = async () => {
     const content = draft.trim();
     if (!content || !activeCar || sending || !session) return;
     const userMessage:ChatMessage = { id:'u-'+Date.now(), role:'user', content };
     const next = [...messages, userMessage];
-    setMessages(next); setDraft(''); setSending(true); setChatError('');\n    if (supabase && conversationId && user) {\n      const {error:saveUserError}=await supabase.from('mechanic_messages').insert({conversation_id:conversationId,user_id:user.id,role:'user',content});\n      if (saveUserError) setChatError(saveUserError.message);\n      await supabase.from('mechanic_conversations').update({updated_at:new Date().toISOString()}).eq('id',conversationId);\n    }
+    setMessages(next); setDraft(''); setSending(true); setChatError('');
+    if (supabase && conversationId && user) {
+      const {error:saveUserError}=await supabase.from('mechanic_messages').insert({conversation_id:conversationId,user_id:user.id,role:'user',content});
+      if (saveUserError) setChatError(saveUserError.message);
+      await supabase.from('mechanic_conversations').update({updated_at:new Date().toISOString()}).eq('id',conversationId);
+    }
     try {
       const response = await fetch('/api/mechanic', {
         method:'POST',
@@ -179,7 +189,8 @@ export default function GarageMechanic({ onLogin, onVehicleSelect }: Props) {
       if (!response.ok) throw new Error(payload.error || t.networkError);
       const reply = String(payload.reply || '').trim();
       if (!reply) throw new Error(t.networkError);
-      setMessages(current=>[...current,{id:'a-'+Date.now(),role:'assistant',content:reply}]);\n      if (supabase && conversationId && user) await supabase.from('mechanic_messages').insert({conversation_id:conversationId,user_id:user.id,role:'assistant',content:reply});
+      setMessages(current=>[...current,{id:'a-'+Date.now(),role:'assistant',content:reply}]);
+      if (supabase && conversationId && user) await supabase.from('mechanic_messages').insert({conversation_id:conversationId,user_id:user.id,role:'assistant',content:reply});
     } catch (err) {
       setChatError(err instanceof Error?err.message:t.networkError);
     } finally { setSending(false); }
