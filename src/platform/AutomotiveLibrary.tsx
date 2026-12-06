@@ -14,7 +14,8 @@ const labels = {
 } as const;
 
 export default function AutomotiveLibrary(){
- const {user,session}=useSupabaseAuth(); const {lang}=useLanguage(); const t=labels[lang];
+ const {user,session,profile}=useSupabaseAuth(); const {lang}=useLanguage(); const t=labels[lang];
+ if(!['catalog_admin','owner','super_admin'].includes(profile?.role||''))return <section className="library-page"><div className="panel">Technical resources are restricted to catalogue administrators.</div></section>;
  const [sources,setSources]=useState<Source[]>([]); const [docs,setDocs]=useState<DocumentRow[]>([]);
  const [selected,setSelected]=useState(''); const [name,setName]=useState(''); const [baseUrl,setBaseUrl]=useState(''); const [domains,setDomains]=useState('');
  const [evidence,setEvidence]=useState(''); const [confirm,setConfirm]=useState(false);
