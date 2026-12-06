@@ -122,6 +122,7 @@ export default function TuncarPlatform(){
         {user ? <details className="account-menu"><summary><span className="account-avatar"><UserRound size={17}/></span><span className="account-identity"><strong>{displayName}</strong><small>{user.email}</small></span><ChevronDown size={15}/></summary><div className="account-dropdown">
           <div className="account-dropdown-title">{lang==='ar'?'إعدادات الحساب':lang==='fr'?'Paramètres du compte':'Account settings'}</div>
           <button onClick={()=>go('profile')}><UserRound size={16}/>{translate('account.updateInfo')}</button>
+          <button onClick={()=>go('orders')}><Package size={16}/>{lang==='ar'?'طلباتي':lang==='fr'?'Mes commandes':'My orders'}</button>
           <button onClick={()=>setShowSecurity(true)}><ShieldCheck size={16}/>{translate('nav.security')}</button>
           <div className="account-setting-row"><label>{lang==='ar'?'لغة الموقع':lang==='fr'?'Langue du site':'Website language'}</label><select value={lang} onChange={event=>setLang(event.target.value as 'fr'|'en'|'ar')}><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select></div>
           <div className="account-setting-row"><label>{lang==='ar'?'العملة':'Currency'}</label><select value={currency} onChange={event=>setCurrency(event.target.value as 'TND'|'EUR'|'USD')}><option value="TND">TND · Tunisian dinar</option><option value="EUR">EUR · Euro</option><option value="USD">USD · US dollar</option></select></div>
