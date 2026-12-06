@@ -493,3 +493,15 @@ html[data-tuncar-theme="dark"] body{background:#0d171b;color:#e4ecec}
 @media(max-width:850px){.topbar{grid-template-columns:1fr auto;grid-template-areas:"brand actions" "search search";gap:10px;padding:10px 14px}.topbar>.brand{grid-area:brand}.topbar>.header-search{grid-area:search;max-width:none}.topbar>.top-actions{grid-area:actions}.page-shell{padding:18px 14px 48px}.account-identity{max-width:110px}}
 @media(max-width:560px){.topbar{position:sticky;top:0}.top-actions{gap:5px}.garage-header-btn{width:38px;padding:0;justify-content:center}.garage-header-btn span{display:none}.header-login{width:38px;padding:0;font-size:0}.header-login svg{margin:0}.account-identity{max-width:95px}.account-identity strong{font-size:10px}.account-identity small{display:none}.account-menu>summary{padding-right:5px;gap:4px}.account-dropdown{position:fixed;top:70px;right:10px;width:min(300px,calc(100vw - 20px))}.header-search{height:40px}.header-search button{padding:0 10px}.cart-popover{right:-50px;width:250px}}
 @media(max-width:370px){.account-identity{display:none}.account-menu>summary{padding:3px}.header-language{max-width:54px;padding:6px}.topbar{padding-inline:10px}}
+
+
+.cart-lines{display:grid;gap:8px;margin:12px 0;max-height:220px;overflow:auto}
+.cart-line{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cart-line>div{display:grid;gap:4px;flex:1;min-width:0}
+.cart-line b{font-size:11px;line-height:1.4}
+.cart-line small{font-size:11px;color:var(--muted)}
+.cart-line button{width:29px;height:29px;display:grid;place-items:center;border:1px solid var(--line);border-radius:7px;background:var(--canvas);color:#b54747}
+.cart-total{display:flex;justify-content:space-between;align-items:center;padding:10px 0;margin-bottom:8px;border-top:1px solid var(--line);font-size:12px}
+.add-cart-btn{width:100%;display:flex;justify-content:center;align-items:center;gap:7px;margin:12px 0 8px;padding:10px;border:1px solid var(--teal);border-radius:9px;background:var(--teal-soft);color:var(--teal-dark);font-size:12px;font-weight:800}
+.add-cart-btn:disabled{opacity:.45;cursor:not-allowed}
+.tn-app[data-theme="dark"] .add-cart-btn{background:#1d3936;border-color:#32b5a1;color:#9be1d4}
