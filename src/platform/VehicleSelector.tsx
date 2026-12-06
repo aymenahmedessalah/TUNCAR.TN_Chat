@@ -103,7 +103,7 @@ export default function VehicleSelector({onSelect}:{onSelect:(v:Vehicle)=>void;s
   };
   searchPhoto().then(url=>{
    if(cancelled)return;
-   const photos=url?{side:url}:{};
+   const photos:Record<string,string>=url?{side:url}:{};
    setModelPhotos(photos);
    if(url)localStorage.setItem('tuncar:vehicle-photos:'+key,JSON.stringify(photos));
    setPhotoLoading(false);
