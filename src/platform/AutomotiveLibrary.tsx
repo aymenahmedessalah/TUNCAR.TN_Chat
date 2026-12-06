@@ -15,7 +15,7 @@ const labels = {
 
 export default function AutomotiveLibrary(){
  const {user,session,profile}=useSupabaseAuth(); const {lang}=useLanguage(); const t=labels[lang];
- if(!['catalog_admin','owner','super_admin'].includes(profile?.role||''))return <section className="library-page"><div className="panel">Technical resources are restricted to catalogue administrators.</div></section>;
+
  const [sources,setSources]=useState<Source[]>([]); const [docs,setDocs]=useState<DocumentRow[]>([]);
  const [selected,setSelected]=useState(''); const [name,setName]=useState(''); const [baseUrl,setBaseUrl]=useState(''); const [domains,setDomains]=useState('');
  const [evidence,setEvidence]=useState(''); const [confirm,setConfirm]=useState(false);
@@ -38,6 +38,7 @@ export default function AutomotiveLibrary(){
  const importAll=async()=>{if(!session||!selected||!current||current.rights_status!=='approved')return;setBusy(true);setMessage('');let imported=0;let failed=0;for(const item of candidates){try{const r=await fetch('/api/library/import',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({sourceId:selected,url:item.url,title:item.title,...metadata,yearFrom:metadata.from?Number(metadata.from):null,yearTo:metadata.to?Number(metadata.to):null})});if(!r.ok)throw new Error('Import failed');imported++;setCandidates(old=>old.filter(x=>x.url!==item.url));}catch{failed++;}}setMessage(imported+' imported · '+failed+' failed');await load();setBusy(false);};
  const importDoc=async(item:Candidate)=>{if(!session||!selected)return;setBusy(true);setMessage('');try{const r=await fetch('/api/library/import',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({sourceId:selected,url:item.url,title:item.title,...metadata,yearFrom:metadata.from?Number(metadata.from):null,yearTo:metadata.to?Number(metadata.to):null})});const data=await r.json();if(!r.ok)throw new Error(data.error||t.failed);setCandidates(old=>old.filter(x=>x.url!==item.url));setMessage(data.message||'Imported.');await load();}catch(e){setMessage(e instanceof Error?e.message:t.failed);}finally{setBusy(false);}};
  if(!user)return <section className="library-page"><div className="panel">{t.title} — sign in required.</div></section>;
+ if(!['catalog_admin','owner','super_admin'].includes(profile?.role||''))return <section className="library-page"><div className="panel">Technical resources are restricted to catalogue administrators.</div></section>;
  const current=sources.find(x=>x.id===selected);
  return <section className="library-page">
   <header className="garage-page-head"><div><span className="garage-kicker">TUNCAR · KNOWLEDGE BASE</span><h1><BookOpen size={24}/> {t.title}</h1><p>{t.sub}</p></div><button className="ghost-btn" onClick={()=>void load()}><RefreshCw size={15}/>{t.refresh}</button></header>
