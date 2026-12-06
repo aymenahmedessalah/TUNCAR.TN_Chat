@@ -9,7 +9,7 @@ It creates:
 - `mechanic_conversations` and `mechanic_messages`: private, vehicle-specific chat history.
 - Row Level Security policies and explicit grants for authenticated users.
 
-The migration has been committed to the feature branch but has **not** been applied to the hosted database.
+The migration has been committed to the feature branch but has **not** been applied to the hosted database. The application build must pass before merging this branch.
 
 ## 2. Vercel environment variables
 
