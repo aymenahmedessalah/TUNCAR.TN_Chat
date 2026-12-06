@@ -60,3 +60,19 @@ export async function readBodyLimited(response: Response, limit: number): Promis
   for (const chunk of chunks) { result.set(chunk, offset); offset += chunk.byteLength; }
   return result;
 }
+
+export async function requireCatalogueAdmin(base: string, publishableKey: string, token: string): Promise<{id:string}|null> {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+  if (!serviceKey) throw new Error('Technical library admin verification is not configured on the server.');
+  const auth = await fetch(base + '/auth/v1/user', { headers: { apikey: publishableKey, Authorization: 'Bearer ' + token } });
+  if (!auth.ok) return null;
+  const user = await auth.json();
+  if (!user?.id) return null;
+  const response = await fetch(base + '/rest/v1/profiles?id=eq.' + encodeURIComponent(user.id) + '&select=role,is_suspended', {
+    headers: { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey }
+  });
+  if (!response.ok) throw new Error('Could not verify catalogue administrator permissions.');
+  const profile = (await response.json())[0];
+  if (!profile || profile.is_suspended || !['catalog_admin','owner','super_admin'].includes(profile.role)) return null;
+  return { id: user.id };
+}
