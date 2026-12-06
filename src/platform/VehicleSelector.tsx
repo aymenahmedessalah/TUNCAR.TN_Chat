@@ -6,7 +6,7 @@ import vehicleDatabase from '../data/vehicles.json';
 export type Vehicle = {
  id:string; make:string; model:string; years:string; category:string; image:string;
  generation?:string; year?:string; engine?:string; fuel?:string; transmission?:string;
- catalogGeneration?:string; catalogVariant?:string;
+ catalogGeneration?:string; catalogVariant?:string; photos?:Record<string,string>;
 };
 type Variant = { name:string; energy?:string; phase?:string; engine?:string; ecu?:string };
 type GenerationData = { production_years?:string; phases?:{name:string;years?:string}[]; transmissions?:string[]; variants?:Variant[] };
@@ -167,7 +167,7 @@ export default function VehicleSelector({onSelect}:{onSelect:(v:Vehicle)=>void;s
    id:legacy?.id||legacyId(make,model,generation),make,model,generation,
    years:chosen.years||'Years not specified',year:chosen.year,engine:chosen.engine,
    fuel:detail?.fuel||'Unknown',transmission:detail?.transmission||'Unknown',
-   category:legacy?.category||'Vehicle',image:activeImage||legacy?.image||'',
+   category:legacy?.category||'Vehicle',image:activeImage||legacy?.image||'',photos:modelPhotos,
    catalogGeneration:chosen.catalogGeneration,catalogVariant:variant?.engine||variant?.name
   };
   onSelect(finalVehicle);
