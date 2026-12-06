@@ -17,6 +17,11 @@ export type AccountProfile = {
   display_name: string;
   phone: string | null;
   governorate: string | null;
+  first_name?: string | null;
+  last_name?: string | null;
+  alternate_phone?: string | null;
+  city?: string | null;
+  postal_code?: string | null;
   role: AppRole;
   is_suspended: boolean;
 };
@@ -72,7 +77,7 @@ export function SupabaseAuthProvider({ children }: { children: ReactNode }) {
 
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, display_name, phone, governorate, role, is_suspended')
+      .select('id, display_name, phone, governorate, first_name, last_name, alternate_phone, city, postal_code, role, is_suspended')
       .eq('id', session.user.id)
       .maybeSingle();
 
