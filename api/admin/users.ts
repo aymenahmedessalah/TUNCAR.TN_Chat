@@ -87,7 +87,7 @@ export default async function handler(req:any,res:any){
    const display_name=String(body.display_name||'').trim().slice(0,120);
    const phone=String(body.phone||'').trim().slice(0,40)||null;
    const email=String(body.email||'').trim().toLowerCase();
-   if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return respond(res,400,{error:'Enter a valid email address.'});
+   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return respond(res,400,{error:'Enter a valid email address.'});
    const {error:profileUpdateError}=await admin.from('profiles').update({display_name,phone}).eq('id',id);
    if(profileUpdateError)return respond(res,500,{error:profileUpdateError.message});
    if(email){
