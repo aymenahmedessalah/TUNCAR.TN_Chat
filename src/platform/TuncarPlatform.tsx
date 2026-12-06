@@ -158,7 +158,7 @@ export default function TuncarPlatform(){
       {page==='orders'&&<CustomerOrders lang={lang} formatMoney={formatMoney} onLogin={()=>setShowLogin(true)}/>} 
       {page==='seller'&&<SellerWorkspace/>}
       {page==='owner'&&<OwnerDashboard/>}
-      {page==='profile'&&<AccountProfile open={!!user} onClose={()=>go('home')}/>}
+      {page==='profile'&&(user?<AccountProfile open={true} onClose={()=>go('home')}/>:<section className="panel empty-state"><h2>{lang==='ar'?'سجّل الدخول لفتح ملفك الشخصي':lang==='fr'?'Connectez-vous pour accéder à votre profil':'Sign in to open your profile'}</h2><button className="primary-btn" onClick={()=>setShowLogin(true)}>{t.login}</button></section>)}
       {page==='login'&&<div className="panel" style={{maxWidth:460,margin:'30px auto'}}><h2>{t.loginTitle}</h2><input className="field" placeholder={t.email}/><input className="field" type="password" placeholder={t.password}/><button className="primary-btn" onClick={()=>setShowLogin(true)}>{t.login}</button></div>}
       <div className="footer-note">TUNCAR.TN · Automotive parts, fitment and commerce · {t.demoNote}</div>
     </main>
