@@ -737,3 +737,12 @@ html[data-tuncar-theme="dark"]{--surface:#17252b;--surface-soft:#203238}
 .tn-app[data-theme="dark"] .garage-selector-modal-head .ghost-btn{background:#17262c;color:#e4ecec}
 .tn-app[data-theme="dark"] :is(.profile-page,.profile-page label,.profile-page h1,.profile-page h2,.profile-page h3){color:var(--ink)}
 .tn-app[data-theme="dark"] :is(.profile-page .panel,.profile-page .address-card,.profile-page .profile-section){background:#17262c;border-color:#34484e}
+
+.tn-app[data-theme="dark"] :is(.search-card,.table-wrap,.data-table,.data-table th,.data-table td,.bar-track,.component-list,.garage-controls,.garage-rail-header,.catalog-gate-card,.profile-page .field,.profile-page .address-form){background-color:#17262c;border-color:#34484e;color:#e4ecec}
+.tn-app[data-theme="dark"] .search-card input{background:transparent;color:#e4ecec}
+.tn-app[data-theme="dark"] .data-table th{background:#203238;color:#a0b0b3}
+.tn-app[data-theme="dark"] .data-table td{border-color:#34484e}
+.tn-app[data-theme="dark"] .bar-track{background:#293b40}
+.tn-app[data-theme="dark"] .catalog-gate-icon{background:#1d3936;color:#64d0bc}
+.tn-app[data-theme="dark"] .garage-car-image{background:#203238}
+.tn-app[data-theme="dark"] .account-dropdown-title{border-color:#34484e}
