@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { safePublicUrl, readBodyLimited } from './_security';
+import { safePublicUrl, readBodyLimited, requireCatalogueAdmin } from './_security';
 
 const MAX_BYTES = 15 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(['application/pdf', 'text/html', 'text/plain', 'application/xhtml+xml']);
@@ -14,9 +14,8 @@ export default async function handler(req: any, res: any) {
   if (!base || !key) return send(res, 503, { error: 'Supabase server configuration is missing.' });
   const headers = { apikey: key, Authorization: 'Bearer ' + token };
   try {
-    const auth = await fetch(base + '/auth/v1/user', { headers });
-    if (!auth.ok) return send(res, 401, { error: 'Your session is invalid.' });
-    const user = await auth.json();
+    const user = await requireCatalogueAdmin(base, key, token);
+    if (!user) return send(res, 403, { error: 'Catalogue administrator access is required.' });
     const body = req.body || {};
     if (!body.sourceId || typeof body.url !== 'string') return send(res, 400, { error: 'sourceId and url are required.' });
 
