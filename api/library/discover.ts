@@ -1,3 +1,5 @@
+import { safePublicUrl, readBodyLimited } from './_security';
+
 function send(res: any, status: number, body: unknown) { return res.status(status).json(body); }
 
 export default async function handler(req: any, res: any) {
@@ -18,14 +20,12 @@ export default async function handler(req: any, res: any) {
     if (!sourceRes.ok) return send(res, 502, { error: 'Could not load source.' });
     const source = (await sourceRes.json())[0];
     if (!source || source.user_id !== user.id) return send(res, 404, { error: 'Source not found.' });
-    const page = new URL(pageUrl);
-    const host = page.hostname.toLowerCase();
-    if (page.protocol !== 'https:' || !source.allowed_domains.some((d: string) => host === d || host.endsWith('.' + d))) return send(res, 400, { error: 'Page is outside the source approved domains.' });
-    const upstream = await fetch(page, { headers: { 'User-Agent': 'TUNCAR-LibraryImporter/1.0' }, signal: AbortSignal.timeout(12000) });
+    const page = await safePublicUrl(pageUrl, source.allowed_domains || []);
+    const upstream = await fetch(page, { redirect: 'manual', headers: { 'User-Agent': 'TUNCAR-LibraryImporter/1.0' }, signal: AbortSignal.timeout(12000) });
     if (!upstream.ok) return send(res, 502, { error: 'Source returned HTTP ' + upstream.status });
     const type = (upstream.headers.get('content-type') || '').toLowerCase();
     if (!type.includes('text/html')) return send(res, 415, { error: 'Discovery requires an HTML index page.' });
-    const html = (await upstream.text()).slice(0, 2_000_000);
+    const html = new TextDecoder().decode(await readBodyLimited(upstream, 2_000_000));
     const found = new Map<string, { url: string; title: string; kind: string }>();
     const pattern = /<a\b[^>]*href\s*=\s*(['"])(.*?)\1[^>]*>([\s\S]*?)<\/a>/gi;
     let match: RegExpExecArray | null;
