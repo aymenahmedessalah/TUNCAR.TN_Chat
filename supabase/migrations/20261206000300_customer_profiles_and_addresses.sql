@@ -69,3 +69,6 @@ drop policy if exists "customers delete own addresses" on public.customer_addres
 create policy "customers delete own addresses"
 on public.customer_addresses for delete to authenticated
 using (user_id = (select auth.uid()));
+
+-- Data API privileges are limited to authenticated users; RLS scopes rows to the owner.
+grant select, insert, update, delete on public.customer_addresses to authenticated;
