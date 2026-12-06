@@ -107,6 +107,5 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
   </div>
   {component&&<div className="map-part-detail"><div className="map-part-number">{String(subsystem!.components.findIndex(c=>c.id===component.id)+1).padStart(2,'0')}</div><div><span className="garage-kicker">{t('parts.selected')}</span><h3>{partName(component)}</h3><p>{localized('catalog.partdesc.'+component.id,component.description)}</p><small>{t('parts.ref')}: <b>{component.ref}</b></small></div><button className="primary-btn" onClick={confirmComponent}>{t('parts.showOffers')} <ArrowRight size={15}/></button></div>}
   <div className="explorer-footer"><span><Info size={14}/> {t('parts.disclaimer')}</span>{component&&<button className="ghost-btn" onClick={()=>setComponentId(null)}>{t('parts.clear')}</button>}</div>
-  </>
  </section>;
 }
