@@ -34,7 +34,7 @@ const createDemoOrders = (): OrderBundle[] => {
     const id='demo-order-'+fixture.number;
     const order:OrderRow={id,order_number:fixture.number,status:fixture.status,subtotal_tnd:fixture.price,shipping_tnd:8,total_tnd:fixture.price+8,shipping_name:'Demo Customer',shipping_phone:'+216 20 000 000',shipping_governorate:'Tunis',shipping_address:'Demo address · Test data',created_at:createdAt,updated_at:new Date(now-(fixture.days-0.5)*86400000).toISOString(),delivered_at:null,seller_id:'demo-seller'};
     const items:ItemRow[]=[{id:id+'-item',order_id:id,title_snapshot:fixture.title,reference_snapshot:fixture.ref,quantity:1,unit_price_tnd:fixture.price,warranty_months:12,warranty_terms_snapshot:'Demo warranty terms for UI testing only.'}];
-    const events:EventRow[]=fixture.events.map((event,index)=>({id:id+'-event-'+index,order_id:id,event_type:event,note:null,created_at:new Date(now-(fixture.days-index*0.45)*86400000).toISOString()}));
+    const events:EventRow[]=fixture.events.map((event,index)=>({id:id+'-event-'+index,order_id:id,event_type:event,note:null,created_at:new Date(new Date(createdAt).getTime()+index*3*3600000).toISOString()}));
     return {order,items,events,invoices:[],isDemo:true};
   });
 };
