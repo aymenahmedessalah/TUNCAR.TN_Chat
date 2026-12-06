@@ -17,7 +17,7 @@ import {
   ArrowDownRight, ArrowRight, ArrowUpRight, BadgeCheck, CarFront, Check, ChevronDown, LogIn, Moon, Package, Plus, Search, ShieldCheck, ShoppingCart, Sun, Trash2, Truck, UserRound, Wrench, X
 } from 'lucide-react';
 
-type Page = 'home'|'catalog'|'vin'|'garage'|'orders'|'seller'|'owner'|'login';
+type Page = 'home'|'catalog'|'vin'|'garage'|'orders'|'seller'|'owner'|'login'|'cart'|'checkout'|'order-success';
 type SearchVehicle = Vehicle & { catalogVariant?: string };
 const normalizeSearch = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\bmk\\s*([0-9]+)\\b/g,'$1').replace(/\\bvi\\b/g,'6').replace(/\\bvii\\b/g,'7').replace(/\\bv\\b/g,'5').replace(/\\biv\\b/g,'4').replace(/[^a-z0-9]+/g,' ').trim();
 type Theme = 'light'|'dim'|'dark';
@@ -39,7 +39,9 @@ export default function TuncarPlatform(){
   const [pendingGarageVehicle,setPendingGarageVehicle]=useState<SearchVehicle|null>(null);
   const [theme,setTheme]=useState<Theme>(()=>{try{return (window.localStorage.getItem('tuncar.theme') as Theme)||'light';}catch{return 'light';}});
   const [cartOpen,setCartOpen]=useState(false);
-  const [cartItems,setCartItems]=useState<number[]>(()=>{try{return JSON.parse(window.localStorage.getItem('tuncar.cart')||'[]') as number[];}catch{return [];}});
+  const [cartItems,setCartItems]=useState<number[]>(()=>{try{const saved=JSON.parse(window.localStorage.getItem('tuncar.cart')||'[]');return Array.isArray(saved)?saved.filter((id):id is number=>typeof id==='number'):[];}catch{return [];}});
+  const [checkoutData,setCheckoutData]=useState({name:'',phone:'',email:'',city:'',address:'',notes:''});
+  const [lastOrder,setLastOrder]=useState<{reference:string;items:number;total:number;createdAt:string}|null>(null);
   const [selectedVehicle,setSelectedVehicle]=useState<Vehicle|null>(null);
   const [showTechnicalLibrary,setShowTechnicalLibrary]=useState(false);
   const [selectedPart,setSelectedPart]=useState<{system:string;subsystem:string;name:string;ref:string;id:string;systemId:string;subsystemId:string}|null>(null);
@@ -83,9 +85,15 @@ export default function TuncarPlatform(){
   const go=(p:Page)=>{setPage(p);setCartOpen(false);window.scrollTo({top:0,behavior:'smooth'});};
   useEffect(()=>{document.documentElement.dataset.tuncarTheme=theme;document.body.dataset.tuncarTheme=theme;try{window.localStorage.setItem('tuncar.theme',theme);}catch{/* storage may be disabled */}},[theme]);
   useEffect(()=>{try{window.localStorage.setItem('tuncar.cart',JSON.stringify(cartItems));}catch{/* storage may be disabled */}},[cartItems]);
-  const cartProducts=cartItems.map(id=>products.find(product=>product.id===id)).filter(Boolean) as typeof products;
-  const cartTotal=cartProducts.reduce((sum,product)=>sum+product.price,0);
-  const addToCart=(id:number)=>setCartItems(items=>[...items,id]);
+  const cartProducts=Array.from(new Set(cartItems)).map(id=>products.find(product=>product.id===id)).filter(Boolean) as typeof products;
+  const quantityOf=(id:number)=>cartItems.filter(item=>item===id).length;
+  const cartCount=cartItems.length;
+  const cartTotal=cartProducts.reduce((sum,product)=>sum+product.price*quantityOf(product.id),0);
+  const addToCart=(id:number)=>setCartItems(items=>items.includes(id)?items:[...items,id]);
+  const increaseQuantity=(id:number)=>setCartItems(items=>[...items,id]);
+  const decreaseQuantity=(id:number)=>setCartItems(items=>{const index=items.indexOf(id);return index<0?items:items.filter((_,i)=>i!==index);});
+  const removeFromCart=(id:number)=>setCartItems(items=>items.filter(item=>item!==id));
+  const placeOrder=()=>{if(!cartItems.length||!checkoutData.name.trim()||!checkoutData.phone.trim()||!checkoutData.city.trim()||!checkoutData.address.trim())return;const order={reference:'TNC-'+Date.now().toString().slice(-8),items:cartCount,total:cartTotal,createdAt:new Date().toISOString(),customer:checkoutData,lines:cartProducts.map(p=>({id:p.id,name:p.name,quantity:quantityOf(p.id),unitPrice:p.price}))};try{const previous=JSON.parse(window.localStorage.getItem('tuncar.demoOrders')||'[]');window.localStorage.setItem('tuncar.demoOrders',JSON.stringify([order,...(Array.isArray(previous)?previous:[])]));}catch{/* local storage may be disabled */}setLastOrder(order);setCartItems([]);go('order-success');};
   const displayName=profile?.display_name || String(user?.user_metadata?.full_name || user?.email || 'Account');
   const themeLabel=theme==='dark'?'Dark':theme==='dim'?'Dim light':'Light';
   const PriceTag=({signal}:any)=><span className={'price-tag '+(signal==='best'?'tag-best':signal==='low'?'tag-low':signal==='high'?'tag-high':signal==='normal'?'tag-normal':'tag-unknown')}>{priceLabel(signal)}</span>;
