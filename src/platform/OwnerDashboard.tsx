@@ -3,6 +3,7 @@ import { Database, Package, ShoppingBag, Users, ShieldCheck, Store } from 'lucid
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { supabase } from '../lib/supabase';
 import { useLanguage } from '../context/LanguageContext';
+import AdminUserManagement from './AdminUserManagement';
 
 type Counts = { users: number; activeListings: number; orders: number; parts: number; verifiedFitments: number; pendingApplications: number };
 
@@ -79,5 +80,6 @@ export default function OwnerDashboard() {
         <div className="product-foot"><span>{t('owner.payments')}</span><span className="status warn">{t('owner.notConnected')}</span></div>
       </div>
     </section>
+    <AdminUserManagement />
   </div>;
 }
