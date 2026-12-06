@@ -83,7 +83,8 @@ export default function GarageMechanic({ onLogin, onVehicleSelect, pendingVehicl
   const activeCar = useMemo(() => cars.find(car => car.id === activeCarId) || cars.find(car => car.is_default) || cars[0], [cars, activeCarId]);
 
   useEffect(() => {
-    if (!supabase || !user) { setLoading(false); return; }
+    if (!user) { setLoading(false); return; }
+    if (!supabase) { setError(t.dbError); setLoading(false); return; }
     let cancelled = false;
     setLoading(true);
     void supabase.from('user_vehicles').select('*').order('is_default', { ascending:false }).order('created_at', { ascending:true })
@@ -139,7 +140,8 @@ export default function GarageMechanic({ onLogin, onVehicleSelect, pendingVehicl
   });
 
   const addVehicle = async (vehicle: Vehicle) => {
-    if (!supabase || !user) return;
+    if (!user) { onLogin(); return; }
+    if (!supabase) { setError(t.dbError); return; }
     setError('');
     const year = Number(vehicle.year || vehicle.years?.match(/\d{4}/)?.[0]);
     const row = {
@@ -150,7 +152,7 @@ export default function GarageMechanic({ onLogin, onVehicleSelect, pendingVehicl
       mileage_km:Math.max(0, Math.floor(Number(mileage)||0)), is_default:cars.length===0
     };
     const { data, error: insertError } = await supabase.from('user_vehicles').insert(row).select('*').single();
-    if (insertError) { setError(insertError.message.includes('five vehicles') ? t.cap : t.saveError); return; }
+    if (insertError) { setError(insertError.message.includes('five vehicles') ? t.cap : insertError.message); return; }
     const next = [...cars, data as GarageCar];
     setCars(next); setActiveCarId((data as GarageCar).id); setAdding(false); setNickname(''); setMileage('0');
     onVehicleSelect(toVehicle(data as GarageCar));
@@ -163,7 +165,7 @@ export default function GarageMechanic({ onLogin, onVehicleSelect, pendingVehicl
     const existing = cars.find(car => car.make === pendingVehicle.make && car.model === pendingVehicle.model && (car.generation || '') === (pendingVehicle.generation || ''));
     if (existing) { setActiveCarId(existing.id); onVehicleSelect(toVehicle(existing)); return; }
     void addVehicle(pendingVehicle);
-  }, [pendingVehicle?.id, user?.id, loading]);
+  }, [pendingVehicle?.id, pendingVehicle?.make, pendingVehicle?.model, pendingVehicle?.generation, pendingVehicle?.engine, user?.id, loading]);
 
   const removeVehicle = async (id:string) => {
     if (!supabase || !window.confirm(t.deleteConfirm)) return;
