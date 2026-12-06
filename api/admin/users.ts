@@ -26,7 +26,7 @@ function canManageTarget(actor:Role,target:Role){
 }
 export default async function handler(req:any,res:any){
  const ctx=await context(req);
- if('error' in ctx)return respond(res,ctx.status,{error:ctx.error});
+ if('error' in ctx)return respond(res,ctx.status||500,{error:ctx.error});
  const {admin,caller,user}=ctx;
  if(req.method==='GET'){
   const perPage=200;
