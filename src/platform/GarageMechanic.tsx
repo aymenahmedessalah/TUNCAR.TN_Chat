@@ -111,11 +111,11 @@ export default function GarageMechanic({ onLogin, onVehicleSelect }: Props) {
       if (conversationError) { setChatError(conversationError.message); return; }
       let id = rows?.[0]?.id as string | undefined;
       if (!id) {
-        const { data: created, error: createError } = await supabase.from('mechanic_conversations')
+        const { data: created, error: createError } = await client.from('mechanic_conversations')
           .insert({user_id:user.id,vehicle_id:activeCar.id,title:'New diagnosis'}).select('id').single();
         if (cancelled) return;
         if (createError) { setChatError(createError.message); return; }
-        id = created.id;
+        id = created?.id;
       }
       if (!id) return;
       setConversationId(id);
