@@ -79,7 +79,10 @@ export default function VehicleSelector({onSelect}:{onSelect:(v:Vehicle)=>void;s
  const [query,setQuery]=useState('');
  const [modelPhotos,setModelPhotos]=useState<Record<string,string>>({});
  const [photoLoading,setPhotoLoading]=useState(false);
- const [candidate,setCandidate]=useState<Vehicle|null>(null);\n const activeImage=chosen.image||'';\n\n const stepLabel=(s:StepKey)=>t('vehicle.'+s);
+ const [candidate,setCandidate]=useState<Vehicle|null>(null);
+ const activeImage=chosen.image||'';
+
+ const stepLabel=(s:StepKey)=>t('vehicle.'+s);
  const brands=useMemo(()=>Object.keys(database).sort((a,b)=>a.localeCompare(b)),[]);
  const modelNames=useMemo(()=>Object.keys(database[chosen.make||'']?.models||{}).sort((a,b)=>a.localeCompare(b)),[chosen.make]);
  const selectedModel=chosen.make&&chosen.model?database[chosen.make]?.models[chosen.model]:undefined;
