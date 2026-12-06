@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Bot, CarFront, Check, CircleAlert, Gauge, MessageCircle, Plus, Send, Trash2, Wrench, X } from 'lucide-react';
+import { Bot, BookOpen, CarFront, Check, CircleAlert, Gauge, MessageCircle, Plus, Send, Trash2, Wrench, X } from 'lucide-react';
 import VehicleSelector, { type Vehicle } from './VehicleSelector';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { supabase } from '../lib/supabase';
 import { useLanguage } from '../context/LanguageContext';
+import AutomotiveLibrary from './AutomotiveLibrary';
+import './automotive-library.css';
 
 type GarageCar = {
   id: string; user_id: string; make: string; model: string; generation: string | null;
@@ -63,6 +65,7 @@ export default function GarageMechanic({ onLogin, onVehicleSelect }: Props) {
   const { user, session } = useSupabaseAuth();
   const { lang } = useLanguage();
   const t = words[lang];
+  const [workspaceTab, setWorkspaceTab] = useState<'garage'|'library'>('garage');
   const [cars, setCars] = useState<GarageCar[]>([]);
   const [activeCarId, setActiveCarId] = useState('');
   const [loading, setLoading] = useState(true);
@@ -202,7 +205,8 @@ export default function GarageMechanic({ onLogin, onVehicleSelect }: Props) {
 
   return <section className="garage-page">
     <header className="garage-page-head"><div><span className="garage-kicker">TUNCAR · PERSONAL WORKSPACE</span><h1>{t.title}</h1><p>{t.subtitle}</p></div><div className="garage-head-count"><strong>{cars.length}/5</strong><span>{t.limit}</span></div></header>
-    <div className="garage-layout">
+    <div className="garage-workspace-tabs"><button className={'tab '+(workspaceTab==='garage'?'active':'')} onClick={()=>setWorkspaceTab('garage')}><CarFront size={15}/> My Garage + AI Mechanic</button><button className={'tab '+(workspaceTab==='library'?'active':'')} onClick={()=>setWorkspaceTab('library')}><BookOpen size={15}/> Technical Library</button></div>
+    {workspaceTab === 'library' ? <AutomotiveLibrary/> : <div className="garage-layout">
       <section className="garage-panel">
         <div className="garage-panel-head"><div><h2><CarFront size={19}/>{t.title}</h2><small>{t.cap}</small></div><button className="primary-btn" disabled={cars.length>=5||adding} onClick={()=>setAdding(true)}><Plus size={16}/>{t.add}</button></div>
         {error&&<div className="garage-error"><CircleAlert size={16}/>{error}</div>}
@@ -222,6 +226,6 @@ export default function GarageMechanic({ onLogin, onVehicleSelect }: Props) {
         <form className="mechanic-compose" onSubmit={e=>{e.preventDefault();void send();}}><textarea value={draft} onChange={e=>setDraft(e.target.value)} placeholder={activeCar?t.prompt:t.choose} disabled={!activeCar||sending} rows={2}/><button className="primary-btn" type="submit" disabled={!activeCar||!draft.trim()||sending}><Send size={16}/>{t.send}</button></form>
         <div className="mechanic-disclaimer"><Wrench size={14}/>{t.disclaimer}</div>
       </section>
-    </div>
+    </div>}
   </section>;
 }

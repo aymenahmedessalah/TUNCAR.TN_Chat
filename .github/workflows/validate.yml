@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feature/tuncar-marketplace-foundation
+      - feature/automotive-library-importer
   pull_request:
     branches:
       - main
