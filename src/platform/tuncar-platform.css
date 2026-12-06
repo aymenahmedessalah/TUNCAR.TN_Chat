@@ -523,3 +523,45 @@ html[data-tuncar-theme="dark"] body{background:#0d171b;color:#e4ecec}
 .smart-search-add:hover{background:var(--surface-soft,#f2f6f4)}
 .smart-search-empty{padding:18px 12px;color:var(--muted,#68777d);font-size:13px}
 @media(max-width:640px){.smart-search-results{left:-45px;right:-45px}.smart-search-add{font-size:10px;padding:6px}}
+
+
+/* TUNCAR side-elevation map and admin user console */
+.parts-map-side-photo{position:absolute;z-index:1;left:5%;top:17%;width:90%;height:72%;object-fit:contain;filter:drop-shadow(0 8px 14px #0b273433)}
+.parts-map-canvas.has-side-photo .parts-car-outline{display:none}
+.parts-map-canvas.has-side-photo .map-pin{z-index:4}
+.parts-car-side{inset:12% 2% 3%;width:96%;height:85%;filter:drop-shadow(0 0 8px #27b8c955)}
+.parts-map-canvas:not(.has-side-photo) .parts-car-side{z-index:1}
+.vehicle-side-preview{display:grid;gap:7px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f7faf8}
+.vehicle-side-preview>b{font-size:11px;color:var(--muted)}
+.vehicle-side-preview img{width:100%;height:92px;object-fit:contain}
+.vehicle-side-placeholder{height:72px;display:grid;place-items:center;color:var(--muted);font-size:10px;text-align:center}
+.technical-library-entry{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface,#fff)}
+.technical-library-entry>div:first-child h2{margin:5px 0;font:800 18px Manrope}
+.technical-library-entry>div:first-child p{margin:0 0 12px;color:var(--muted);font-size:12px}
+.technical-library-entry>.ghost-btn{margin:8px 0}
+.admin-users{margin-top:20px;overflow:hidden}
+.admin-users-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+.admin-users-head h2{display:flex;align-items:center;gap:8px;margin:5px 0;font:800 20px Manrope}
+.admin-users-head p{margin:0;color:var(--muted);font-size:12px}
+.admin-users-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.admin-users-actions>span{font-size:11px;color:var(--muted);font-weight:800}
+.admin-users-search{height:40px;display:flex;align-items:center;gap:8px;padding:0 11px;border:1px solid var(--line);border-radius:9px;margin:12px 0;color:var(--muted)}
+.admin-users-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink)}
+.admin-create-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:13px;margin:12px 0;background:var(--surface-soft,#f5f8f6);border:1px solid var(--line);border-radius:10px}
+.admin-create-form .primary-btn{justify-content:center}
+.admin-users-table-wrap{overflow:auto}
+.admin-users-table{width:100%;border-collapse:collapse;font-size:12px}
+.admin-users-table th,.admin-users-table td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.admin-users-table th{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.admin-users-table td:first-child{min-width:180px}
+.admin-users-table td:first-child strong,.admin-users-table td:first-child small{display:block;overflow-wrap:anywhere}
+.admin-users-table td:first-child small{margin-top:3px;color:var(--muted);font-size:10px}
+.admin-role-select{min-width:125px;height:32px;padding:4px 7px;font-size:11px}
+.admin-mini-btn{min-height:28px;padding:5px 8px;margin:5px 4px 0 0;font-size:10px}
+.admin-row-actions{display:flex;flex-wrap:wrap;gap:4px}
+.admin-mini-btn.danger{color:#a33;border-color:#e6c4c4}
+.admin-password-form{display:flex;gap:6px;min-width:220px;margin-top:7px}
+.admin-password-form .field{min-width:0;width:130px;height:32px}
+.admin-password-form .primary-btn{padding:6px 8px;font-size:10px}
+.admin-users-security{display:flex;align-items:center;gap:7px;margin:14px 0 0;color:var(--muted);font-size:10px}
+@media(max-width:760px){.admin-users-head{flex-direction:column}.admin-users-actions{width:100%}.admin-create-form{grid-template-columns:1fr}.admin-users-table{min-width:760px}.parts-map-side-photo{left:0;width:100%;height:62%;top:23%}}
