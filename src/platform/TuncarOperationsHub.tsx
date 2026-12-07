@@ -212,7 +212,7 @@ export default function TuncarOperationsHub() {
     if(!supabase || !user || !isOwner || !documentForm.recipient.trim() || !documentForm.description.trim()) return;
     const subtotal = Math.max(0,Number(documentForm.amount)||0);
     const rate = Math.max(0,Math.min(100,Number(documentForm.taxRate)||0));
-    const tax = Math.round(subtotal*rate)/100;
+    const tax = Math.round(subtotal*rate*10)/1000;
     const total = Math.round((subtotal+tax)*1000)/1000;
     const documentNumber='DRAFT-'+new Date().getFullYear()+'-'+String(Date.now()).slice(-8);
     const {error}=await supabase.from('business_documents').insert({
