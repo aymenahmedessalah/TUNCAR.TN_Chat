@@ -35,7 +35,7 @@ const contentByLang={
   returns:{title:'Returns policy',body:'Report an incorrect, damaged or non-conforming part through TUNCAR with your order reference and available evidence. Requests are reviewed against the listing, part condition, sale terms and applicable Tunisian law. Do not ship an item back before receiving return instructions and a return reference. Mandatory consumer rights are not waived. This draft requires final procedures and time limits to be approved before launch.'}
  }
 } as const;
-export default function SiteFooter({onAdmin}:{onAdmin:()=>void}){
+export default function SiteFooter({onAdmin}:{onAdmin:()=>boolean}){
  const {lang}=useLanguage();
  const [active,setActive]=useState<FooterPage|null>(null);
  const t=contentByLang[lang]||contentByLang.en;
@@ -53,7 +53,7 @@ export default function SiteFooter({onAdmin}:{onAdmin:()=>void}){
  return <footer className="tuncar-site-footer" dir={lang==='ar'?'rtl':'ltr'}>
   <div className="tuncar-footer-brand"><strong>TUNCAR<span>.TN</span></strong><small>{copy} © {new Date().getFullYear()}</small></div>
   <nav className="tuncar-footer-links" aria-label="Site information">
-   {links.map(({id,icon:Icon,label})=><button key={id} onClick={()=>id==='admin'?onAdmin():setActive(id)}><Icon size={15}/>{label[lang]}</button>)}
+   {links.map(({id,icon:Icon,label})=><button key={id} onClick={()=>id==='admin'?(onAdmin()||setActive('admin')):setActive(id)}><Icon size={15}/>{label[lang]}</button>)}
    <span className="tuncar-footer-facebook" aria-label="Facebook"><Facebook size={15}/> Facebook <small>{lang==='ar'?'الصفحة الرسمية قريباً':lang==='fr'?'Page officielle bientôt':'Official page coming soon'}</small></span>
   </nav>
   {active&&<div className="tuncar-legal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setActive(null);}}>
