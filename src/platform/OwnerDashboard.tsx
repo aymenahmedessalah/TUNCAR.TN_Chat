@@ -57,8 +57,8 @@ export default function OwnerDashboard() {
     ]);
     const failed=results.find((r:any)=>r.error);
     if(failed?.error){setError(failed.error.message);setLoading(false);return;}
-    const events=(results[17] as any).data as EventRow[]||[];
-    const orders=(results[18] as any).data as OrderRow[]||[];
+    const events=(results[18] as any).data as EventRow[]||[];
+    const orders=(results[19] as any).data as OrderRow[]||[];
     const countVal=(i:number)=>(results[i] as any).count||0;
     const sources=new Map<string,number>(),pages=new Map<string,number>(),devices=new Map<string,number>(),days=new Map<string,number>();
     events.forEach(e=>{
