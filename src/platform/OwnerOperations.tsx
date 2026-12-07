@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Activity, CalendarClock, Database, Globe, HardDrive, Plus, RefreshCw, ShieldAlert, Store } from 'lucide-react';
+import { Activity, CalendarClock, CircleDollarSign, Database, Globe, HardDrive, Plus, RefreshCw, ShieldAlert, Store } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLanguage } from '../context/LanguageContext';
