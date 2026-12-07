@@ -134,7 +134,7 @@ export default function TuncarOperationsHub() {
     if (!supabase || !user) return;
     setLoading(true);
     const db = supabase;
-    const requests: Promise<any>[] = [];
+    const requests = [];
     if (canShip) {
       requests.push(db.from('shipment_records').select('*').order('created_at',{ascending:false}).limit(100));
       requests.push(db.from('orders').select('id,order_number,buyer_id,seller_id,shipping_name,shipping_phone,shipping_governorate,shipping_address').order('created_at',{ascending:false}).limit(100));
