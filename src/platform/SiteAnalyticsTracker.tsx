@@ -30,7 +30,8 @@ export default function SiteAnalyticsTracker(){
     const onNavigate=(event:Event)=>navigate(String((event as CustomEvent).detail||''));
     window.addEventListener('tuncar:navigate',onNavigate);
     const channel=supabase.channel('tuncar-live-presence',{config:{presence:{key:sessionId}}});
-    channel.subscribe(async status=>{if(status==='SUBSCRIBED')await channel.track({visitor_id:visitorId,device_type:device,online_at:new Date().toISOString()});});
+    channel.on('presence',{event:'sync'},()=>window.dispatchEvent(new CustomEvent('tuncar:presence',{detail:Object.keys(channel.presenceState()).length})));
+    channel.subscribe(async status=>{if(status==='SUBSCRIBED'){await channel.track({visitor_id:visitorId,device_type:device,online_at:new Date().toISOString()});window.dispatchEvent(new CustomEvent('tuncar:presence',{detail:Object.keys(channel.presenceState()).length}));}});
     const heartbeat=window.setInterval(()=>{if(document.visibilityState==='visible')void channel.track({visitor_id:visitorId,device_type:device,online_at:new Date().toISOString()});},25000);
     return()=>{window.removeEventListener('tuncar:navigate',onNavigate);window.clearInterval(heartbeat);void supabase?.removeChannel(channel);};
   },[]);
