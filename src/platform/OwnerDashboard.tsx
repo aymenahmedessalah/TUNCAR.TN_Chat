@@ -85,10 +85,9 @@ export default function OwnerDashboard() {
     if(profile?.role!=='owner'&&profile?.role!=='super_admin')return;
     void load();
     const timer=window.setInterval(()=>void load(),30000);
-    const channel=supabase?.channel('tuncar-owner-live-presence',{config:{presence:{key:'owner-dashboard-'+(profile?.id||'owner')}}});
-    channel?.on('presence',{event:'sync'},()=>setOnline(Object.keys(channel.presenceState()).length));
-    channel?.subscribe(async status=>{if(status==='SUBSCRIBED'){await channel.track({kind:'owner-dashboard',online_at:new Date().toISOString()});setOnline(Object.keys(channel.presenceState()).length);}});
-    return()=>{window.clearInterval(timer);if(channel)supabase?.removeChannel(channel);};
+    const onPresence=(event:Event)=>setOnline(Number((event as CustomEvent).detail)||0);
+    window.addEventListener('tuncar:presence',onPresence);
+    return()=>{window.clearInterval(timer);window.removeEventListener('tuncar:presence',onPresence);};
   },[profile?.role,profile?.id,load]);
 
   if(profile?.role!=='owner'&&profile?.role!=='super_admin')return <section className="panel empty-state"><h2>{label('Owner access required','Accès propriétaire requis','يلزمك صلاحية المالك')}</h2></section>;
