@@ -236,7 +236,7 @@ export default function TuncarOperationsHub() {
       notes:documentForm.notes.trim()||null,created_by:user.id
     });
     if(error){setNotice(error.message);return;}
-    setDocumentForm({type:'invoice',recipient:'',description:'',amount:'',taxRate:'19',language:lang,notes:''});
+    setDocumentForm({type:'invoice',recipient:'',description:'',amount:'',taxRate:'0',language:lang,notes:''});
     setNotice(t('created')); await load();
   };
 
