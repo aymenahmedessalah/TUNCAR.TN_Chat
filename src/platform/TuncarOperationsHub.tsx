@@ -43,7 +43,7 @@ const messages = {
     draft:'DRAFT',legalWarning:'Draft only — not a legally issued tax invoice. Company tax identity, transaction model and Tunisian e-invoice requirements must be configured and validated before official issuance.',
     noOrders:'No eligible orders available.',created:'Saved successfully.',failed:'Could not save. Check permissions and try again.',
     trackingNone:'No carrier tracking reference yet',pickupStatus:'Pickup scheduled',collected:'Collected',quality:'Quality check',packed:'Packed',
-    transit:'In transit',outDelivery:'Out for delivery',deliveredStatus:'Delivered',failedDelivery:'Delivery failed',returnRequested:'Return requested',
+    transit:'In transit',outDelivery:'Out for delivery',deliveredStatus:'Delivered',failedDelivery:'Delivery failed',returnRequested:'Return requested',returnTransit:'Return in transit',returned:'Returned',cancelled:'Cancelled',
     createdStatus:'Created',printHint:'Use your browser print dialog and choose “Save as PDF” or print on label stock.',
     orderRef:'Order reference',recipientAddress:'Delivery address',internal:'Internal administration only',roleDenied:'You do not have access to this workspace.',
     docNo:'Document number',issuedNever:'Not issued',draftStatus:'Draft',languageAr:'Arabic',languageFr:'French',languageEn:'English',
@@ -68,7 +68,7 @@ const messages = {
     draft:'BROUILLON',legalWarning:'Brouillon uniquement — ce document n’est pas une facture fiscale légalement émise. Les données fiscales de la société, le modèle transactionnel et les exigences tunisiennes de facturation électronique doivent être validés avant émission officielle.',
     noOrders:'Aucune commande disponible.',created:'Enregistré avec succès.',failed:'Enregistrement impossible. Vérifiez les droits et réessayez.',
     trackingNone:'Aucune référence transporteur',pickupStatus:'Collecte planifiée',collected:'Collecté',quality:'Contrôle qualité',packed:'Emballé',
-    transit:'En transit',outDelivery:'En cours de livraison',deliveredStatus:'Livré',failedDelivery:'Livraison échouée',returnRequested:'Retour demandé',
+    transit:'En transit',outDelivery:'En cours de livraison',deliveredStatus:'Livré',failedDelivery:'Livraison échouée',returnRequested:'Retour demandé',returnTransit:'Retour en transit',returned:'Retourné',cancelled:'Annulée',
     createdStatus:'Créé',printHint:'Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF » ou imprimez sur une étiquette.',
     orderRef:'Référence commande',recipientAddress:'Adresse de livraison',internal:'Usage administratif interne',roleDenied:'Vous n’avez pas accès à cet espace.',
     docNo:'N° document',issuedNever:'Non émis',draftStatus:'Brouillon',languageAr:'Arabe',languageFr:'Français',languageEn:'Anglais',
@@ -93,7 +93,7 @@ const messages = {
     draft:'مسودة',legalWarning:'هذه مسودة فقط وليست فاتورة جبائية صادرة قانونياً. يجب إعداد الهوية الجبائية للشركة وحسم النموذج التجاري والتحقق من متطلبات الفوترة الإلكترونية التونسية قبل الإصدار الرسمي.',
     noOrders:'لا توجد طلبات متاحة.',created:'تم الحفظ بنجاح.',failed:'تعذر الحفظ. تحقق من الصلاحيات وحاول مجدداً.',
     trackingNone:'لا يوجد رقم تتبع للناقل بعد',pickupStatus:'تمت برمجة الاستلام',collected:'تم الاستلام',quality:'مراقبة الجودة',packed:'تم التغليف',
-    transit:'في الطريق',outDelivery:'خرج للتسليم',deliveredStatus:'تم التسليم',failedDelivery:'تعذر التسليم',returnRequested:'طلب إرجاع',
+    transit:'في الطريق',outDelivery:'خرج للتسليم',deliveredStatus:'تم التسليم',failedDelivery:'تعذر التسليم',returnRequested:'طلب إرجاع',returnTransit:'الإرجاع في الطريق',returned:'تم الإرجاع',cancelled:'ملغاة',
     createdStatus:'تم الإنشاء',printHint:'اختر «حفظ بصيغة PDF» من نافذة الطباعة أو اطبع على ورق الملصقات.',
     orderRef:'مرجع الطلب',recipientAddress:'عنوان التسليم',internal:'للاستخدام الإداري الداخلي',roleDenied:'ليست لديك صلاحية الدخول إلى هذا القسم.',
     docNo:'رقم الوثيقة',issuedNever:'لم تصدر',draftStatus:'مسودة',languageAr:'العربية',languageFr:'الفرنسية',languageEn:'الإنجليزية',
@@ -102,13 +102,13 @@ const messages = {
   }
 } as const;
 
-const statuses = ['created','pickup_scheduled','collected','quality_check','packed','in_transit','out_for_delivery','delivered','delivery_failed','return_requested'];
+const statuses = ['created','pickup_scheduled','collected','quality_check','packed','in_transit','out_for_delivery','delivered','delivery_failed','return_requested','return_in_transit','returned','cancelled'];
 const localized = (language:string,key:keyof typeof messages.en) => messages[language as keyof typeof messages]?.[key] || messages.en[key];
 const statusText = (status: string, t: (key: keyof typeof messages.en) => string) => {
   const keys: Record<string, keyof typeof messages.en> = {
     created:'createdStatus',pickup_scheduled:'pickupStatus',collected:'collected',quality_check:'quality',
     packed:'packed',in_transit:'transit',out_for_delivery:'outDelivery',delivered:'deliveredStatus',
-    delivery_failed:'failedDelivery',return_requested:'returnRequested'
+    delivery_failed:'failedDelivery',return_requested:'returnRequested',return_in_transit:'returnTransit',returned:'returned',cancelled:'cancelled'
   };
   return t(keys[status] || 'createdStatus');
 };
