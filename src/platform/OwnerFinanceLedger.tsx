@@ -1,5 +1,5 @@
 import { useCallback,useEffect,useState,type FormEvent } from 'react';
-import { CircleDollarSign,Plus,RefreshCw } from 'lucide-react';
+import { CircleDollarSign,Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLanguage } from '../context/LanguageContext';
