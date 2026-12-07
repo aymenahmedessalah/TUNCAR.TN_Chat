@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FileText, Truck, PackageCheck, ScanLine, X, RefreshCw, Plus, Printer, ShieldCheck, Search, ArrowUpRight, ClipboardList } from 'lucide-react';
+import { FileText, Truck, PackageCheck, ScanLine, X, RefreshCw, Plus, Printer, ShieldCheck, Search, ArrowUpRight, ClipboardList, History } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { supabase } from '../lib/supabase';
@@ -11,7 +11,7 @@ type Shipment = {
   pickup_address: Record<string, unknown>; delivery_address: Record<string, unknown>;
   label_language: string; created_at: string; delivered_at: string | null;
 };
-type BusinessDocument = {
+type ShipmentEvent = { id:string; event_code:string; status:string; description:Record<string,string>; location_label:string|null; event_source:string; created_at:string; };\ntype BusinessDocument = {
   id: string; document_number: string; document_type: string; document_language: string;
   status: string; legal_status: string; currency: string; subtotal_amount: number;
   tax_rate: number; tax_amount: number; total_amount: number; recipient_snapshot: Record<string, any>;
@@ -31,7 +31,7 @@ const messages = {
     createShipment:'Create shipment',createDocument:'Create document',shipmentNo:'Shipment ID',order:'Order',
     carrier:'Carrier company',tracking:'Carrier tracking number',pickup:'Pickup point / city',delivery:'Delivery destination',
     language:'Document language',save:'Save draft',create:'Create',cancel:'Cancel',status:'Status',date:'Created',
-    actions:'Actions',printLabel:'Print TUNCAR label',printDocument:'Print / Save PDF',emptyShipments:'No shipments yet. Create a shipment linked to an order.',
+    actions:'Actions',history:'History',printLabel:'Print TUNCAR label',printDocument:'Print / Save PDF',emptyShipments:'No shipments yet. Create a shipment linked to an order.',
     emptyDocs:'No business documents yet. Create a draft document to prepare the paperwork.',
     chooseOrder:'Select an existing order',carrierPlaceholder:'Carrier name',trackingPlaceholder:'Optional tracking reference',
     pickupPlaceholder:'Seller pickup city / location',recipient:'Recipient / customer / supplier',recipientPlaceholder:'Legal or display name',
@@ -56,7 +56,7 @@ const messages = {
     createShipment:'Créer une expédition',createDocument:'Créer un document',shipmentNo:'N° expédition',order:'Commande',
     carrier:'Transporteur',tracking:'N° de suivi transporteur',pickup:'Lieu de collecte',delivery:'Destination',
     language:'Langue du document',save:'Enregistrer brouillon',create:'Créer',cancel:'Annuler',status:'Statut',date:'Créé le',
-    actions:'Actions',printLabel:'Imprimer étiquette TUNCAR',printDocument:'Imprimer / Enregistrer PDF',emptyShipments:'Aucune expédition. Créez-en une liée à une commande.',
+    actions:'Actions',history:'Historique',printLabel:'Imprimer étiquette TUNCAR',printDocument:'Imprimer / Enregistrer PDF',emptyShipments:'Aucune expédition. Créez-en une liée à une commande.',
     emptyDocs:'Aucun document. Créez un brouillon pour préparer les pièces administratives.',
     chooseOrder:'Choisir une commande existante',carrierPlaceholder:'Nom du transporteur',trackingPlaceholder:'Référence facultative',
     pickupPlaceholder:'Ville / lieu de collecte chez le vendeur',recipient:'Destinataire / client / fournisseur',recipientPlaceholder:'Nom légal ou affiché',
@@ -81,7 +81,7 @@ const messages = {
     createShipment:'إنشاء شحنة',createDocument:'إنشاء وثيقة',shipmentNo:'رقم الشحنة',order:'الطلب',
     carrier:'شركة التوصيل',tracking:'رقم تتبع الناقل',pickup:'مكان الاستلام',delivery:'وجهة التسليم',
     language:'لغة الوثيقة',save:'حفظ كمسودة',create:'إنشاء',cancel:'إلغاء',status:'الحالة',date:'تاريخ الإنشاء',
-    actions:'الإجراءات',printLabel:'طباعة ملصق TUNCAR',printDocument:'طباعة / حفظ PDF',emptyShipments:'لا توجد شحنات بعد. أنشئ شحنة مرتبطة بطلب موجود.',
+    actions:'الإجراءات',history:'سجل الأحداث',printLabel:'طباعة ملصق TUNCAR',printDocument:'طباعة / حفظ PDF',emptyShipments:'لا توجد شحنات بعد. أنشئ شحنة مرتبطة بطلب موجود.',
     emptyDocs:'لا توجد وثائق بعد. أنشئ وثيقة مسودة لتحضير الملف الإداري.',
     chooseOrder:'اختر طلباً موجوداً',carrierPlaceholder:'اسم شركة التوصيل',trackingPlaceholder:'مرجع التتبع (اختياري)',
     pickupPlaceholder:'مدينة أو عنوان استلام القطعة من البائع',recipient:'الحريف / المستلم / المزود',recipientPlaceholder:'الاسم القانوني أو المعروض',
@@ -102,7 +102,7 @@ const messages = {
 } as const;
 
 const statuses = ['created','pickup_scheduled','collected','quality_check','packed','in_transit','out_for_delivery','delivered','delivery_failed','return_requested'];
-const statusText = (status: string, t: (key: keyof typeof messages.en) => string) => {
+const localized = (language:string,key:keyof typeof messages.en) => messages[language as keyof typeof messages]?.[key] || messages.en[key];\nconst statusText = (status: string, t: (key: keyof typeof messages.en) => string) => {
   const keys: Record<string, keyof typeof messages.en> = {
     created:'createdStatus',pickup_scheduled:'pickupStatus',collected:'collected',quality_check:'quality',
     packed:'packed',in_transit:'transit',out_for_delivery:'outDelivery',delivered:'deliveredStatus',
@@ -116,11 +116,11 @@ export default function TuncarOperationsHub() {
   const { user, profile } = useSupabaseAuth();
   const t = (key: keyof typeof messages.en) => messages[lang][key];
   const isOwner = profile?.role === 'owner' || profile?.role === 'super_admin';
-  const canShip = isOwner || profile?.role === 'orders_admin';
+  const canShip = isOwner || profile?.role === 'orders_admin';\n  const canViewShipments = canShip || profile?.role === 'seller';
   const [open,setOpen] = useState(false);
   const [tab,setTab] = useState<'overview'|'shipments'|'documents'>('overview');
   const [shipments,setShipments] = useState<Shipment[]>([]);
-  const [documents,setDocuments] = useState<BusinessDocument[]>([]);
+  const [documents,setDocuments] = useState<BusinessDocument[]>([]);\n  const [expandedShipmentId,setExpandedShipmentId] = useState<string|null>(null);\n  const [shipmentEvents,setShipmentEvents] = useState<Record<string,ShipmentEvent[]>>({});
   const [orders,setOrders] = useState<OrderOption[]>([]);
   const [loading,setLoading] = useState(false);
   const [notice,setNotice] = useState('');
@@ -153,7 +153,7 @@ export default function TuncarOperationsHub() {
       setNotice('');
     }
     setLoading(false);
-  },[user?.id,canShip,isOwner]);
+  },[user?.id,canShip,canViewShipments,isOwner]);
 
   useEffect(()=>{ if(open) void load(); },[open,load]);
   useEffect(()=>{
@@ -162,7 +162,7 @@ export default function TuncarOperationsHub() {
     return ()=>window.clearTimeout(timer);
   },[printingShipment,printingDocument]);
 
-  const selectedOrder = useMemo(()=>orders.find(order=>order.id===shipmentForm.orderId),[orders,shipmentForm.orderId]);
+  const selectedOrder = useMemo(()=>orders.find(order=>order.id===shipmentForm.orderId),[orders,shipmentForm.orderId]);\n  const loadEvents = async (shipmentId:string) => {\n    if(!supabase)return;\n    if(expandedShipmentId===shipmentId){setExpandedShipmentId(null);return;}\n    const {data,error}=await supabase.from('shipment_events').select('id,event_code,status,description,location_label,event_source,created_at').eq('shipment_id',shipmentId).order('created_at',{ascending:false});\n    if(error){setNotice(error.message);return;}\n    setShipmentEvents(current=>({...current,[shipmentId]:(data||[]) as ShipmentEvent[]}));\n    setExpandedShipmentId(shipmentId);\n  };
   const filteredShipments = shipments.filter(item => !search || [item.shipment_number,item.carrier_name,item.carrier_tracking_number||'',item.status].join(' ').toLowerCase().includes(search.toLowerCase()));
   const stats = useMemo(()=>({
     total:shipments.length,
@@ -229,12 +229,12 @@ export default function TuncarOperationsHub() {
     setNotice(t('created')); await load();
   };
 
-  const documentLabel = (type:string) => {
+  const documentLabel = (type:string,language:string=lang) => {
     const map:Record<string,keyof typeof messages.en>={invoice:'invoice',commission_invoice:'commission',settlement_statement:'settlement',payment_receipt:'receipt',credit_note:'credit',tax_summary:'tax',shipping_manifest:'manifest',pickup_receipt:'pickupReceipt',delivery_receipt:'deliveryReceipt',other:'other'};
-    return t(map[type]||'other');
+    return localized(language,map[type]||'other');
   };
 
-  if(!user || !profile || (!isOwner && !canShip)) return null;
+  if(!user || !profile || (!isOwner && !canShip && !canViewShipments)) return null;
 
   return <>
     <button className="tuncar-ops-launcher no-print" onClick={()=>setOpen(true)}><ClipboardList size={17}/><span>{t('launch')}</span></button>
@@ -243,7 +243,7 @@ export default function TuncarOperationsHub() {
         <header className="tuncar-ops-header"><div><div className="tuncar-ops-eyebrow">TUNCAR · CONTROL CENTER</div><h2>{t('title')}</h2><p>{t('subtitle')}</p></div><button className="tuncar-ops-icon-btn" onClick={()=>setOpen(false)} aria-label={t('close')}><X/></button></header>
         <nav className="tuncar-ops-tabs">
           <button className={tab==='overview'?'active':''} onClick={()=>setTab('overview')}>{t('overview')}</button>
-          {canShip && <button className={tab==='shipments'?'active':''} onClick={()=>setTab('shipments')}><Truck size={15}/>{t('shipments')}</button>}
+          {canViewShipments && <button className={tab==='shipments'?'active':''} onClick={()=>setTab('shipments')}><Truck size={15}/>{t('shipments')}</button>}
           {isOwner && <button className={tab==='documents'?'active':''} onClick={()=>setTab('documents')}><FileText size={15}/>{t('documents')}</button>}
           <button className="tuncar-ops-refresh" onClick={()=>void load()}><RefreshCw size={14}/>{t('refresh')}</button>
         </nav>
@@ -266,7 +266,7 @@ export default function TuncarOperationsHub() {
             </section>
             <section className="tuncar-ops-card"><div className="tuncar-ops-card-head"><div><h3>{t('shipments')}</h3><p>{t('shipmentNo')} · {t('status')}</p></div><Search/></div>
               <input className="tuncar-ops-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder={t('shipmentNo')}/>
-              {loading?<p>…</p>:filteredShipments.length===0?<div className="tuncar-ops-empty">{t('emptyShipments')}</div>:<div className="tuncar-ops-list">{filteredShipments.map(shipment=><article key={shipment.id} className="tuncar-ops-row"><div className="tuncar-ops-row-main"><strong>{shipment.shipment_number}</strong><span>{shipment.carrier_name} · {shipment.carrier_tracking_number||t('trackingNone')}</span><small>{statusText(shipment.status,t)}</small></div><div className="tuncar-ops-row-actions"><button onClick={()=>setPrintingShipment(shipment)} title={t('printLabel')}><Printer size={15}/></button><select aria-label={t('status')} value={shipment.status} onChange={e=>void updateShipment(shipment,e.target.value)}>{statuses.map(status=><option key={status} value={status}>{statusText(status,t)}</option>)}</select></div></article>)}</div>}
+              {loading?<p>…</p>:filteredShipments.length===0?<div className="tuncar-ops-empty">{t('emptyShipments')}</div>:<div className="tuncar-ops-list">{filteredShipments.map(shipment=><article key={shipment.id} className="tuncar-ops-row"><div className="tuncar-ops-row-main"><strong>{shipment.shipment_number}</strong><span>{shipment.carrier_name} · {shipment.carrier_tracking_number||t('trackingNone')}</span><small>{statusText(shipment.status,t)}</small></div><div className="tuncar-ops-row-actions"><button onClick={()=>setPrintingShipment(shipment)} title={t('printLabel')}><Printer size={15}/></button><button onClick={()=>void loadEvents(shipment.id)} title={t('history')}><History size={15}/></button>{canShip?<select aria-label={t('status')} value={shipment.status} onChange={e=>void updateShipment(shipment,e.target.value)}>{statuses.map(status=><option key={status} value={status}>{statusText(status,t)}</option>)}</select>:<small>{statusText(shipment.status,t)}</small>}</div>{expandedShipmentId===shipment.id&&<div className="tuncar-ops-event-history">{(shipmentEvents[shipment.id]||[]).map(event=><div key={event.id}><i/><section><strong>{statusText(event.status,t)}</strong><small>{new Date(event.created_at).toLocaleString(lang==='ar'?'ar-TN':lang==='fr'?'fr-TN':'en-TN')} · {event.event_source}</small>{event.location_label&&<small>{event.location_label}</small>}</section></div>)}</div>}</article>)}</div>}
             </section>
           </div>}
           {tab==='documents' && isOwner && <div className="tuncar-ops-grid">
@@ -289,21 +289,21 @@ export default function TuncarOperationsHub() {
     </div>}
     {(printingShipment||printingDocument) && <div id="tuncar-print-root" dir={printingDocument?.document_language==='ar'||printingShipment?.label_language==='ar'?'rtl':'ltr'}>
       {printingShipment && <div className="tuncar-print-label">
-        <div className="tuncar-print-brand"><strong>TUNCAR</strong><span>{t('shippingLabel')}</span></div>
-        <div className="tuncar-print-draft">{t('internal')}</div>
-        <h1>{printingShipment.shipment_number}</h1><div className="tuncar-print-line"><b>{t('orderRef')}</b><span>{printingShipment.order_id}</span></div>
-        <div className="tuncar-print-line"><b>{t('carrier')}</b><span>{printingShipment.carrier_name}</span></div>
-        <div className="tuncar-print-line"><b>{t('tracking')}</b><span>{printingShipment.carrier_tracking_number||'—'}</span></div>
-        <div className="tuncar-print-block"><b>{t('recipientAddress')}</b><p>{String(printingShipment.delivery_address.name||'')} · {String(printingShipment.delivery_address.phone||'')}</p><p>{String(printingShipment.delivery_address.governorate||'')} · {String(printingShipment.delivery_address.address||'')}</p></div>
-        <div className="tuncar-print-fulfilment">{t('fulfilment')}</div><p className="tuncar-print-foot">{t('doNotShowSeller')}</p>
+        <div className="tuncar-print-brand"><strong>TUNCAR</strong><span>{localized(printingShipment.label_language,'shippingLabel')}</span></div>
+        <div className="tuncar-print-draft">{localized(printingShipment.label_language,'internal')}</div>
+        <h1>{printingShipment.shipment_number}</h1><div className="tuncar-print-line"><b>{localized(printingShipment.label_language,'orderRef')}</b><span>{printingShipment.order_id}</span></div>
+        <div className="tuncar-print-line"><b>{localized(printingShipment.label_language,'carrier')}</b><span>{printingShipment.carrier_name}</span></div>
+        <div className="tuncar-print-line"><b>{localized(printingShipment.label_language,'tracking')}</b><span>{printingShipment.carrier_tracking_number||'—'}</span></div>
+        <div className="tuncar-print-block"><b>{localized(printingShipment.label_language,'recipientAddress')}</b><p>{String(printingShipment.delivery_address.name||'')} · {String(printingShipment.delivery_address.phone||'')}</p><p>{String(printingShipment.delivery_address.governorate||'')} · {String(printingShipment.delivery_address.address||'')}</p></div>
+        <div className="tuncar-print-fulfilment">{localized(printingShipment.label_language,'fulfilment')}</div><p className="tuncar-print-foot">{localized(printingShipment.label_language,'doNotShowSeller')}</p>
       </div>}
       {printingDocument && <div className="tuncar-print-document">
-        <div className="tuncar-print-doc-head"><div><strong>TUNCAR</strong><small>TUNCAR.TN</small></div><span>{documentLabel(printingDocument.document_type)}</span></div>
-        <div className="tuncar-print-draft">{t('draft')} · {printingDocument.legal_status}</div>
-        <h1>{printingDocument.document_number}</h1><div className="tuncar-print-line"><b>{t('recipient')}</b><span>{String(printingDocument.recipient_snapshot.name||'')}</span></div>
-        <table><thead><tr><th>{t('description')}</th><th>{t('subtotal')}</th></tr></thead><tbody>{printingDocument.line_items.map((item,index)=><tr key={index}><td>{item.description}</td><td>{Number(item.unit_price).toFixed(3)} {printingDocument.currency}</td></tr>)}</tbody></table>
-        <div className="tuncar-print-totals"><p>{t('subtotal')}: {Number(printingDocument.subtotal_amount).toFixed(3)} {printingDocument.currency}</p><p>{t('taxAmount')} ({printingDocument.tax_rate}%): {Number(printingDocument.tax_amount).toFixed(3)} {printingDocument.currency}</p><h2>{t('total')}: {Number(printingDocument.total_amount).toFixed(3)} {printingDocument.currency}</h2></div>
-        {printingDocument.notes&&<p>{printingDocument.notes}</p>}<div className="tuncar-print-legal">{t('legalWarning')}</div>
+        <div className="tuncar-print-doc-head"><div><strong>TUNCAR</strong><small>TUNCAR.TN</small></div><span>{documentLabel(printingDocument.document_type,printingDocument.document_language)}</span></div>
+        <div className="tuncar-print-draft">{localized(printingDocument.document_language,'draft')} · {printingDocument.legal_status}</div>
+        <h1>{printingDocument.document_number}</h1><div className="tuncar-print-line"><b>{localized(printingDocument.document_language,'recipient')}</b><span>{String(printingDocument.recipient_snapshot.name||'')}</span></div>
+        <table><thead><tr><th>{localized(printingDocument.document_language,'description')}</th><th>{localized(printingDocument.document_language,'subtotal')}</th></tr></thead><tbody>{printingDocument.line_items.map((item,index)=><tr key={index}><td>{item.description}</td><td>{Number(item.unit_price).toFixed(3)} {printingDocument.currency}</td></tr>)}</tbody></table>
+        <div className="tuncar-print-totals"><p>{localized(printingDocument.document_language,'subtotal')}: {Number(printingDocument.subtotal_amount).toFixed(3)} {printingDocument.currency}</p><p>{localized(printingDocument.document_language,'taxAmount')} ({printingDocument.tax_rate}%): {Number(printingDocument.tax_amount).toFixed(3)} {printingDocument.currency}</p><h2>{localized(printingDocument.document_language,'total')}: {Number(printingDocument.total_amount).toFixed(3)} {printingDocument.currency}</h2></div>
+        {printingDocument.notes&&<p>{printingDocument.notes}</p>}<div className="tuncar-print-legal">{localized(printingDocument.document_language,'legalWarning')}</div>
       </div>}
     </div>}
   </>;
