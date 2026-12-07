@@ -6,6 +6,7 @@ import AccountProfile from './AccountProfile';
 import { supabase } from '../lib/supabase';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import OwnerDashboard from './OwnerDashboard';
+import AdminHelpDesk from './AdminHelpDesk';
 import SellerWorkspace from './SellerWorkspace';
 import CustomerOrders from './CustomerOrders';
 import VehicleSelector, { type Vehicle } from './VehicleSelector';
@@ -133,6 +134,7 @@ export default function TuncarPlatform(){
       </div>
     </header>
     <main className="page-shell">
+      <AdminHelpDesk/>
       {rateStatus==='error'&&currency!=='TND'&&<div className="notice currency-rate-notice">{translate('currency.unavailable')}</div>}{rateStatus==='loading'&&currency!=='TND'&&<div className="notice currency-rate-notice">{translate('platform.rateLoading')}</div>}{rateStatus==='ready'&&currency!=='TND'&&rateUpdatedAt&&<div className="currency-rate-meta">{translate('currency.note')} · {translate('platform.ratesUpdated')}: {rateUpdatedAt} · <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">Rates By Exchange Rate API</a></div>}
       {page==='home'&&<><section className="hero-panel"><div><div className="eyebrow">{translate('platform.marketplace')}</div><h1>{t.parts}</h1><p>{t.sub}</p><div className="search-card"><input value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>e.key==='Enter'&&go('catalog')} placeholder={t.search}/><button className="primary-btn" onClick={()=>go('catalog')}><Search size={15}/>{t.searchBtn}</button></div><button className="vin-button" onClick={()=>go('vin')}><CarFront size={16}/>{t.vin}<ArrowUpRight size={14}/></button></div><aside className="hero-aside"><div className="eyebrow">TUNCAR MARKETPLACE</div><strong>{translate('platform.onePart')}</strong><small>{translate('platform.compare')}</small><div style={{display:'flex',gap:14,marginTop:20,fontSize:11,color:'#d3e3e0'}}><span><ShieldCheck size={14}/> {translate('platform.buyerProtection')}</span><span><BadgeCheck size={14}/> {translate('platform.sellerVerified')}</span></div></aside></section>
         <VehicleSelector selectedId={selectedVehicle?.id} onSelect={v=>{setSelectedVehicle(v);setQuery('');setFilter('all');go('catalog');}}/>
