@@ -11,7 +11,7 @@ function sourceFrom(referrer:string,utm:string|null){
 }
 export default function SiteAnalyticsTracker(){
   useEffect(()=>{
-    if(!supabase)return;
+    const client=supabase;if(!client)return;
     const visitorId=stableId('tuncar.analytics.visitor');
     let sessionId:string;
     try{sessionId=sessionStorage.getItem('tuncar.analytics.session')||window.crypto.randomUUID();sessionStorage.setItem('tuncar.analytics.session',sessionId);}catch{sessionId=window.crypto?.randomUUID?.()||visitorId;}
@@ -22,18 +22,18 @@ export default function SiteAnalyticsTracker(){
     const source=sourceFrom(referrer,params.get('utm_source'));
     const record=(page:string)=>{
       const safePage=page.startsWith('/')?page:'/'+page;
-      void supabase.from('site_analytics_events').insert({event_name:'page_view',page_path:safePage.slice(0,240),visitor_id:visitorId,session_id:sessionId,source,referrer_host:referrerHost,utm_source:params.get('utm_source'),utm_medium:params.get('utm_medium'),utm_campaign:params.get('utm_campaign'),device_type:device});
+      void client.from('site_analytics_events').insert({event_name:'page_view',page_path:safePage.slice(0,240),visitor_id:visitorId,session_id:sessionId,source,referrer_host:referrerHost,utm_source:params.get('utm_source'),utm_medium:params.get('utm_medium'),utm_campaign:params.get('utm_campaign'),device_type:device});
     };
     let lastPage='';
     const navigate=(page:string)=>{if(!page||page===lastPage)return;lastPage=page;record(page);};
     navigate('/home');
     const onNavigate=(event:Event)=>navigate(String((event as CustomEvent).detail||''));
     window.addEventListener('tuncar:navigate',onNavigate);
-    const channel=supabase.channel('tuncar-live-presence',{config:{presence:{key:sessionId}}});
+    const channel=client.channel('tuncar-live-presence',{config:{presence:{key:sessionId}}});
     channel.on('presence',{event:'sync'},()=>window.dispatchEvent(new CustomEvent('tuncar:presence',{detail:Object.keys(channel.presenceState()).length})));
     channel.subscribe(async status=>{if(status==='SUBSCRIBED'){await channel.track({visitor_id:visitorId,device_type:device,online_at:new Date().toISOString()});window.dispatchEvent(new CustomEvent('tuncar:presence',{detail:Object.keys(channel.presenceState()).length}));}});
     const heartbeat=window.setInterval(()=>{if(document.visibilityState==='visible')void channel.track({visitor_id:visitorId,device_type:device,online_at:new Date().toISOString()});},25000);
-    return()=>{window.removeEventListener('tuncar:navigate',onNavigate);window.clearInterval(heartbeat);void supabase?.removeChannel(channel);};
+    return()=>{window.removeEventListener('tuncar:navigate',onNavigate);window.clearInterval(heartbeat);void client.removeChannel(channel);};
   },[]);
   return null;
 }
