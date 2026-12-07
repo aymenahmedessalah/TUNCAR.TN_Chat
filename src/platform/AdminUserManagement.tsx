@@ -15,6 +15,13 @@ export default function AdminUserManagement(){
  const {session,profile}=useSupabaseAuth();
  const {lang}=useLanguage();
  const t=labels[lang]||labels.en;
+ const roleNames:Record<string,Record<Role,string>>={
+  en:{customer:'Customer',seller:'Seller',catalog_admin:'Catalogue administrator',orders_admin:'Orders administrator',owner:'Owner',super_admin:'Super administrator'},
+  fr:{customer:'Client',seller:'Vendeur',catalog_admin:'Administrateur catalogue',orders_admin:'Administrateur commandes',owner:'Propriétaire',super_admin:'Super administrateur'},
+  ar:{customer:'حريف',seller:'بائع',catalog_admin:'مسؤول الكتالوج',orders_admin:'مسؤول الطلبات',owner:'المالك',super_admin:'المشرف العام'}
+ };
+ const roleName=(role:Role)=>roleNames[lang]?.[role]||roleNames.en[role];
+
  const [users,setUsers]=useState<ManagedUser[]>([]);
  const [loading,setLoading]=useState(true);
  const [busy,setBusy]=useState('');
@@ -60,7 +67,7 @@ export default function AdminUserManagement(){
  return <section className="admin-users panel">
   <div className="admin-users-head"><div><span className="garage-kicker">TUNCAR · ADMIN</span><h2><UserRound size={19}/>{t.title}</h2><p>{t.sub}</p></div><div className="admin-users-actions"><span>{users.length} {t.total}</span><button className="ghost-btn" onClick={()=>void load()} disabled={loading}><RefreshCw size={14}/>{t.refresh}</button><button className="primary-btn" onClick={()=>setCreateOpen(v=>!v)}><Plus size={15}/>{t.create}</button></div></div>
   {error&&<div className="notice" role="alert">{t.error}: {error}</div>}{message&&<div className="notice">{message}</div>}
-  {createOpen&&<div className="admin-create-form"><input className="field" type="email" placeholder={t.email} value={newUser.email} onChange={e=>setNewUser({...newUser,email:e.target.value})}/><input className="field" placeholder={t.name} value={newUser.display_name} onChange={e=>setNewUser({...newUser,display_name:e.target.value})}/><input className="field" type="password" placeholder={t.initialPassword} value={newUser.password} onChange={e=>setNewUser({...newUser,password:e.target.value})}/><select className="field" value={newUser.role} onChange={e=>setNewUser({...newUser,role:e.target.value as Role})}>{roles.filter(r=>canManageProtected||!['owner','super_admin'].includes(r)).map(r=><option key={r} value={r}>{r}</option>)}</select><button className="primary-btn" disabled={busy==='create'||!newUser.email.includes('@')||newUser.password.length<8} onClick={()=>void create()}>{t.createBtn}</button></div>}
+  {createOpen&&<div className="admin-create-form"><input className="field" type="email" placeholder={t.email} value={newUser.email} onChange={e=>setNewUser({...newUser,email:e.target.value})}/><input className="field" placeholder={t.name} value={newUser.display_name} onChange={e=>setNewUser({...newUser,display_name:e.target.value})}/><input className="field" type="password" placeholder={t.initialPassword} value={newUser.password} onChange={e=>setNewUser({...newUser,password:e.target.value})}/><select className="field" value={newUser.role} onChange={e=>setNewUser({...newUser,role:e.target.value as Role})}>{roles.filter(r=>canManageProtected||!['owner','super_admin'].includes(r)).map(r=><option key={r} value={r}>{roleName(r)}</option>)}</select><button className="primary-btn" disabled={busy==='create'||!newUser.email.includes('@')||newUser.password.length<8} onClick={()=>void create()}>{t.createBtn}</button></div>}
   <label className="admin-users-search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search}/></label>
   {loading?<p>{t.loading}</p>:<div className="admin-users-table-wrap"><table className="admin-users-table"><thead><tr><th>{t.user}</th><th>{t.role}</th><th>{t.status}</th><th>{t.joined}</th><th>Actions</th></tr></thead><tbody>{visible.map(u=>{
    const self=u.id===session?.user?.id;
