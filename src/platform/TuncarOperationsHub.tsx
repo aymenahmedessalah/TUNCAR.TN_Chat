@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase';
 import './tuncar-operations.css';
 
 type Shipment = {
-  id: string; shipment_number: string; order_id: string; seller_id: string; buyer_id: string;
+  id: string; shipment_number: string; order_id: string; order_number: number | null; seller_id: string; buyer_id: string;
   carrier_name: string; carrier_tracking_number: string | null; status: string;
   pickup_address: Record<string, unknown>; delivery_address: Record<string, unknown>;
   label_language: string; created_at: string; delivered_at: string | null;
@@ -130,7 +130,7 @@ export default function TuncarOperationsHub() {
   const [loading,setLoading] = useState(false);
   const [notice,setNotice] = useState('');
   const [shipmentForm,setShipmentForm] = useState({orderId:'',carrier:'',tracking:'',pickup:''});
-  const [documentForm,setDocumentForm] = useState({type:'invoice',recipient:'',description:'',amount:'',taxRate:'19',language:lang,notes:''});
+  const [documentForm,setDocumentForm] = useState({type:'invoice',recipient:'',description:'',amount:'',taxRate:'0',language:lang,notes:''});
   const [printingShipment,setPrintingShipment] = useState<Shipment|null>(null);
   const [printingDocument,setPrintingDocument] = useState<BusinessDocument|null>(null);
   const [search,setSearch] = useState('');
@@ -187,7 +187,7 @@ export default function TuncarOperationsHub() {
     setNotice('');
     const shipmentNumber = 'TC-SHP-' + new Date().getFullYear() + '-' + String(Date.now()).slice(-8);
     const {data,error} = await supabase.from('shipment_records').insert({
-      shipment_number:shipmentNumber,order_id:selectedOrder.id,buyer_id:selectedOrder.buyer_id,seller_id:selectedOrder.seller_id,
+      shipment_number:shipmentNumber,order_id:selectedOrder.id,order_number:selectedOrder.order_number,buyer_id:selectedOrder.buyer_id,seller_id:selectedOrder.seller_id,
       carrier_name:shipmentForm.carrier.trim(),carrier_tracking_number:shipmentForm.tracking.trim()||null,
       pickup_address:{label:shipmentForm.pickup.trim(),seller_id:selectedOrder.seller_id},
       delivery_address:{name:selectedOrder.shipping_name,phone:selectedOrder.shipping_phone,governorate:selectedOrder.shipping_governorate,address:selectedOrder.shipping_address},
