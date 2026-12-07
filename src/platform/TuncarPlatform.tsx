@@ -85,7 +85,7 @@ export default function TuncarPlatform(){
   const selectedSystemName=selectedPart?translate('catalog.system.'+selectedPart.systemId):'';
   const selectedSubsystemName=selectedPart?translate('catalog.sub.'+selectedPart.subsystemId):'';
   const priceLabel=(signal:string)=>signal==='best'?t.priceBest:signal==='low'?t.priceLow:signal==='high'?t.priceHigh:signal==='normal'?t.priceNormal:t.priceUnknown;
-  const go=(p:Page)=>{setPage(p);setCartOpen(false);window.scrollTo({top:0,behavior:'smooth'});};
+  const go=(p:Page)=>{setPage(p);window.dispatchEvent(new CustomEvent('tuncar:navigate',{detail:p}));setCartOpen(false);window.scrollTo({top:0,behavior:'smooth'});};
   useEffect(()=>{document.documentElement.dataset.tuncarTheme=theme;document.body.dataset.tuncarTheme=theme;try{window.localStorage.setItem('tuncar.theme',theme);}catch{/* storage may be disabled */}},[theme]);
   useEffect(()=>{try{window.localStorage.setItem('tuncar.cart',JSON.stringify(cartItems));}catch{/* storage may be disabled */}},[cartItems]);
   useEffect(()=>{if(!user)return;setCheckoutData(v=>({...v,name:v.name||profile?.display_name||String(user.user_metadata?.full_name||''),phone:v.phone||profile?.phone||'',email:v.email||user.email||'',city:v.city||profile?.city||'',governorate:v.governorate||profile?.governorate||''}));},[user?.id,profile?.display_name,profile?.phone,profile?.city,profile?.governorate]);
