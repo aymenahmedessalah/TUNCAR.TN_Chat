@@ -220,11 +220,11 @@ export default function AdminMeetings() {
 
       try {
         const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});
-        localStreamRef.current=stream; setLocalStream(stream);
+        localStreamRef.current=stream; setLocalStream(stream);\n        peersRef.current.forEach(pc=>stream.getTracks().forEach(track=>{if(!pc.getSenders().some(sender=>sender.track?.id===track.id))pc.addTrack(track,stream);}));\n        await Promise.all(Array.from(peersRef.current.keys()).map(id=>negotiateWith(id)));
       } catch {
         try {
           const audioOnly=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
-          localStreamRef.current=audioOnly; setLocalStream(audioOnly);
+          localStreamRef.current=audioOnly; setLocalStream(audioOnly);\n          peersRef.current.forEach(pc=>audioOnly.getTracks().forEach(track=>{if(!pc.getSenders().some(sender=>sender.track?.id===track.id))pc.addTrack(track,audioOnly);}));\n          await Promise.all(Array.from(peersRef.current.keys()).map(id=>negotiateWith(id)));
           setError(t('Camera unavailable; joined with microphone only.','Caméra indisponible ; connexion audio uniquement.','الكاميرا غير متاحة؛ تم الدخول بالصوت فقط.'));
         } catch {
           setError(t('You joined the room, but microphone/camera permission was not granted.','Vous avez rejoint la salle sans autorisation micro/caméra.','دخلت الغرفة لكن لم تسمح باستعمال الميكروفون والكاميرا.'));
@@ -285,7 +285,7 @@ export default function AdminMeetings() {
       if (!track) return;
       screenTrackRef.current=track;
       await Promise.all(Array.from(peersRef.current.values()).map(pc=>pc.getSenders().find(sender=>sender.track?.kind==='video')?.replaceTrack(track)));
-      track.onended=()=>{void toggleScreenShare();};
+      track.onended=()=>{const cameraTrack=localStreamRef.current?.getVideoTracks()[0];if(cameraTrack)peersRef.current.forEach(pc=>pc.getSenders().find(sender=>sender.track?.kind==='video')?.replaceTrack(cameraTrack));screenTrackRef.current=null;setSharing(false);};
       setSharing(true);
     } catch { setError(t('Screen sharing was cancelled or is unavailable.','Partage d’écran annulé ou indisponible.','تم إلغاء مشاركة الشاشة أو أنها غير متاحة.')); }
   };
