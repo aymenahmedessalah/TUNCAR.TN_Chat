@@ -15,6 +15,7 @@ import vehicleDatabase from '../data/vehicles.json';
 import GarageMechanic from './GarageMechanic';
 import AutomotiveLibrary from './AutomotiveLibrary';
 import TunisiaLocationPicker from './TunisiaLocationPicker';
+import SiteFooter from './SiteFooter';
 import { useLanguage } from '../context/LanguageContext';
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, BadgeCheck, CarFront, Check, ChevronDown, LogIn, MapPin, Moon, Package, Plus, Search, ShieldCheck, ShoppingCart, Sun, Trash2, Truck, UserRound, Wrench, X
@@ -124,12 +125,14 @@ export default function TuncarPlatform(){
         <button className="garage-header-btn" onClick={()=>go('garage')}><CarFront size={16}/><span>{lang==='ar'?'كراجي':lang==='fr'?'Mon garage':'My Garage'}</span></button>
         {user ? <details className="account-menu"><summary><span className="account-avatar"><UserRound size={17}/></span><span className="account-identity"><strong>{displayName}</strong><small>{user.email}</small></span><ChevronDown size={15}/></summary><div className="account-dropdown">
           <div className="account-dropdown-title">{lang==='ar'?'إعدادات الحساب':lang==='fr'?'Paramètres du compte':'Account settings'}</div>
+          <div className="account-role-summary"><ShieldCheck size={15}/><span>{lang==='ar'?'صلاحية الحساب':lang==='fr'?'Rôle du compte':'Account role'}</span><strong>{profile?.role==='owner'?(lang==='ar'?'المالك':lang==='fr'?'Propriétaire':'Owner'):profile?.role==='super_admin'?(lang==='ar'?'مشرف عام':lang==='fr'?'Super administrateur':'Super admin'):profile?.role==='catalog_admin'?(lang==='ar'?'مسؤول الكتالوج':lang==='fr'?'Admin catalogue':'Catalogue admin'):profile?.role==='orders_admin'?(lang==='ar'?'مسؤول الطلبات':lang==='fr'?'Admin commandes':'Orders admin'):profile?.role==='seller'?(lang==='ar'?'بائع':lang==='fr'?'Vendeur':'Seller'):(lang==='ar'?'حريف':lang==='fr'?'Client':'Customer')}</strong></div>
           <button onClick={()=>go('profile')}><UserRound size={16}/>{translate('account.updateInfo')}</button>
           <button onClick={()=>go('orders')}><Package size={16}/>{lang==='ar'?'طلباتي':lang==='fr'?'Mes commandes':'My orders'}</button>
           <button onClick={()=>setShowSecurity(true)}><ShieldCheck size={16}/>{translate('nav.security')}</button>
           <div className="account-setting-row"><label>{lang==='ar'?'لغة الموقع':lang==='fr'?'Langue du site':'Website language'}</label><select value={lang} onChange={event=>setLang(event.target.value as 'fr'|'en'|'ar')}><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select></div>
           <div className="account-setting-row"><label>{lang==='ar'?'العملة':'Currency'}</label><select value={currency} onChange={event=>setCurrency(event.target.value as 'TND'|'EUR'|'USD')}><option value="TND">TND · Tunisian dinar</option><option value="EUR">EUR · Euro</option><option value="USD">USD · US dollar</option></select></div>
           <div className="account-theme"><label>{lang==='ar'?'مظهر الموقع':lang==='fr'?'Apparence':'Appearance'}</label><div className="theme-options"><button className={theme==='light'?'active':''} onClick={()=>setTheme('light')} title="Light"><Sun size={15}/><span>{lang==='ar'?'فاتح':lang==='fr'?'Clair':'Light'}</span></button><button className={theme==='dim'?'active':''} onClick={()=>setTheme('dim')} title="Dim light"><Sun size={15}/><span>{lang==='ar'?'خفيف':lang==='fr'?'Tamisé':'Dim'}</span></button><button className={theme==='dark'?'active':''} onClick={()=>setTheme('dark')} title="Dark"><Moon size={15}/><span>{lang==='ar'?'داكن':lang==='fr'?'Sombre':'Dark'}</span></button></div></div>
+          {profile?.role==='seller'&&<button onClick={()=>go('seller')}><Package size={16}/>{lang==='ar'?'فضاء البائع':lang==='fr'?'Espace vendeur':'Seller workspace'}</button>}
           {isOwner&&<button onClick={()=>go('owner')}><ShieldCheck size={16}/>{t.owner}</button>}
           <button className="account-signout" onClick={()=>{void signOut().catch(error=>alert(error instanceof Error?error.message:'Sign out failed.'));}}><LogIn size={16}/>{translate('nav.signOut')}</button>
         </div></details> : <button className="primary-btn header-login" onClick={()=>setShowLogin(true)}><LogIn size={15}/>{t.login}</button>}
@@ -165,7 +168,7 @@ export default function TuncarPlatform(){
       {page==='owner'&&<OwnerDashboard/>}
       {page==='profile'&&(user?<AccountProfile open={true} onClose={()=>go('home')}/>:<section className="panel empty-state"><h2>{lang==='ar'?'سجّل الدخول لفتح ملفك الشخصي':lang==='fr'?'Connectez-vous pour accéder à votre profil':'Sign in to open your profile'}</h2><button className="primary-btn" onClick={()=>setShowLogin(true)}>{t.login}</button></section>)}
       {page==='login'&&<div className="panel" style={{maxWidth:460,margin:'30px auto'}}><h2>{t.loginTitle}</h2><input className="field" placeholder={t.email}/><input className="field" type="password" placeholder={t.password}/><button className="primary-btn" onClick={()=>setShowLogin(true)}>{t.login}</button></div>}
-      <div className="footer-note">TUNCAR.TN · Automotive parts, fitment and commerce · {t.demoNote}</div>
+      <SiteFooter onAdmin={()=>{if(isOwner)go('owner');else if(user)setShowSecurity(true);else setShowLogin(true);}}/>
     </main>
     {showLogin&&<AuthModal onClose={()=>setShowLogin(false)}/>}{showProfile&&<AccountProfile open={showProfile} onClose={()=>setShowProfile(false)}/>}
     <AccountSecurity open={showSecurity} onClose={()=>setShowSecurity(false)}/>
