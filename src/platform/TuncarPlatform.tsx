@@ -168,7 +168,7 @@ export default function TuncarPlatform(){
       {page==='owner'&&<OwnerDashboard/>}
       {page==='profile'&&(user?<AccountProfile open={true} onClose={()=>go('home')}/>:<section className="panel empty-state"><h2>{lang==='ar'?'سجّل الدخول لفتح ملفك الشخصي':lang==='fr'?'Connectez-vous pour accéder à votre profil':'Sign in to open your profile'}</h2><button className="primary-btn" onClick={()=>setShowLogin(true)}>{t.login}</button></section>)}
       {page==='login'&&<div className="panel" style={{maxWidth:460,margin:'30px auto'}}><h2>{t.loginTitle}</h2><input className="field" placeholder={t.email}/><input className="field" type="password" placeholder={t.password}/><button className="primary-btn" onClick={()=>setShowLogin(true)}>{t.login}</button></div>}
-      <SiteFooter onAdmin={()=>{if(isOwner)go('owner');else if(user)setShowSecurity(true);else setShowLogin(true);}}/>
+      <SiteFooter onAdmin={()=>{if(isOwner){go('owner');return true;}return false;}}/>
     </main>
     {showLogin&&<AuthModal onClose={()=>setShowLogin(false)}/>}{showProfile&&<AccountProfile open={showProfile} onClose={()=>setShowProfile(false)}/>}
     <AccountSecurity open={showSecurity} onClose={()=>setShowSecurity(false)}/>
