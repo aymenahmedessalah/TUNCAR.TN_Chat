@@ -199,7 +199,8 @@ export default function AdminMeetings() {
         config:{private:true,presence:{key:user.id},broadcast:{ack:true}}
       });
       channel.on('broadcast',{event:'signal'},({payload}) => { void handleSignal(payload as Signal); });
-      channel.on('broadcast',{event:'room-ended'},() => { setCallStatus(t('Meeting ended by an administrator','Réunion terminée par un administrateur','أنهى أحد المشرفين الاجتماع')); void leaveRoom(); });\n      channel.on('broadcast',{event:'chat'},({payload}) => {
+      channel.on('broadcast',{event:'room-ended'},() => { setCallStatus(t('Meeting ended by an administrator','Réunion terminée par un administrateur','أنهى أحد المشرفين الاجتماع')); void leaveRoom(); });
+      channel.on('broadcast',{event:'chat'},({payload}) => {
         const incoming=payload as ChatMessage;
         setMessages(previous => previous.some(item=>item.id===incoming.id)?previous:[...previous,incoming]);
       });
@@ -220,11 +221,15 @@ export default function AdminMeetings() {
 
       try {
         const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});
-        localStreamRef.current=stream; setLocalStream(stream);\n        peersRef.current.forEach(pc=>stream.getTracks().forEach(track=>{if(!pc.getSenders().some(sender=>sender.track?.id===track.id))pc.addTrack(track,stream);}));\n        await Promise.all(Array.from(peersRef.current.keys()).map(id=>negotiateWith(id)));
+        localStreamRef.current=stream; setLocalStream(stream);
+        peersRef.current.forEach(pc=>stream.getTracks().forEach(track=>{if(!pc.getSenders().some(sender=>sender.track?.id===track.id))pc.addTrack(track,stream);}));
+        await Promise.all(Array.from(peersRef.current.keys()).map(id=>negotiateWith(id)));
       } catch {
         try {
           const audioOnly=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
-          localStreamRef.current=audioOnly; setLocalStream(audioOnly);\n          peersRef.current.forEach(pc=>audioOnly.getTracks().forEach(track=>{if(!pc.getSenders().some(sender=>sender.track?.id===track.id))pc.addTrack(track,audioOnly);}));\n          await Promise.all(Array.from(peersRef.current.keys()).map(id=>negotiateWith(id)));
+          localStreamRef.current=audioOnly; setLocalStream(audioOnly);
+          peersRef.current.forEach(pc=>audioOnly.getTracks().forEach(track=>{if(!pc.getSenders().some(sender=>sender.track?.id===track.id))pc.addTrack(track,audioOnly);}));
+          await Promise.all(Array.from(peersRef.current.keys()).map(id=>negotiateWith(id)));
           setError(t('Camera unavailable; joined with microphone only.','Caméra indisponible ; connexion audio uniquement.','الكاميرا غير متاحة؛ تم الدخول بالصوت فقط.'));
         } catch {
           setError(t('You joined the room, but microphone/camera permission was not granted.','Vous avez rejoint la salle sans autorisation micro/caméra.','دخلت الغرفة لكن لم تسمح باستعمال الميكروفون والكاميرا.'));
@@ -292,7 +297,8 @@ export default function AdminMeetings() {
 
   const endRoom = async () => {
     if (!supabase || !room) return;
-    await channelRef.current?.send({type:'broadcast',event:'room-ended',payload:{endedBy:user?.id}});\n    const {error:endError}=await supabase.from('admin_meeting_rooms').update({ended_at:new Date().toISOString()}).eq('id',room.id);
+    await channelRef.current?.send({type:'broadcast',event:'room-ended',payload:{endedBy:user?.id}});
+    const {error:endError}=await supabase.from('admin_meeting_rooms').update({ended_at:new Date().toISOString()}).eq('id',room.id);
     if (endError) { setError(endError.message); return; }
     await leaveRoom();
   };
