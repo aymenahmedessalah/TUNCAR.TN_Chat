@@ -207,6 +207,7 @@ export default function AdminMeetings() {
       channel.on('presence',{event:'sync'},() => {
         const ids=Object.keys(channel.presenceState());
         setOnlineIds(ids);
+        void supabase.from('admin_meeting_participants').select('user_id,display_name,joined_at').eq('meeting_id',selected.id).is('left_at',null).order('joined_at').then(({data})=>{if(data)setParticipants(data as Participant[]);});
         ids.filter(id=>id!==user.id).forEach(id=>{ void negotiateWith(id); });
       });
       channelRef.current=channel;
