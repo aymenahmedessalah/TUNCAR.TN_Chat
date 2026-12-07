@@ -26,7 +26,7 @@ type OrderOption = {
 
 const messages = {
   en: {
-    launch:'Operations',title:'TUNCAR Operations Center',subtitle:'Logistics, shipment traceability and business documents in one workspace.',
+    launch:'Operations',myShipments:'My shipments',title:'TUNCAR Operations Center',subtitle:'Logistics, shipment traceability and business documents in one workspace.',
     close:'Close',overview:'Overview',shipments:'Shipments',documents:'Documents',refresh:'Refresh',
     totalShipments:'Total shipments',inTransit:'In transit',delivered:'Delivered',draftDocs:'Draft documents',
     createShipment:'Create shipment',createDocument:'Create document',shipmentNo:'Shipment ID',order:'Order',
@@ -51,7 +51,7 @@ const messages = {
     saved:'Saved',selectType:'Select document type',newLine:'Description of goods or services',systemNote:'Operational document management. Carrier API, ClicToPay, e-signature and legal e-invoicing are not connected yet.'
   },
   fr: {
-    launch:'Opérations',title:'Centre des opérations TUNCAR',subtitle:'Logistique, traçabilité des colis et documents professionnels.',
+    launch:'Opérations',myShipments:'Mes expéditions',title:'Centre des opérations TUNCAR',subtitle:'Logistique, traçabilité des colis et documents professionnels.',
     close:'Fermer',overview:'Vue générale',shipments:'Expéditions',documents:'Documents',refresh:'Actualiser',
     totalShipments:'Expéditions totales',inTransit:'En transit',delivered:'Livrées',draftDocs:'Documents brouillons',
     createShipment:'Créer une expédition',createDocument:'Créer un document',shipmentNo:'N° expédition',order:'Commande',
@@ -76,7 +76,7 @@ const messages = {
     saved:'Enregistré',selectType:'Choisir le type',newLine:'Désignation des biens ou services',systemNote:'Gestion opérationnelle. API transporteur, ClicToPay, signature électronique et e-facture légale ne sont pas encore connectés.'
   },
   ar: {
-    launch:'العمليات',title:'مركز عمليات TUNCAR',subtitle:'إدارة الشحنات وتتبعها والوثائق التجارية من مكان واحد.',
+    launch:'العمليات',myShipments:'شحناتي',title:'مركز عمليات TUNCAR',subtitle:'إدارة الشحنات وتتبعها والوثائق التجارية من مكان واحد.',
     close:'إغلاق',overview:'نظرة عامة',shipments:'الشحنات',documents:'الوثائق',refresh:'تحديث',
     totalShipments:'مجموع الشحنات',inTransit:'في الطريق',delivered:'تم تسليمها',draftDocs:'وثائق مسودة',
     createShipment:'إنشاء شحنة',createDocument:'إنشاء وثيقة',shipmentNo:'رقم الشحنة',order:'الطلب',
@@ -119,9 +119,9 @@ export default function TuncarOperationsHub() {
   const t = (key: keyof typeof messages.en) => messages[lang][key];
   const isOwner = profile?.role === 'owner' || profile?.role === 'super_admin';
   const canShip = isOwner || profile?.role === 'orders_admin';
-  const canViewShipments = canShip || profile?.role === 'seller';
+  const canViewShipments = canShip || profile?.role === 'seller' || profile?.role === 'customer';
   const [open,setOpen] = useState(false);
-  const [tab,setTab] = useState<'overview'|'shipments'|'documents'>('overview');
+  const [tab,setTab] = useState<'overview'|'shipments'|'documents'>(profile?.role==='seller'||profile?.role==='customer'?'shipments':'overview');
   const [shipments,setShipments] = useState<Shipment[]>([]);
   const [documents,setDocuments] = useState<BusinessDocument[]>([]);
   const [expandedShipmentId,setExpandedShipmentId] = useState<string|null>(null);
@@ -248,12 +248,12 @@ export default function TuncarOperationsHub() {
   if(!user || !profile || (!isOwner && !canShip && !canViewShipments)) return null;
 
   return <>
-    <button className="tuncar-ops-launcher no-print" onClick={()=>setOpen(true)}><ClipboardList size={17}/><span>{t('launch')}</span></button>
+    <button className="tuncar-ops-launcher no-print" onClick={()=>setOpen(true)}><ClipboardList size={17}/><span>{profile.role==='customer'?t('myShipments'):t('launch')}</span></button>
     {open && <div className="tuncar-ops-backdrop no-print" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setOpen(false);}}>
       <section className="tuncar-ops-window" role="dialog" aria-modal="true" aria-label={t('title')} dir={lang==='ar'?'rtl':'ltr'}>
         <header className="tuncar-ops-header"><div><div className="tuncar-ops-eyebrow">TUNCAR · CONTROL CENTER</div><h2>{t('title')}</h2><p>{t('subtitle')}</p></div><button className="tuncar-ops-icon-btn" onClick={()=>setOpen(false)} aria-label={t('close')}><X/></button></header>
         <nav className="tuncar-ops-tabs">
-          <button className={tab==='overview'?'active':''} onClick={()=>setTab('overview')}>{t('overview')}</button>
+          {canShip && <button className={tab==='overview'?'active':''} onClick={()=>setTab('overview')}>{t('overview')}</button>}
           {canViewShipments && <button className={tab==='shipments'?'active':''} onClick={()=>setTab('shipments')}><Truck size={15}/>{t('shipments')}</button>}
           {isOwner && <button className={tab==='documents'?'active':''} onClick={()=>setTab('documents')}><FileText size={15}/>{t('documents')}</button>}
           <button className="tuncar-ops-refresh" onClick={()=>void load()}><RefreshCw size={14}/>{t('refresh')}</button>
