@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Activity, AlertTriangle, BellRing, Building2, CalendarClock, CheckCircle2, CircleDollarSign, Clock3, Database, ExternalLink, FileText, Gauge, Globe, HardDrive, Plus, RefreshCw, Server, ShieldAlert, Store, Users, Wrench, X } from 'lucide-react';
+import { Activity, CalendarClock, CheckCircle2, CircleDollarSign, Database, Globe, HardDrive, Plus, RefreshCw, ShieldAlert, Store } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -28,7 +28,6 @@ export default function OwnerOperations(){
  const [health,setHealth]=useState<Health>({site:true,database:false,checkedAt:null});
  const [siteLatency,setSiteLatency]=useState<number|null>(null);
  const [dbLatency,setDbLatency]=useState<number|null>(null);
- const isAr=lang==='ar';const isFr=lang==='fr';
  const t=(en:string,fr:string,ar:string)=>label(lang,en,fr,ar);
  const load=useCallback(async()=>{
   if(!supabase)return;setLoading(true);setError('');
@@ -49,6 +48,14 @@ export default function OwnerOperations(){
   setLoading(false);
  },[]);
  useEffect(()=>{void load();},[load]);
+ useEffect(()=>{if(!supabase)return;const channel=supabase.channel('owner-operations-live')
+  .on('postgres_changes',{event:'*',schema:'public',table:'owner_obligations'},()=>void load())
+  .on('postgres_changes',{event:'*',schema:'public',table:'owner_support_tickets'},()=>void load())
+  .on('postgres_changes',{event:'*',schema:'public',table:'seller_applications'},()=>void load())
+  .on('postgres_changes',{event:'*',schema:'public',table:'seller_listings'},()=>void load())
+  .on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>void load())
+  .subscribe();return()=>{void supabase?.removeChannel(channel);};},[load]);
+
  const checkHealth=async()=>{
   const siteStart=performance.now();let site=true;
   try{const response=await fetch(window.location.origin,{method:'HEAD',cache:'no-store'});site=response.ok;}catch{site=false;}
@@ -62,20 +69,20 @@ export default function OwnerOperations(){
   const days=form.reminder_days.split(',').map(v=>Number(v.trim())).filter(v=>Number.isInteger(v)&&v>=0&&v<=365);
   const payload={category:form.category,title:form.title.trim(),provider:form.provider.trim()||null,reference_code:form.reference_code.trim()||null,due_date:form.due_date,reminder_days:days.length?days:[30,14,7,1],amount:form.amount?Number(form.amount):null,currency:form.currency,status:form.status,notes:form.notes.trim()||null,created_by:user.id};
   const {error:e2}=await supabase.from('owner_obligations').insert(payload);
-  setSaving(false);if(e2){setError(e2.message);return;}setForm(emptyObligation);setShowForm(false);setMessage(t('Reminder / contract saved.','Rappel / contrat enregistré.','تم حفظ الالتزام والتذكير.'));void load();
+  setSaving(false);if(e2){setError(e2.message);return;}await audit('create','obligation',form.title,{category:form.category,due_date:form.due_date});setForm(emptyObligation);setShowForm(false);setMessage(t('Reminder / contract saved.','Rappel / contrat enregistré.','تم حفظ الالتزام والتذكير.'));void load();
  };
  const updateObligation=async(id:string,status:string)=>{
   if(!supabase)return;const {error:e}=await supabase.from('owner_obligations').update({status,updated_at:new Date().toISOString()}).eq('id',id);
-  if(e)setError(e.message);else void load();
+  if(e)setError(e.message);else{await audit('update_status','obligation',id,{status});void load();}
  };
  const createTicket=async(e:FormEvent)=>{
   e.preventDefault();if(!supabase||!user)return;setSaving(true);setError('');
   const {error:e2}=await supabase.from('owner_support_tickets').insert({...ticketForm,title:ticketForm.title.trim(),description:ticketForm.description.trim(),created_by:user.id});
-  setSaving(false);if(e2){setError(e2.message);return;}setTicketForm({title:'',description:'',category:'technical',priority:'high',ticket_type:'urgent_request'});setMessage(t('Ticket created.','Ticket créé.','تم فتح التذكرة.'));void load();
+  setSaving(false);if(e2){setError(e2.message);return;}await audit('create','support_ticket',ticketForm.title,{ticket_type:ticketForm.ticket_type,priority:ticketForm.priority});setTicketForm({title:'',description:'',category:'technical',priority:'high',ticket_type:'urgent_request'});setMessage(t('Ticket created.','Ticket créé.','تم فتح التذكرة.'));void load();
  };
  const updateTicket=async(id:string,status:string)=>{
   if(!supabase)return;const {error:e}=await supabase.from('owner_support_tickets').update({status,updated_at:new Date().toISOString()}).eq('id',id);
-  if(e)setError(e.message);else void load();
+  if(e)setError(e.message);else{await audit('update_status','support_ticket',id,{status});void load();}
  };
  const audit=async(action:string,entityType:string,entityId:string,details:Record<string,unknown>={})=>{
   if(!supabase||!user)return;const {error:e}=await supabase.from('owner_audit_log').insert({actor_id:user.id,action,entity_type:entityType,entity_id:entityId,details});
