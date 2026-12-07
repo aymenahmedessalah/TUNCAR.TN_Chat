@@ -1,12 +1,11 @@
-name: Validate TUNCAR final
+name: Validate TUNCAR
 on:
   push:
     branches:
-      - feature/tuncar-marketplace-foundation
-      - feature/automotive-library-importer
+      - "**"
   pull_request:
     branches:
-      - main
+      - "**"
 jobs:
   build:
     runs-on: ubuntu-latest
