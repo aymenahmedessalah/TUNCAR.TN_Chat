@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FileText, Truck, PackageCheck, ScanLine, X, RefreshCw, Plus, Printer, ShieldCheck, Search, ArrowUpRight, ClipboardList, History } from 'lucide-react';
+import { FileText, Truck, PackageCheck, X, RefreshCw, Plus, Printer, ShieldCheck, Search, ClipboardList, History } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { supabase } from '../lib/supabase';
