@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Activity, CalendarClock, CheckCircle2, CircleDollarSign, Database, Globe, HardDrive, Plus, RefreshCw, ShieldAlert, Store } from 'lucide-react';
+import { Activity, CalendarClock, Database, Globe, HardDrive, Plus, RefreshCw, ShieldAlert, Store } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -9,6 +9,7 @@ import OwnerFinanceLedger from './OwnerFinanceLedger';
 
 type Obligation={id:string;category:string;title:string;provider:string|null;reference_code:string|null;due_date:string;reminder_days:number[];amount:number|null;currency:string;status:string;notes:string|null};
 type Ticket={id:string;ticket_type:string;category:string;title:string;description:string;priority:string;status:string;created_at:string;due_at:string|null;resolution:string|null;created_by:string};
+type AuditRow={id:string;actor_id:string|null;action:string;entity_type:string;entity_id:string|null;details:Record<string,unknown>;created_at:string};
 type SellerApp={id:string;business_name:string;status:string;created_at:string;user_id:string};
 type Listing={id:string;title:string;status:string;price_tnd:number;created_at:string;seller_id:string};
 type Order={id:string;order_number:number;status:string;total_tnd:number;created_at:string};
@@ -20,8 +21,8 @@ const dueState=(date:string)=>{const days=Math.ceil((new Date(date+'T23:59:59').
 
 export default function OwnerOperations(){
  const {user}=useSupabaseAuth();const {lang}=useLanguage();
- const [tab,setTab]=useState<'overview'|'obligations'|'tickets'|'health'|'finance'|'catalogue'|'sellers'|'clients'>('overview');
- const [obligations,setObligations]=useState<Obligation[]>([]);const [tickets,setTickets]=useState<Ticket[]>([]);
+ const [tab,setTab]=useState<'overview'|'obligations'|'tickets'|'health'|'finance'|'catalogue'|'sellers'|'clients'|'audit'>('overview');
+ const [obligations,setObligations]=useState<Obligation[]>([]);const [tickets,setTickets]=useState<Ticket[]>([]);const [auditRows,setAuditRows]=useState<AuditRow[]>([]);
  const [sellerApps,setSellerApps]=useState<SellerApp[]>([]);const [listings,setListings]=useState<Listing[]>([]);const [orders,setOrders]=useState<Order[]>([]);
  const [form,setForm]=useState(emptyObligation);const [showForm,setShowForm]=useState(false);
  const [ticketForm,setTicketForm]=useState({title:'',description:'',category:'technical',priority:'high',ticket_type:'urgent_request'});
@@ -32,20 +33,21 @@ export default function OwnerOperations(){
  const t=(en:string,fr:string,ar:string)=>label(lang,en,fr,ar);
  const load=useCallback(async()=>{
   if(!supabase)return;setLoading(true);setError('');
-  const [o,ticketsRes,apps,listingRes,orderRes]=await Promise.all([
+  const [o,ticketsRes,apps,listingRes,orderRes,auditRes]=await Promise.all([
    supabase.from('owner_obligations').select('*').order('due_date',{ascending:true}).limit(300),
    supabase.from('owner_support_tickets').select('*').order('created_at',{ascending:false}).limit(300),
    supabase.from('seller_applications').select('id,business_name,status,created_at,user_id').order('created_at',{ascending:false}).limit(200),
    supabase.from('seller_listings').select('id,title,status,price_tnd,created_at,seller_id').order('created_at',{ascending:false}).limit(200),
-   supabase.from('orders').select('id,order_number,status,total_tnd,created_at').order('created_at',{ascending:false}).limit(500)
+   supabase.from('orders').select('id,order_number,status,total_tnd,created_at').order('created_at',{ascending:false}).limit(500),
+   supabase.from('owner_audit_log').select('id,actor_id,action,entity_type,entity_id,details,created_at').order('created_at',{ascending:false}).limit(100)
   ]);
-  const failed=[o,ticketsRes,apps,listingRes,orderRes].find(x=>x.error);
+  const failed=[o,ticketsRes,apps,listingRes,orderRes,auditRes].find(x=>x.error);
   if(failed?.error)setError(failed.error.message);
   if(o.data)setObligations(o.data as Obligation[]);
   if(ticketsRes.data)setTickets(ticketsRes.data as Ticket[]);
   if(apps.data)setSellerApps(apps.data as SellerApp[]);
   if(listingRes.data)setListings(listingRes.data as Listing[]);
-  if(orderRes.data)setOrders(orderRes.data as Order[]);
+  if(orderRes.data)setOrders(orderRes.data as Order[]);if(auditRes.data)setAuditRows(auditRes.data as AuditRow[]);
   setLoading(false);
  },[]);
  useEffect(()=>{void load();},[load]);
@@ -106,7 +108,7 @@ export default function OwnerOperations(){
   if(e)setError(e.message);else{await audit('update_listing_status','seller_listing',listing.id,{status});void load();}
  };
  const openTabs:[typeof tab,string,string,string][]=[
-  ['overview','Overview','Vue générale','نظرة عامة'],['obligations','Contracts & reminders','Contrats & rappels','العقود والتجديدات'],['tickets','Urgent desk','Centre des urgences','الطلبات والشكاوى'],['health','System health','État du système','حالة النظام'],['finance','Sales & finance','Ventes & finances','المبيعات والمالية'],['catalogue','Catalogue admin','Admin catalogue','إدارة الكتالوج'],['sellers','Seller admin','Admin vendeurs','إدارة الباعة'],['clients','Client admin','Admin clients','إدارة الحرفاء']
+  ['overview','Overview','Vue générale','نظرة عامة'],['obligations','Contracts & reminders','Contrats & rappels','العقود والتجديدات'],['tickets','Urgent desk','Centre des urgences','الطلبات والشكاوى'],['health','System health','État du système','حالة النظام'],['finance','Sales & finance','Ventes & finances','المبيعات والمالية'],['catalogue','Catalogue admin','Admin catalogue','إدارة الكتالوج'],['sellers','Seller admin','Admin vendeurs','إدارة الباعة'],['clients','Client admin','Admin clients','إدارة الحرفاء'],['audit','Audit trail','Journal d’audit','سجل العمليات']
  ];
  const due=obligations.filter(o=>!['renewed','cancelled'].includes(o.status)).map(o=>({...o,state:dueState(o.due_date)})).sort((a,b)=>a.state.days-b.state.days);
  const openTickets=tickets.filter(x=>!['resolved','closed'].includes(x.status));
@@ -137,6 +139,7 @@ export default function OwnerOperations(){
   {tab==='finance'&&<OwnerFinanceLedger orders={orders} gmv={gmv}/>}
   {tab==='catalogue'&&<section className="panel owner-ops-panel"><h3>{t('Catalogue administration','Administration du catalogue','إدارة الكتالوج')}</h3><p className="muted">{t('Owner access to the technical library and catalogue workspace.','Accès propriétaire à la bibliothèque technique et au catalogue.','دخول المالك إلى المكتبة الفنية ومساحة إدارة الكتالوج.')}</p><AutomotiveLibrary/></section>}
   {tab==='sellers'&&<div className="owner-ops-grid"><section className="panel owner-ops-panel owner-ops-wide"><h3>{t('Seller applications','Candidatures vendeurs','طلبات انضمام الباعة')}</h3>{sellerApps.map(s=><div className="owner-ops-row owner-seller-row" key={s.id}><Store/><div><b>{s.business_name}</b><small>{s.status} · {new Date(s.created_at).toLocaleDateString()}</small></div><span className="muted">{s.user_id.slice(0,8)}</span>{s.status==='pending'&&<span className="owner-seller-actions"><button className="primary-btn" disabled={saving} onClick={()=>void reviewSeller(s,'approved')}>{t('Approve','Approuver','قبول')}</button><button className="danger-btn" disabled={saving} onClick={()=>void reviewSeller(s,'rejected')}>{t('Reject','Refuser','رفض')}</button></span>}</div>)}{!sellerApps.length&&<p className="muted">{t('No seller applications.','Aucune candidature.','لا توجد طلبات بائعين.')}</p>}</section><section className="panel owner-ops-panel owner-ops-wide"><h3>{t('Seller listings','Annonces vendeurs','إعلانات الباعة')}</h3>{listings.map(s=><div className="owner-ops-row" key={s.id}><Store/><div><b>{s.title}</b><small>{s.status} · {money(Number(s.price_tnd),'TND')}</small></div><span className="muted">{s.seller_id.slice(0,8)}</span><select className="field owner-listing-status" value={s.status} onChange={e=>void updateListing(s,e.target.value)}>{['draft','pending_review','active','paused','sold','rejected'].map(st=><option key={st}>{st}</option>)}</select></div>)}{!listings.length&&<p className="muted">{t('No seller listings.','Aucune annonce.','لا توجد إعلانات.')}</p>}</section></div>}
+  {tab==='audit'&&<section className="panel owner-ops-panel"><h3>{t('Owner audit trail','Journal d’audit propriétaire','سجل عمليات المالك والإدارة')}</h3><p className="muted">{t('Administrative decisions, status changes and recorded financial operations.','Décisions administratives, changements de statut et opérations financières enregistrées.','القرارات الإدارية وتغييرات الحالات والمعاملات المالية المسجلة.')}</p>{auditRows.map(x=><div className="owner-ops-row" key={x.id}><ShieldAlert/><div><b>{x.action} · {x.entity_type}</b><small>{x.entity_id||'—'} · {new Date(x.created_at).toLocaleString()}</small></div><span className="muted">{x.actor_id?.slice(0,8)||'system'}</span></div>)}{!auditRows.length&&<p className="muted">{t('No audit events recorded yet.','Aucun événement enregistré.','لا توجد عمليات مسجلة بعد.')}</p>}</section>}
   {tab==='clients'&&<section className="panel owner-ops-panel"><h3>{t('Customer and account administration','Administration clients et comptes','إدارة الحرفاء والحسابات')}</h3><AdminUserManagement/></section>}
  </section>;
 }
