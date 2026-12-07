@@ -11,7 +11,8 @@ type Shipment = {
   pickup_address: Record<string, unknown>; delivery_address: Record<string, unknown>;
   label_language: string; created_at: string; delivered_at: string | null;
 };
-type ShipmentEvent = { id:string; event_code:string; status:string; description:Record<string,string>; location_label:string|null; event_source:string; created_at:string; };\ntype BusinessDocument = {
+type ShipmentEvent = { id:string; event_code:string; status:string; description:Record<string,string>; location_label:string|null; event_source:string; created_at:string; };
+type BusinessDocument = {
   id: string; document_number: string; document_type: string; document_language: string;
   status: string; legal_status: string; currency: string; subtotal_amount: number;
   tax_rate: number; tax_amount: number; total_amount: number; recipient_snapshot: Record<string, any>;
@@ -102,7 +103,8 @@ const messages = {
 } as const;
 
 const statuses = ['created','pickup_scheduled','collected','quality_check','packed','in_transit','out_for_delivery','delivered','delivery_failed','return_requested'];
-const localized = (language:string,key:keyof typeof messages.en) => messages[language as keyof typeof messages]?.[key] || messages.en[key];\nconst statusText = (status: string, t: (key: keyof typeof messages.en) => string) => {
+const localized = (language:string,key:keyof typeof messages.en) => messages[language as keyof typeof messages]?.[key] || messages.en[key];
+const statusText = (status: string, t: (key: keyof typeof messages.en) => string) => {
   const keys: Record<string, keyof typeof messages.en> = {
     created:'createdStatus',pickup_scheduled:'pickupStatus',collected:'collected',quality_check:'quality',
     packed:'packed',in_transit:'transit',out_for_delivery:'outDelivery',delivered:'deliveredStatus',
@@ -116,11 +118,14 @@ export default function TuncarOperationsHub() {
   const { user, profile } = useSupabaseAuth();
   const t = (key: keyof typeof messages.en) => messages[lang][key];
   const isOwner = profile?.role === 'owner' || profile?.role === 'super_admin';
-  const canShip = isOwner || profile?.role === 'orders_admin';\n  const canViewShipments = canShip || profile?.role === 'seller';
+  const canShip = isOwner || profile?.role === 'orders_admin';
+  const canViewShipments = canShip || profile?.role === 'seller';
   const [open,setOpen] = useState(false);
   const [tab,setTab] = useState<'overview'|'shipments'|'documents'>('overview');
   const [shipments,setShipments] = useState<Shipment[]>([]);
-  const [documents,setDocuments] = useState<BusinessDocument[]>([]);\n  const [expandedShipmentId,setExpandedShipmentId] = useState<string|null>(null);\n  const [shipmentEvents,setShipmentEvents] = useState<Record<string,ShipmentEvent[]>>({});
+  const [documents,setDocuments] = useState<BusinessDocument[]>([]);
+  const [expandedShipmentId,setExpandedShipmentId] = useState<string|null>(null);
+  const [shipmentEvents,setShipmentEvents] = useState<Record<string,ShipmentEvent[]>>({});
   const [orders,setOrders] = useState<OrderOption[]>([]);
   const [loading,setLoading] = useState(false);
   const [notice,setNotice] = useState('');
@@ -135,12 +140,10 @@ export default function TuncarOperationsHub() {
     setLoading(true);
     const db = supabase;
     const requests = [];
-    if (canShip) {
-      requests.push(db.from('shipment_records').select('*').order('created_at',{ascending:false}).limit(100));
-      requests.push(db.from('orders').select('id,order_number,buyer_id,seller_id,shipping_name,shipping_phone,shipping_governorate,shipping_address').order('created_at',{ascending:false}).limit(100));
-    } else {
-      requests.push(Promise.resolve({data:[],error:null}),Promise.resolve({data:[],error:null}));
-    }
+    if (canViewShipments) requests.push(db.from('shipment_records').select('*').order('created_at',{ascending:false}).limit(100));
+    else requests.push(Promise.resolve({data:[],error:null}));
+    if (canShip) requests.push(db.from('orders').select('id,order_number,buyer_id,seller_id,shipping_name,shipping_phone,shipping_governorate,shipping_address').order('created_at',{ascending:false}).limit(100));
+    else requests.push(Promise.resolve({data:[],error:null}));
     if (isOwner) requests.push(db.from('business_documents').select('*').order('created_at',{ascending:false}).limit(100));
     else requests.push(Promise.resolve({data:[],error:null}));
     const [shipmentsResult,ordersResult,documentsResult] = await Promise.all(requests);
@@ -162,7 +165,15 @@ export default function TuncarOperationsHub() {
     return ()=>window.clearTimeout(timer);
   },[printingShipment,printingDocument]);
 
-  const selectedOrder = useMemo(()=>orders.find(order=>order.id===shipmentForm.orderId),[orders,shipmentForm.orderId]);\n  const loadEvents = async (shipmentId:string) => {\n    if(!supabase)return;\n    if(expandedShipmentId===shipmentId){setExpandedShipmentId(null);return;}\n    const {data,error}=await supabase.from('shipment_events').select('id,event_code,status,description,location_label,event_source,created_at').eq('shipment_id',shipmentId).order('created_at',{ascending:false});\n    if(error){setNotice(error.message);return;}\n    setShipmentEvents(current=>({...current,[shipmentId]:(data||[]) as ShipmentEvent[]}));\n    setExpandedShipmentId(shipmentId);\n  };
+  const selectedOrder = useMemo(()=>orders.find(order=>order.id===shipmentForm.orderId),[orders,shipmentForm.orderId]);
+  const loadEvents = async (shipmentId:string) => {
+    if(!supabase)return;
+    if(expandedShipmentId===shipmentId){setExpandedShipmentId(null);return;}
+    const {data,error}=await supabase.from('shipment_events').select('id,event_code,status,description,location_label,event_source,created_at').eq('shipment_id',shipmentId).order('created_at',{ascending:false});
+    if(error){setNotice(error.message);return;}
+    setShipmentEvents(current=>({...current,[shipmentId]:(data||[]) as ShipmentEvent[]}));
+    setExpandedShipmentId(shipmentId);
+  };
   const filteredShipments = shipments.filter(item => !search || [item.shipment_number,item.carrier_name,item.carrier_tracking_number||'',item.status].join(' ').toLowerCase().includes(search.toLowerCase()));
   const stats = useMemo(()=>({
     total:shipments.length,
@@ -255,15 +266,15 @@ export default function TuncarOperationsHub() {
             <article><ShieldCheck/><span>{t('delivered')}</span><strong>{stats.delivered}</strong></article>
             <article><FileText/><span>{t('draftDocs')}</span><strong>{stats.drafts}</strong></article>
           </div><div className="tuncar-ops-note"><ShieldCheck size={18}/><div><strong>{t('internal')}</strong><p>{t('systemNote')}</p></div></div></>}
-          {tab==='shipments' && canShip && <div className="tuncar-ops-grid">
-            <section className="tuncar-ops-card"><div className="tuncar-ops-card-head"><div><h3>{t('createShipment')}</h3><p>{t('internal')}</p></div><Plus/></div>
+          {tab==='shipments' && canViewShipments && <div className="tuncar-ops-grid">
+            {canShip && <section className="tuncar-ops-card"><div className="tuncar-ops-card-head"><div><h3>{t('createShipment')}</h3><p>{t('internal')}</p></div><Plus/></div>
               <label>{t('order')}<select value={shipmentForm.orderId} onChange={e=>setShipmentForm({...shipmentForm,orderId:e.target.value})}><option value="">{t('chooseOrder')}</option>{orders.map(o=><option key={o.id} value={o.id}>#{o.order_number} · {o.shipping_governorate}</option>)}</select></label>
               <label>{t('carrier')}<input value={shipmentForm.carrier} onChange={e=>setShipmentForm({...shipmentForm,carrier:e.target.value})} placeholder={t('carrierPlaceholder')}/></label>
               <label>{t('tracking')}<input value={shipmentForm.tracking} onChange={e=>setShipmentForm({...shipmentForm,tracking:e.target.value})} placeholder={t('trackingPlaceholder')}/></label>
               <label>{t('pickup')}<input value={shipmentForm.pickup} onChange={e=>setShipmentForm({...shipmentForm,pickup:e.target.value})} placeholder={t('pickupPlaceholder')}/></label>
               <button className="tuncar-ops-primary" disabled={!selectedOrder||!shipmentForm.carrier.trim()} onClick={()=>void createShipment()}>{t('createShipment')}</button>
               {!orders.length&&<small>{t('noOrders')}</small>}
-            </section>
+            </section>}
             <section className="tuncar-ops-card"><div className="tuncar-ops-card-head"><div><h3>{t('shipments')}</h3><p>{t('shipmentNo')} · {t('status')}</p></div><Search/></div>
               <input className="tuncar-ops-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder={t('shipmentNo')}/>
               {loading?<p>…</p>:filteredShipments.length===0?<div className="tuncar-ops-empty">{t('emptyShipments')}</div>:<div className="tuncar-ops-list">{filteredShipments.map(shipment=><article key={shipment.id} className="tuncar-ops-row"><div className="tuncar-ops-row-main"><strong>{shipment.shipment_number}</strong><span>{shipment.carrier_name} · {shipment.carrier_tracking_number||t('trackingNone')}</span><small>{statusText(shipment.status,t)}</small></div><div className="tuncar-ops-row-actions"><button onClick={()=>setPrintingShipment(shipment)} title={t('printLabel')}><Printer size={15}/></button><button onClick={()=>void loadEvents(shipment.id)} title={t('history')}><History size={15}/></button>{canShip?<select aria-label={t('status')} value={shipment.status} onChange={e=>void updateShipment(shipment,e.target.value)}>{statuses.map(status=><option key={status} value={status}>{statusText(status,t)}</option>)}</select>:<small>{statusText(shipment.status,t)}</small>}</div>{expandedShipmentId===shipment.id&&<div className="tuncar-ops-event-history">{(shipmentEvents[shipment.id]||[]).map(event=><div key={event.id}><i/><section><strong>{statusText(event.status,t)}</strong><small>{new Date(event.created_at).toLocaleString(lang==='ar'?'ar-TN':lang==='fr'?'fr-TN':'en-TN')} · {event.event_source}</small>{event.location_label&&<small>{event.location_label}</small>}</section></div>)}</div>}</article>)}</div>}
