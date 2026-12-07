@@ -17,7 +17,7 @@ type Health={site:boolean;database:boolean;checkedAt:Date|null};
 const emptyObligation={category:'advertiser_contract',title:'',provider:'',reference_code:'',due_date:'',reminder_days:'30,14,7,1',amount:'',currency:'TND',status:'active',notes:''};
 const label=(lang:string,en:string,fr:string,ar:string)=>lang==='ar'?ar:lang==='fr'?fr:en;
 const money=(n:number,c:string)=>new Intl.NumberFormat('fr-TN',{style:'currency',currency:c||'TND',maximumFractionDigits:3}).format(n||0);
-const dueState=(date:string)=>{const days=Math.ceil((new Date(date+'T23:59:59').getTime()-Date.now())/86400000);return days<0?{days,text:'Overdue',tone:'bad'}:days===0?{days,text:'Today',tone:'bad'}:days<=7?{days,text:'Due soon',tone:'warn'}:{days,text:'Upcoming',tone:'ok'};};
+const dueState=(date:string,reminders:number[]=[] )=>{const days=Math.ceil((new Date(date+'T23:59:59').getTime()-Date.now())/86400000);const windowDays=Math.max(0,...reminders);return days<0?{days,text:'Overdue',tone:'bad'}:days===0?{days,text:'Today',tone:'bad'}:days<=windowDays?{days,text:'Due soon',tone:'warn'}:{days,text:'Upcoming',tone:'ok'};};
 
 export default function OwnerOperations(){
  const {user}=useSupabaseAuth();const {lang}=useLanguage();
@@ -110,7 +110,7 @@ export default function OwnerOperations(){
  const openTabs:[typeof tab,string,string,string][]=[
   ['overview','Overview','Vue générale','نظرة عامة'],['obligations','Contracts & reminders','Contrats & rappels','العقود والتجديدات'],['tickets','Urgent desk','Centre des urgences','الطلبات والشكاوى'],['health','System health','État du système','حالة النظام'],['finance','Sales & finance','Ventes & finances','المبيعات والمالية'],['catalogue','Catalogue admin','Admin catalogue','إدارة الكتالوج'],['sellers','Seller admin','Admin vendeurs','إدارة الباعة'],['clients','Client admin','Admin clients','إدارة الحرفاء'],['audit','Audit trail','Journal d’audit','سجل العمليات']
  ];
- const due=obligations.filter(o=>!['renewed','cancelled'].includes(o.status)).map(o=>({...o,state:dueState(o.due_date)})).sort((a,b)=>a.state.days-b.state.days);
+ const due=obligations.filter(o=>!['renewed','cancelled'].includes(o.status)).map(o=>({...o,state:dueState(o.due_date,o.reminder_days)})).sort((a,b)=>a.state.days-b.state.days);
  const openTickets=tickets.filter(x=>!['resolved','closed'].includes(x.status));
  const completed=orders.filter(x=>['delivered','completed'].includes(x.status));
  const gmv=completed.reduce((sum,x)=>sum+Number(x.total_tnd||0),0);
