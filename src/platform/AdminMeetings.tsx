@@ -199,7 +199,7 @@ export default function AdminMeetings() {
         config:{private:true,presence:{key:user.id},broadcast:{ack:true}}
       });
       channel.on('broadcast',{event:'signal'},({payload}) => { void handleSignal(payload as Signal); });
-      channel.on('broadcast',{event:'chat'},({payload}) => {
+      channel.on('broadcast',{event:'room-ended'},() => { setCallStatus(t('Meeting ended by an administrator','Réunion terminée par un administrateur','أنهى أحد المشرفين الاجتماع')); void leaveRoom(); });\n      channel.on('broadcast',{event:'chat'},({payload}) => {
         const incoming=payload as ChatMessage;
         setMessages(previous => previous.some(item=>item.id===incoming.id)?previous:[...previous,incoming]);
       });
@@ -292,7 +292,7 @@ export default function AdminMeetings() {
 
   const endRoom = async () => {
     if (!supabase || !room) return;
-    const {error:endError}=await supabase.from('admin_meeting_rooms').update({ended_at:new Date().toISOString()}).eq('id',room.id);
+    await channelRef.current?.send({type:'broadcast',event:'room-ended',payload:{endedBy:user?.id}});\n    const {error:endError}=await supabase.from('admin_meeting_rooms').update({ended_at:new Date().toISOString()}).eq('id',room.id);
     if (endError) { setError(endError.message); return; }
     await leaveRoom();
   };
