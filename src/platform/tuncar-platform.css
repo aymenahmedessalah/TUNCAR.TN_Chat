@@ -915,3 +915,48 @@ html[data-tuncar-theme="dark"]{--surface:#17252b;--surface-soft:#203238}
 @media(max-width:760px){.owner-ops-grid{grid-template-columns:1fr}.owner-ops-heading{align-items:flex-start;flex-direction:column}.owner-obligation-form{grid-template-columns:1fr}.owner-obligation-notes,.owner-form-actions{grid-column:auto}.owner-obligation-card{align-items:flex-start;flex-direction:column}.owner-obligation-side{width:100%;display:flex;justify-items:stretch;justify-content:space-between;align-items:center}.owner-ticket-card{grid-template-columns:1fr}.owner-ticket-card>.field{width:100%}.owner-ops-title{align-items:flex-start;flex-direction:column}}
 
 .admin-helpdesk{margin:16px 0;padding:16px}.admin-helpdesk-head{display:flex;justify-content:space-between;align-items:center;gap:14px}.admin-helpdesk-head h3{display:flex;align-items:center;gap:8px;margin:6px 0;font:800 15px Manrope}.admin-helpdesk-head p{margin:0;color:var(--muted);font-size:11px}.admin-helpdesk-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}.admin-helpdesk-form textarea,.admin-helpdesk-form button{grid-column:1/-1}.admin-helpdesk-list>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.admin-helpdesk-list>div>span:first-child{display:grid;gap:3px}.admin-helpdesk-list b{font-size:11px}.admin-helpdesk-list small{font-size:10px;color:var(--muted)}.admin-helpdesk-note{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10px;margin-top:10px}@media(max-width:650px){.admin-helpdesk-head{align-items:flex-start;flex-direction:column}.admin-helpdesk-form{grid-template-columns:1fr}.admin-helpdesk-form textarea,.admin-helpdesk-form button{grid-column:auto}}
+
+
+/* Multilingual account roles and site information footer */
+.account-role-summary{display:grid;grid-template-columns:17px 1fr auto;align-items:center;gap:7px;padding:10px 8px;margin:3px 0 7px;border-radius:9px;background:var(--teal-soft);color:var(--teal-dark);font-size:10px}
+.account-role-summary strong{font-size:10px;font-weight:850;text-align:end}
+.account-menu[open] .account-dropdown{direction:inherit}
+.tuncar-site-footer{margin:32px 0 0;padding:22px clamp(14px,3vw,34px);border:1px solid var(--line);border-radius:15px;background:var(--paper);color:var(--ink);display:grid;gap:16px}
+.tuncar-footer-brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tuncar-footer-brand strong{font:900 19px Manrope,sans-serif;letter-spacing:-.7px;color:var(--navy)}
+.tuncar-footer-brand strong span{color:var(--teal)}
+.tuncar-footer-brand small{font-size:10px;color:var(--muted)}
+.tuncar-footer-links{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.tuncar-footer-links button,.tuncar-footer-facebook{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--canvas);color:var(--ink);font-size:11px;font-weight:750}
+.tuncar-footer-links button:hover{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.tuncar-footer-facebook{color:var(--muted);cursor:default}
+.tuncar-footer-facebook small{font-size:9px;font-weight:500}
+.tuncar-legal-backdrop{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;background:#07191dcc;backdrop-filter:blur(4px)}
+.tuncar-legal-modal{position:relative;width:min(100%,620px);max-height:min(82vh,720px);overflow:auto;padding:clamp(22px,4vw,34px);border:1px solid var(--line);border-radius:18px;background:var(--paper);color:var(--ink);box-shadow:0 24px 90px #0005;direction:inherit}
+.tuncar-legal-close{position:absolute;top:14px;inset-inline-end:14px;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:var(--canvas);color:var(--ink)}
+.tuncar-legal-eyebrow{font-size:10px;font-weight:900;letter-spacing:1.2px;color:var(--teal);margin-bottom:12px}
+.tuncar-legal-modal h2{font:850 24px Manrope,sans-serif;margin:0 42px 14px 0;color:var(--ink)}
+.tuncar-legal-modal p{font-size:13px;line-height:1.95;color:var(--ink);white-space:pre-line}
+.tuncar-legal-modal>small{display:block;margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:10px;line-height:1.7;color:var(--muted)}
+[dir="rtl"] .tuncar-footer-brand,[dir="rtl"] .tuncar-footer-links{direction:rtl}
+[data-theme="dark"] .tuncar-site-footer,[data-theme="dim"] .tuncar-site-footer{background:var(--paper);border-color:var(--line);color:var(--ink)}
+[data-theme="dark"] .tuncar-footer-brand strong,[data-theme="dim"] .tuncar-footer-brand strong{color:#edf5f2}
+[data-theme="dark"] .tuncar-footer-links button,[data-theme="dim"] .tuncar-footer-links button,[data-theme="dark"] .tuncar-footer-facebook,[data-theme="dim"] .tuncar-footer-facebook{background:var(--canvas);border-color:var(--line);color:var(--ink)}
+@media(max-width:600px){.tuncar-footer-brand{align-items:flex-start;flex-direction:column}.tuncar-footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tuncar-footer-links button,.tuncar-footer-facebook{justify-content:flex-start;min-width:0}.tuncar-footer-facebook{grid-column:1/-1;flex-wrap:wrap}}
+
+
+/* Catalogue error reporting */
+.catalog-report-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.catalog-report-actions .ghost-btn{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:8px 10px}
+.catalog-report-backdrop{position:fixed;inset:0;z-index:1200;background:#071b1bcc;backdrop-filter:blur(5px);display:grid;place-items:center;padding:18px}
+.catalog-report-modal{width:min(560px,100%);max-height:min(88vh,760px);overflow:auto;padding:22px!important;box-shadow:0 24px 80px #001b1740}
+.catalog-report-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.catalog-report-heading h2{font:800 20px Manrope;margin:7px 0 0;color:var(--ink)}
+.catalog-report-context{display:grid;gap:7px;padding:13px;margin-bottom:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#f7faf8);font-size:12px;color:var(--muted)}
+.catalog-report-context b{font-size:14px;color:var(--ink)}
+.catalog-report-form label{display:grid;gap:8px;font-size:12px;font-weight:700;color:var(--ink)}
+.catalog-report-form textarea{width:100%;resize:vertical;min-height:115px}
+.catalog-report-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+.catalog-report-footer small{font-size:11px;color:var(--muted);line-height:1.5}
+.catalog-report-footer .primary-btn{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+@media(max-width:600px){.catalog-report-backdrop{padding:10px}.catalog-report-modal{padding:16px!important}.catalog-report-footer{align-items:stretch;flex-direction:column}.catalog-report-footer .primary-btn{justify-content:center}.catalog-report-actions>*{flex:1}}
