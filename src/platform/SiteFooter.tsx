@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Facebook, FileText, Info, Mail, ShieldCheck, Cookie, RotateCcw, Scale, Settings, X } from 'lucide-react';
+import { FaFacebookF } from 'react-icons/fa';
+import { FileText, Info, Mail, ShieldCheck, Cookie, RotateCcw, Scale, Settings, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 type FooterPage='rights'|'about'|'contact'|'admin'|'terms'|'privacy'|'cookies'|'returns';
@@ -54,7 +55,7 @@ export default function SiteFooter({onAdmin}:{onAdmin:()=>boolean}){
   <div className="tuncar-footer-brand"><strong>TUNCAR<span>.TN</span></strong><small>{copy} © {new Date().getFullYear()}</small></div>
   <nav className="tuncar-footer-links" aria-label="Site information">
    {links.map(({id,icon:Icon,label})=><button key={id} onClick={()=>id==='admin'?(onAdmin()||setActive('admin')):setActive(id)}><Icon size={15}/>{label[lang]}</button>)}
-   <span className="tuncar-footer-facebook" aria-label="Facebook"><Facebook size={15}/> Facebook <small>{lang==='ar'?'الصفحة الرسمية قريباً':lang==='fr'?'Page officielle bientôt':'Official page coming soon'}</small></span>
+   <span className="tuncar-footer-facebook" aria-label="Facebook"><FaFacebookF size={15}/> Facebook <small>{lang==='ar'?'الصفحة الرسمية قريباً':lang==='fr'?'Page officielle bientôt':'Official page coming soon'}</small></span>
   </nav>
   {active&&<div className="tuncar-legal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setActive(null);}}>
    <section className="tuncar-legal-modal" role="dialog" aria-modal="true" aria-labelledby="tuncar-legal-title">
