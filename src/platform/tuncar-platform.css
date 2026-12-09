@@ -943,3 +943,20 @@ html[data-tuncar-theme="dark"]{--surface:#17252b;--surface-soft:#203238}
 [data-theme="dark"] .tuncar-footer-brand strong,[data-theme="dim"] .tuncar-footer-brand strong{color:#edf5f2}
 [data-theme="dark"] .tuncar-footer-links button,[data-theme="dim"] .tuncar-footer-links button,[data-theme="dark"] .tuncar-footer-facebook,[data-theme="dim"] .tuncar-footer-facebook{background:var(--canvas);border-color:var(--line);color:var(--ink)}
 @media(max-width:600px){.tuncar-footer-brand{align-items:flex-start;flex-direction:column}.tuncar-footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tuncar-footer-links button,.tuncar-footer-facebook{justify-content:flex-start;min-width:0}.tuncar-footer-facebook{grid-column:1/-1;flex-wrap:wrap}}
+
+
+/* Catalogue error reporting */
+.catalog-report-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.catalog-report-actions .ghost-btn{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:8px 10px}
+.catalog-report-backdrop{position:fixed;inset:0;z-index:1200;background:#071b1bcc;backdrop-filter:blur(5px);display:grid;place-items:center;padding:18px}
+.catalog-report-modal{width:min(560px,100%);max-height:min(88vh,760px);overflow:auto;padding:22px!important;box-shadow:0 24px 80px #001b1740}
+.catalog-report-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.catalog-report-heading h2{font:800 20px Manrope;margin:7px 0 0;color:var(--ink)}
+.catalog-report-context{display:grid;gap:7px;padding:13px;margin-bottom:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#f7faf8);font-size:12px;color:var(--muted)}
+.catalog-report-context b{font-size:14px;color:var(--ink)}
+.catalog-report-form label{display:grid;gap:8px;font-size:12px;font-weight:700;color:var(--ink)}
+.catalog-report-form textarea{width:100%;resize:vertical;min-height:115px}
+.catalog-report-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+.catalog-report-footer small{font-size:11px;color:var(--muted);line-height:1.5}
+.catalog-report-footer .primary-btn{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+@media(max-width:600px){.catalog-report-backdrop{padding:10px}.catalog-report-modal{padding:16px!important}.catalog-report-footer{align-items:stretch;flex-direction:column}.catalog-report-footer .primary-btn{justify-content:center}.catalog-report-actions>*{flex:1}}
