@@ -960,3 +960,28 @@ html[data-tuncar-theme="dark"]{--surface:#17252b;--surface-soft:#203238}
 .catalog-report-footer small{font-size:11px;color:var(--muted);line-height:1.5}
 .catalog-report-footer .primary-btn{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 @media(max-width:600px){.catalog-report-backdrop{padding:10px}.catalog-report-modal{padding:16px!important}.catalog-report-footer{align-items:stretch;flex-direction:column}.catalog-report-footer .primary-btn{justify-content:center}.catalog-report-actions>*{flex:1}}
+
+
+/* Orange / Black signature theme */
+html[data-tuncar-theme="orange"]{color-scheme:dark;--ink:#f3f0ec;--muted:#aaa39c;--line:#39322c;--paper:#171513;--canvas:#0d0c0b;--teal:#ff7900;--teal-dark:#ff8b22;--teal-soft:#35200f;--navy:#f5eee7}
+html[data-tuncar-theme="orange"] body{background:#0d0c0b;color:#f3f0ec}
+.tn-app[data-theme="orange"]{background:#0d0c0b;color:#f3f0ec}
+.tn-app[data-theme="orange"] .topbar{background:#141210;border-color:#39322c}
+.tn-app[data-theme="orange"] :is(.panel,.product-card,.metric-card,.plan-card,.side-nav,.garage-section,.garage-panel,.mechanic-panel,.account-dropdown,.cart-popover,.modal,.profile-section,.profile-panel,.order-list-card,.parts-explorer,.owner-dashboard,.owner-panel,.owner-kpi){background:#171513;border-color:#39322c;color:#f3f0ec}
+.tn-app[data-theme="orange"] :is(.section-head h2,.product-body h3,.price,.page-title h1,.panel h3,.garage-heading h2,.account-dropdown-title,.profile-section h2){color:#f3f0ec}
+.tn-app[data-theme="orange"] :is(.section-head p,.product-sub,.part-code,.muted,.garage-heading p,.garage-page-head p,.account-setting-row label,.account-theme>label){color:#aaa39c}
+.tn-app[data-theme="orange"] :is(.select-compact,.top-link,.ghost-btn,.field,.garage-controls select,.garage-search,.side-nav button,.theme-options button){background:#211d19;border-color:#39322c;color:#f3f0ec}
+.tn-app[data-theme="orange"] :is(.primary-btn,.brand-mark){background:#ff7900;color:#17100a}
+.tn-app[data-theme="orange"] .primary-btn:hover{background:#ff9638}
+.tn-app[data-theme="orange"] :is(.secondary-btn,.tab.active,.side-nav button.active,.theme-options button.active,.account-role-summary){background:#35200f;border-color:#ff7900;color:#ff9a42}
+.tn-app[data-theme="orange"] :is(.hero-panel){background:linear-gradient(115deg,#100e0c 0%,#24170e 65%,#542708 100%)}
+.tn-app[data-theme="orange"] .hero-panel .eyebrow{color:#ff9a42}
+.tn-app[data-theme="orange"] :is(.search-card,.search-card input){background:#f5f1eb;color:#171513}
+.tn-app[data-theme="orange"] :is(.product-art,.garage-car-image){background:linear-gradient(135deg,#30251b,#1b1713);color:#ff9a42}
+.tn-app[data-theme="orange"] :is(.notice,.library-note,.payment-method-note){background:#2b1d12;border-color:#5a3519;color:#ffd1a3}
+.tn-app[data-theme="orange"] :is(.garage-car-card,.garage-add-form,.mechanic-vehicle,.mechanic-message p,.mechanic-compose textarea,.profile-page input,.profile-page select,.profile-page textarea,.checkout-form input,.checkout-form select,.checkout-form textarea){background:#211d19;border-color:#39322c;color:#f3f0ec}
+.tn-app[data-theme="orange"] :is(.garage-car-card.active,.component-row:hover,.garage-car:hover,.map-index-row:hover){background:#35200f;border-color:#ff7900}
+.tn-app[data-theme="orange"] :is(.garage-kicker,.garage-car-info strong,.garage-empty strong,.mechanic-head h2,.order-open-link){color:#ff9638}
+.tn-app[data-theme="orange"] .theme-orange-symbol{width:17px;height:17px;display:inline-block;border-radius:50%;background:linear-gradient(135deg,#171513 0 49%,#ff7900 50% 100%);border:1px solid #ff9a42;transform:rotate(-25deg);box-shadow:0 0 0 1px #171513}
+.theme-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+.theme-orange-symbol{width:17px;height:17px;display:inline-block;border-radius:50%;background:linear-gradient(135deg,#171513 0 49%,#ff7900 50% 100%);border:1px solid #ff9a42;transform:rotate(-25deg)}
