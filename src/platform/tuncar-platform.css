@@ -674,3 +674,66 @@ html[data-tuncar-theme="dark"] .tn-app .admin-edit-form{background:var(--canvas)
   .tn-app .admin-password-form,.tn-app .admin-edit-form{grid-template-columns:minmax(0,1fr)}
   .tn-app .admin-password-form .primary-btn,.tn-app .admin-edit-form .primary-btn{grid-column:auto}
 }
+
+
+/* User-management action controls: align and size every bottom/action button consistently */
+.tn-app .admin-users .primary-btn,
+.tn-app .admin-users .ghost-btn{
+  min-height:36px;box-sizing:border-box;border-radius:9px;
+  font-family:inherit;font-size:12px;font-weight:750;
+  line-height:1.25;white-space:normal;
+}
+.tn-app .admin-users .primary-btn{
+  padding:9px 13px;background:var(--accent);color:#fff;
+}
+.tn-app .admin-users .ghost-btn{
+  padding:8px 11px;background:var(--paper);color:var(--ink);
+  border:1px solid var(--line);
+}
+.tn-app .admin-users .ghost-btn:hover{border-color:var(--accent);color:var(--accent-strong)}
+.tn-app .admin-users .admin-users-actions .ghost-btn,
+.tn-app .admin-users .admin-users-actions .primary-btn{min-height:39px;white-space:nowrap}
+.tn-app .admin-users-table td:nth-child(2),
+.tn-app .admin-users-table td:nth-child(3){vertical-align:middle}
+.tn-app .admin-users-table td:nth-child(2)>.admin-mini-btn,
+.tn-app .admin-users-table td:nth-child(3)>.admin-mini-btn{
+  display:flex;width:100%;max-width:190px;margin-top:7px;
+  min-height:34px;justify-content:center;
+}
+.tn-app .admin-users-table td:nth-child(2)>.admin-mini-btn{margin-top:5px}
+.tn-app .admin-users-table td:nth-child(3)>.status{display:inline-flex;margin-bottom:2px}
+.tn-app .admin-row-actions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;gap:7px;width:100%;max-width:340px;
+}
+.tn-app .admin-row-actions .admin-mini-btn{
+  width:100%;min-width:0;min-height:36px;padding:7px 8px;
+  justify-content:center;overflow-wrap:anywhere;
+}
+.tn-app .admin-row-actions .admin-mini-btn.danger{
+  grid-column:1/-1;border-color:#e4b8b8;color:#b64242;background:#fff8f8;
+}
+.tn-app .admin-password-form,.tn-app .admin-edit-form{
+  width:100%;max-width:340px;margin:10px 0 4px;
+  grid-template-columns:minmax(0,1fr);
+  align-items:stretch;
+}
+.tn-app .admin-password-form .primary-btn,
+.tn-app .admin-edit-form .primary-btn{
+  grid-column:auto;justify-self:stretch;width:100%;min-height:39px;
+}
+.tn-app .admin-create-form>.primary-btn{
+  justify-self:start;min-width:140px;min-height:40px;
+}
+.tn-app .admin-users-security{padding:12px 0 2px;border-top:1px solid var(--line)}
+@media(max-width:680px){
+  .tn-app .admin-users .admin-users-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .tn-app .admin-users .admin-users-actions>span{grid-column:1/-1}
+  .tn-app .admin-users .admin-users-actions button{width:100%;min-height:40px}
+  .tn-app .admin-row-actions{grid-template-columns:1fr 1fr;max-width:none}
+  .tn-app .admin-row-actions .admin-mini-btn{min-height:40px}
+  .tn-app .admin-row-actions .admin-mini-btn.danger{grid-column:1/-1}
+  .tn-app .admin-users-table td:nth-child(2)>.admin-mini-btn,
+  .tn-app .admin-users-table td:nth-child(3)>.admin-mini-btn{max-width:none}
+  .tn-app .admin-create-form>.primary-btn{width:100%;justify-self:stretch}
+}
