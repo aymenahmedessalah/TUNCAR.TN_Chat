@@ -768,3 +768,93 @@ a:hover { color: var(--teal); }
  .tn-app .site-footer :is(a,button),.tn-app .policy-page :is(a,button),
  .tn-app .legal-page :is(a,button),.tn-app .site-policy-page :is(a,button){width:100%}
 }
+
+
+/* TUNCAR footer and legal dialog — match the platform's rounded visual system */
+.tn-app .tuncar-site-footer{
+  width:100%;margin-top:48px;padding:26px clamp(18px,4.5%,64px) 22px;
+  border-top:1px solid var(--line);background:var(--paper);color:var(--ink);
+}
+.tn-app .tuncar-footer-brand{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  max-width:1400px;margin:0 auto 18px;
+}
+.tn-app .tuncar-footer-brand strong{
+  font:800 19px/1.2 Manrope,sans-serif;letter-spacing:-.6px;color:var(--ink)
+}
+.tn-app .tuncar-footer-brand strong span{color:var(--accent)}
+.tn-app .tuncar-footer-brand small{font-size:11px;color:var(--muted)}
+.tn-app .tuncar-footer-links{
+  max-width:1400px;margin:0 auto;display:flex;align-items:center;
+  justify-content:center;flex-wrap:wrap;gap:9px;
+}
+.tn-app .tuncar-footer-links>button{
+  appearance:none;-webkit-appearance:none;min-height:38px;padding:9px 13px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid var(--line);border-radius:999px;background:var(--canvas);
+  color:var(--ink);font:600 12px/1.2 'DM Sans',sans-serif;
+  white-space:nowrap;cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .18s;
+}
+.tn-app .tuncar-footer-links>button:hover{
+  background:var(--accent-soft);border-color:var(--accent-line);
+  color:var(--accent-strong);transform:translateY(-1px);
+}
+.tn-app .tuncar-footer-links>button:focus-visible,
+.tn-app .tuncar-legal-close:focus-visible{
+  outline:3px solid var(--accent-line);outline-offset:3px;
+}
+.tn-app .tuncar-footer-facebook{
+  min-height:38px;padding:9px 13px;display:inline-flex;align-items:center;
+  justify-content:center;gap:7px;border:1px solid var(--line);
+  border-radius:999px;background:var(--paper);color:var(--muted);
+  font:600 12px/1.2 'DM Sans',sans-serif;
+}
+.tn-app .tuncar-footer-facebook small{font-size:10px;color:var(--muted)}
+.tn-app .tuncar-legal-backdrop{
+  position:fixed;inset:0;z-index:1000;display:flex;align-items:center;
+  justify-content:center;padding:20px;background:rgba(8,20,18,.58);
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+}
+.tn-app .tuncar-legal-modal{
+  position:relative;width:min(100%,620px);max-height:min(80vh,680px);
+  overflow:auto;padding:34px;border:1px solid var(--line);
+  border-radius:20px;background:var(--paper);color:var(--ink);
+  box-shadow:0 24px 80px rgba(0,0,0,.24);
+}
+.tn-app .tuncar-legal-close{
+  position:absolute;top:16px;inset-inline-end:16px;width:36px;height:36px;
+  display:grid;place-items:center;border:1px solid var(--line);
+  border-radius:50%;background:var(--canvas);color:var(--ink);cursor:pointer;
+}
+.tn-app .tuncar-legal-eyebrow{
+  margin-bottom:12px;color:var(--accent);font-size:10px;font-weight:900;
+  letter-spacing:1.1px;
+}
+.tn-app .tuncar-legal-modal h2{
+  margin:0 42px 14px 0;font:800 clamp(21px,3vw,27px)/1.2 Manrope,sans-serif;
+  color:var(--ink);
+}
+.tn-app .tuncar-legal-modal p{
+  margin:0 0 18px;color:var(--ink);font-size:14px;line-height:1.85;
+  overflow-wrap:anywhere;
+}
+.tn-app .tuncar-legal-modal>small{color:var(--muted);font-size:11px;line-height:1.5}
+.tn-app[data-theme="dark"] .tuncar-footer-links>button{
+  background:var(--canvas);color:var(--ink);border-color:var(--line)
+}
+.tn-app[data-theme="dark"] .tuncar-footer-links>button:hover{
+  background:var(--accent-soft);color:var(--accent-strong);border-color:var(--accent-line)
+}
+@media(max-width:640px){
+  .tn-app .tuncar-site-footer{margin-top:32px;padding:22px 14px}
+  .tn-app .tuncar-footer-brand{align-items:flex-start;flex-direction:column;gap:5px}
+  .tn-app .tuncar-footer-links{justify-content:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tn-app .tuncar-footer-links>button,.tn-app .tuncar-footer-facebook{
+    width:100%;min-width:0;min-height:42px;padding:9px 8px;
+    white-space:normal;text-align:center;font-size:11px
+  }
+  .tn-app .tuncar-footer-facebook{flex-wrap:wrap}
+  .tn-app .tuncar-footer-facebook small{width:100%;text-align:center}
+  .tn-app .tuncar-legal-backdrop{padding:12px}
+  .tn-app .tuncar-legal-modal{padding:28px 20px;border-radius:16px;max-height:86vh}
+}
