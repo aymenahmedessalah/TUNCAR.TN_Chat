@@ -962,26 +962,46 @@ html[data-tuncar-theme="dark"]{--surface:#17252b;--surface-soft:#203238}
 @media(max-width:600px){.catalog-report-backdrop{padding:10px}.catalog-report-modal{padding:16px!important}.catalog-report-footer{align-items:stretch;flex-direction:column}.catalog-report-footer .primary-btn{justify-content:center}.catalog-report-actions>*{flex:1}}
 
 
-/* Orange / Black signature theme */
-html[data-tuncar-theme="orange"]{color-scheme:dark;--ink:#f3f0ec;--muted:#aaa39c;--line:#39322c;--paper:#171513;--canvas:#0d0c0b;--teal:#ff7900;--teal-dark:#ff8b22;--teal-soft:#35200f;--navy:#f5eee7}
-html[data-tuncar-theme="orange"] body{background:#0d0c0b;color:#f3f0ec}
-.tn-app[data-theme="orange"]{background:#0d0c0b;color:#f3f0ec}
-.tn-app[data-theme="orange"] .topbar{background:#141210;border-color:#39322c}
-.tn-app[data-theme="orange"] :is(.panel,.product-card,.metric-card,.plan-card,.side-nav,.garage-section,.garage-panel,.mechanic-panel,.account-dropdown,.cart-popover,.modal,.profile-section,.profile-panel,.order-list-card,.parts-explorer,.owner-dashboard,.owner-panel,.owner-kpi){background:#171513;border-color:#39322c;color:#f3f0ec}
-.tn-app[data-theme="orange"] :is(.section-head h2,.product-body h3,.price,.page-title h1,.panel h3,.garage-heading h2,.account-dropdown-title,.profile-section h2){color:#f3f0ec}
-.tn-app[data-theme="orange"] :is(.section-head p,.product-sub,.part-code,.muted,.garage-heading p,.garage-page-head p,.account-setting-row label,.account-theme>label){color:#aaa39c}
-.tn-app[data-theme="orange"] :is(.select-compact,.top-link,.ghost-btn,.field,.garage-controls select,.garage-search,.side-nav button,.theme-options button){background:#211d19;border-color:#39322c;color:#f3f0ec}
-.tn-app[data-theme="orange"] :is(.primary-btn,.brand-mark){background:#ff7900;color:#17100a}
-.tn-app[data-theme="orange"] .primary-btn:hover{background:#ff9638}
-.tn-app[data-theme="orange"] :is(.secondary-btn,.tab.active,.side-nav button.active,.theme-options button.active,.account-role-summary){background:#35200f;border-color:#ff7900;color:#ff9a42}
-.tn-app[data-theme="orange"] :is(.hero-panel){background:linear-gradient(115deg,#100e0c 0%,#24170e 65%,#542708 100%)}
-.tn-app[data-theme="orange"] .hero-panel .eyebrow{color:#ff9a42}
-.tn-app[data-theme="orange"] :is(.search-card,.search-card input){background:#f5f1eb;color:#171513}
-.tn-app[data-theme="orange"] :is(.product-art,.garage-car-image){background:linear-gradient(135deg,#30251b,#1b1713);color:#ff9a42}
-.tn-app[data-theme="orange"] :is(.notice,.library-note,.payment-method-note){background:#2b1d12;border-color:#5a3519;color:#ffd1a3}
-.tn-app[data-theme="orange"] :is(.garage-car-card,.garage-add-form,.mechanic-vehicle,.mechanic-message p,.mechanic-compose textarea,.profile-page input,.profile-page select,.profile-page textarea,.checkout-form input,.checkout-form select,.checkout-form textarea){background:#211d19;border-color:#39322c;color:#f3f0ec}
-.tn-app[data-theme="orange"] :is(.garage-car-card.active,.component-row:hover,.garage-car:hover,.map-index-row:hover){background:#35200f;border-color:#ff7900}
-.tn-app[data-theme="orange"] :is(.garage-kicker,.garage-car-info strong,.garage-empty strong,.mechanic-head h2,.order-open-link){color:#ff9638}
-.tn-app[data-theme="orange"] .theme-orange-symbol{width:17px;height:17px;display:inline-block;border-radius:50%;background:linear-gradient(135deg,#171513 0 49%,#ff7900 50% 100%);border:1px solid #ff9a42;transform:rotate(-25deg);box-shadow:0 0 0 1px #171513}
-.theme-options{grid-template-columns:repeat(4,minmax(0,1fr))}
-.theme-orange-symbol{width:17px;height:17px;display:inline-block;border-radius:50%;background:linear-gradient(135deg,#171513 0 49%,#ff7900 50% 100%);border:1px solid #ff9a42;transform:rotate(-25deg)}
+
+/* TUNCAR two-mode theme with muted, selectable accent colors */
+html[data-tuncar-theme="light"]{color-scheme:light;--ink:#292a28;--muted:#77766f;--line:#dedbd3;--paper:#f4f1e9;--canvas:#ebe8df;--teal:#a96736;--teal-dark:#89532d;--teal-soft:#eee2d4;--navy:#282a2b}
+html[data-tuncar-theme="light"] body{background:#ebe8df;color:#292a28}
+html[data-tuncar-theme="dark"]{color-scheme:dark;--ink:#e8e4dc;--muted:#a9a59c;--line:#343431;--paper:#1c1d1c;--canvas:#111211;--teal:#b77a4c;--teal-dark:#d09a70;--teal-soft:#35291f;--navy:#e7e1d7}
+html[data-tuncar-theme="dark"] body{background:#111211;color:#e8e4dc}
+html[data-tuncar-theme][data-tuncar-accent="orange"]{--teal:#b8794b;--teal-dark:#98603a;--teal-soft:#efe2d5}
+html[data-tuncar-theme="dark"][data-tuncar-accent="orange"]{--teal:#bd8155;--teal-dark:#d09a70;--teal-soft:#39291f}
+html[data-tuncar-theme][data-tuncar-accent="yellow"]{--teal:#a58b43;--teal-dark:#806b32;--teal-soft:#eee8d4}
+html[data-tuncar-theme="dark"][data-tuncar-accent="yellow"]{--teal:#b49b57;--teal-dark:#d0b96f;--teal-soft:#38321f}
+html[data-tuncar-theme][data-tuncar-accent="green"]{--teal:#638875;--teal-dark:#496d5a;--teal-soft:#dce8df}
+html[data-tuncar-theme="dark"][data-tuncar-accent="green"]{--teal:#719b83;--teal-dark:#91bba1;--teal-soft:#20352b}
+html[data-tuncar-theme][data-tuncar-accent="blue"]{--teal:#526e8b;--teal-dark:#3c5876;--teal-soft:#dce4ed}
+html[data-tuncar-theme="dark"][data-tuncar-accent="blue"]{--teal:#718ba8;--teal-dark:#91aac5;--teal-soft:#202e40}
+.tn-app[data-theme="light"]{background:#ebe8df;color:#292a28}
+.tn-app[data-theme="light"] :is(.panel,.product-card,.metric-card,.plan-card,.side-nav,.garage-section,.garage-panel,.mechanic-panel,.account-dropdown,.cart-popover,.modal,.profile-section,.profile-panel,.order-list-card,.parts-explorer,.owner-dashboard,.owner-panel,.owner-kpi){background:#f4f1e9;border-color:#dedbd3;color:#292a28}
+.tn-app[data-theme="light"] :is(.field,.select-compact,.top-link,.ghost-btn,.account-setting-row select,.theme-mode-options button){background:#e9e5dc;border-color:#d6d1c6;color:#292a28}
+.tn-app[data-theme="light"] :is(.section-head h2,.product-body h3,.price,.page-title h1,.panel h3,.garage-heading h2,.account-dropdown-title,.profile-section h2){color:#292a28}
+.tn-app[data-theme="light"] :is(.section-head p,.product-sub,.part-code,.muted,.garage-heading p,.garage-page-head p){color:#77766f}
+.tn-app[data-theme="light"] .hero-panel{background:linear-gradient(120deg,#dedbd2 0%,#e9e4d8 62%,#d7d5ca 100%);color:#292a28}
+.tn-app[data-theme="light"] .hero-panel :is(h1,p,.eyebrow){color:#292a28}
+.tn-app[data-theme="light"] :is(.search-card,.search-card input){background:#f4f1e9;color:#292a28}
+.tn-app[data-theme="dark"]{background:#111211;color:#e8e4dc}
+.tn-app[data-theme="dark"] .topbar{background:#1c1d1c;border-color:#343431}
+.tn-app[data-theme="dark"] :is(.panel,.product-card,.metric-card,.plan-card,.side-nav,.garage-section,.garage-panel,.mechanic-panel,.account-dropdown,.cart-popover,.modal,.profile-section,.profile-panel,.order-list-card,.parts-explorer,.owner-dashboard,.owner-panel,.owner-kpi){background:#1c1d1c;border-color:#343431;color:#e8e4dc}
+.tn-app[data-theme="dark"] :is(.field,.select-compact,.top-link,.ghost-btn,.account-setting-row select,.theme-mode-options button){background:#252624;border-color:#3a3a36;color:#e8e4dc}
+.tn-app[data-theme="dark"] :is(.section-head h2,.product-body h3,.price,.page-title h1,.panel h3,.garage-heading h2,.account-dropdown-title,.profile-section h2){color:#e8e4dc}
+.tn-app[data-theme="dark"] :is(.section-head p,.product-sub,.part-code,.muted,.garage-heading p,.garage-page-head p){color:#a9a59c}
+.tn-app[data-theme="dark"] .hero-panel{background:linear-gradient(120deg,#171918 0%,#20211f 65%,#292923 100%);color:#e8e4dc}
+.tn-app[data-theme="dark"] .hero-panel :is(h1,p,.eyebrow){color:#e8e4dc}
+.tn-app[data-theme="dark"] :is(.search-card,.search-card input){background:#e9e5dc;color:#292a28}
+.account-theme{display:grid;gap:9px;padding:11px 8px;border-top:1px solid var(--line)}
+.theme-mode-options{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.theme-mode-options button{display:flex;justify-content:center;align-items:center;gap:7px;padding:9px 7px;border:1px solid var(--line);border-radius:9px;background:var(--canvas);color:var(--ink);font-size:11px;font-weight:700}
+.theme-mode-options button.active{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-dark)}
+.theme-color-label{margin-top:3px}
+.theme-color-options{display:flex;align-items:center;gap:12px;padding:3px 2px}
+.theme-color-options button{width:31px;height:31px;display:grid;place-items:center;border:2px solid transparent;border-radius:50%;background:transparent;padding:0;cursor:pointer}
+.theme-color-options button.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--teal)}
+.theme-swatch{width:19px;height:19px;display:block;border-radius:50%;border:1px solid #0002}
+.swatch-orange{background:#b8794b}.swatch-yellow{background:#a58b43}.swatch-green{background:#638875}.swatch-blue{background:#526e8b}
+.tn-app[data-theme="dark"] .swatch-orange{background:#bd8155}.tn-app[data-theme="dark"] .swatch-yellow{background:#b49b57}.tn-app[data-theme="dark"] .swatch-green{background:#719b83}.tn-app[data-theme="dark"] .swatch-blue{background:#718ba8}
+@media(max-width:520px){.theme-color-options{gap:9px}}
