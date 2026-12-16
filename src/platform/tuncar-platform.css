@@ -585,3 +585,92 @@ html[data-tuncar-theme="dark"] .tn-app :is(.garage-panel,.mechanic-panel){backgr
   .tn-app .metrics{grid-template-columns:minmax(0,1fr)}
   .tn-app .hero-panel h1{font-size:26px}
 }
+
+
+/* Admin user list: keep the table inside its panel and scroll it independently */
+.tn-app .admin-users{
+  display:block;width:100%;max-width:100%;min-width:0;
+  box-sizing:border-box;overflow:visible;padding:clamp(14px,2vw,24px);
+}
+.tn-app .admin-users-head{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:16px;min-width:0;flex-wrap:wrap;margin-bottom:18px;
+}
+.tn-app .admin-users-head>div:first-child{flex:1 1 280px;min-width:0}
+.tn-app .admin-users-head h2{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:7px 0}
+.tn-app .admin-users-head p{max-width:680px;line-height:1.55;margin:5px 0;color:var(--muted)}
+.tn-app .admin-users-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 1 auto;flex-wrap:wrap}
+.tn-app .admin-users-actions>span{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
+.tn-app .admin-users-search{
+  display:flex;align-items:center;gap:9px;width:min(100%,460px);
+  min-height:42px;margin:0 0 14px;padding:0 12px;
+  box-sizing:border-box;border:1px solid var(--line);border-radius:10px;
+  background:var(--paper);color:var(--muted);
+}
+.tn-app .admin-users-search input{
+  width:100%;min-width:0;height:40px;border:0!important;outline:0;
+  background:transparent!important;color:var(--ink);box-shadow:none!important;
+}
+.tn-app .admin-users-table-wrap{
+  display:block;width:100%;max-width:100%;min-width:0;
+  overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;border:1px solid var(--line);
+  border-radius:11px;background:var(--paper);
+}
+.tn-app .admin-users-table{
+  width:100%;min-width:920px;border-collapse:separate;border-spacing:0;
+  table-layout:auto;color:var(--ink);font-size:12px;
+}
+.tn-app .admin-users-table th{
+  position:sticky;top:0;z-index:1;padding:12px 11px;
+  background:var(--canvas);color:var(--muted);text-align:left;
+  font-size:10px;font-weight:900;letter-spacing:.45px;
+  border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.tn-app .admin-users-table td{
+  padding:12px 11px;vertical-align:top;
+  border-bottom:1px solid var(--line);overflow-wrap:anywhere;
+}
+.tn-app .admin-users-table tbody tr:last-child td{border-bottom:0}
+.tn-app .admin-users-table td:first-child{min-width:190px;max-width:260px}
+.tn-app .admin-users-table td:first-child strong,
+.tn-app .admin-users-table td:first-child small{display:block;max-width:240px;overflow-wrap:anywhere}
+.tn-app .admin-users-table td:first-child small{margin-top:4px;color:var(--muted);font-size:10px}
+.tn-app .admin-users-table td:nth-child(2){min-width:180px}
+.tn-app .admin-users-table td:nth-child(3){min-width:125px}
+.tn-app .admin-users-table td:nth-child(4){min-width:105px;white-space:nowrap}
+.tn-app .admin-users-table td:last-child{min-width:245px}
+.tn-app .admin-users-table .admin-role-select{width:100%;min-width:150px;max-width:220px;margin-bottom:7px}
+.tn-app .admin-mini-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;max-width:100%;white-space:normal;text-align:center;line-height:1.25}
+.tn-app .admin-row-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%}
+.tn-app .admin-password-form,.tn-app .admin-edit-form{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;width:100%;max-width:440px;margin-top:10px;
+  padding:10px;border:1px solid var(--line);border-radius:9px;
+  background:var(--canvas);box-sizing:border-box;
+}
+.tn-app .admin-password-form .field,.tn-app .admin-edit-form .field{width:100%;min-width:0;box-sizing:border-box}
+.tn-app .admin-password-form .primary-btn,.tn-app .admin-edit-form .primary-btn{grid-column:1/-1;justify-self:start}
+.tn-app .admin-create-form{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));
+  gap:9px;width:100%;margin:0 0 15px;min-width:0;
+}
+.tn-app .admin-create-form .field{width:100%;min-width:0;box-sizing:border-box}
+.tn-app .admin-users-security{
+  display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;
+  margin:14px 0 0;color:var(--muted);font-size:10px;line-height:1.5;
+}
+html[data-tuncar-theme="dark"] .tn-app .admin-users-table-wrap{background:var(--paper);border-color:var(--line)}
+html[data-tuncar-theme="dark"] .tn-app .admin-users-table th{background:var(--canvas);color:var(--muted)}
+html[data-tuncar-theme="dark"] .tn-app .admin-users-table td{border-color:var(--line)}
+html[data-tuncar-theme="dark"] .tn-app .admin-password-form,
+html[data-tuncar-theme="dark"] .tn-app .admin-edit-form{background:var(--canvas);border-color:var(--line)}
+@media(max-width:680px){
+  .tn-app .admin-users{padding:14px}
+  .tn-app .admin-users-head{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .tn-app .admin-users-actions{justify-content:flex-start}
+  .tn-app .admin-users-search{width:100%}
+  .tn-app .admin-users-table{min-width:860px}
+  .tn-app .admin-password-form,.tn-app .admin-edit-form{grid-template-columns:minmax(0,1fr)}
+  .tn-app .admin-password-form .primary-btn,.tn-app .admin-edit-form .primary-btn{grid-column:auto}
+}
