@@ -963,19 +963,19 @@ html[data-tuncar-theme="dark"]{--surface:#17252b;--surface-soft:#203238}
 
 
 
-/* TUNCAR two-mode theme with muted, selectable accent colors */
-html[data-tuncar-theme="light"]{color-scheme:light;--ink:#292a28;--muted:#77766f;--line:#dedbd3;--paper:#f4f1e9;--canvas:#ebe8df;--teal:#a96736;--teal-dark:#89532d;--teal-soft:#eee2d4;--navy:#282a2b}
+/* TUNCAR two-mode theme with vivid selectable accent colors */
+html[data-tuncar-theme="light"]{color-scheme:light;--ink:#292a28;--muted:#77766f;--line:#dedbd3;--paper:#f4f1e9;--canvas:#ebe8df;--teal:#ff4d00;--teal-dark:#c83d00;--teal-soft:#ffe5d9;--navy:#282a2b}
 html[data-tuncar-theme="light"] body{background:#ebe8df;color:#292a28}
-html[data-tuncar-theme="dark"]{color-scheme:dark;--ink:#e8e4dc;--muted:#a9a59c;--line:#343431;--paper:#1c1d1c;--canvas:#111211;--teal:#b77a4c;--teal-dark:#d09a70;--teal-soft:#35291f;--navy:#e7e1d7}
+html[data-tuncar-theme="dark"]{color-scheme:dark;--ink:#e8e4dc;--muted:#a9a59c;--line:#343431;--paper:#1c1d1c;--canvas:#111211;--teal:#ff6a26;--teal-dark:#ff9a70;--teal-soft:#3d2117;--navy:#e7e1d7}
 html[data-tuncar-theme="dark"] body{background:#111211;color:#e8e4dc}
-html[data-tuncar-theme][data-tuncar-accent="orange"]{--teal:#b8794b;--teal-dark:#98603a;--teal-soft:#efe2d5}
-html[data-tuncar-theme="dark"][data-tuncar-accent="orange"]{--teal:#bd8155;--teal-dark:#d09a70;--teal-soft:#39291f}
-html[data-tuncar-theme][data-tuncar-accent="yellow"]{--teal:#a58b43;--teal-dark:#806b32;--teal-soft:#eee8d4}
-html[data-tuncar-theme="dark"][data-tuncar-accent="yellow"]{--teal:#b49b57;--teal-dark:#d0b96f;--teal-soft:#38321f}
-html[data-tuncar-theme][data-tuncar-accent="green"]{--teal:#638875;--teal-dark:#496d5a;--teal-soft:#dce8df}
-html[data-tuncar-theme="dark"][data-tuncar-accent="green"]{--teal:#719b83;--teal-dark:#91bba1;--teal-soft:#20352b}
-html[data-tuncar-theme][data-tuncar-accent="blue"]{--teal:#526e8b;--teal-dark:#3c5876;--teal-soft:#dce4ed}
-html[data-tuncar-theme="dark"][data-tuncar-accent="blue"]{--teal:#718ba8;--teal-dark:#91aac5;--teal-soft:#202e40}
+html[data-tuncar-theme][data-tuncar-accent="orange"]{--teal:#ff4d00;--teal-dark:#c83d00;--teal-soft:#ffe5d9}
+html[data-tuncar-theme="dark"][data-tuncar-accent="orange"]{--teal:#ff6a26;--teal-dark:#ff9a70;--teal-soft:#3d2117}
+html[data-tuncar-theme][data-tuncar-accent="yellow"]{--teal:#ffd000;--teal-dark:#8a6800;--teal-soft:#fff3bf}
+html[data-tuncar-theme="dark"][data-tuncar-accent="yellow"]{--teal:#ffd84d;--teal-dark:#ffe58a;--teal-soft:#393016}
+html[data-tuncar-theme][data-tuncar-accent="green"]{--teal:#39ff14;--teal-dark:#187d08;--teal-soft:#e4ffd9}
+html[data-tuncar-theme="dark"][data-tuncar-accent="green"]{--teal:#63ff45;--teal-dark:#9aff87;--teal-soft:#193318}
+html[data-tuncar-theme][data-tuncar-accent="blue"]{--teal:#000d50;--teal-dark:#000936;--teal-soft:#dce3ff}
+html[data-tuncar-theme="dark"][data-tuncar-accent="blue"]{--teal:#5575ff;--teal-dark:#9aafff;--teal-soft:#1c2850}
 .tn-app[data-theme="light"]{background:#ebe8df;color:#292a28}
 .tn-app[data-theme="light"] :is(.panel,.product-card,.metric-card,.plan-card,.side-nav,.garage-section,.garage-panel,.mechanic-panel,.account-dropdown,.cart-popover,.modal,.profile-section,.profile-panel,.order-list-card,.parts-explorer,.owner-dashboard,.owner-panel,.owner-kpi){background:#f4f1e9;border-color:#dedbd3;color:#292a28}
 .tn-app[data-theme="light"] :is(.field,.select-compact,.top-link,.ghost-btn,.account-setting-row select,.theme-mode-options button){background:#e9e5dc;border-color:#d6d1c6;color:#292a28}
@@ -1002,6 +1002,5 @@ html[data-tuncar-theme="dark"][data-tuncar-accent="blue"]{--teal:#718ba8;--teal-
 .theme-color-options button{width:31px;height:31px;display:grid;place-items:center;border:2px solid transparent;border-radius:50%;background:transparent;padding:0;cursor:pointer}
 .theme-color-options button.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--teal)}
 .theme-swatch{width:19px;height:19px;display:block;border-radius:50%;border:1px solid #0002}
-.swatch-orange{background:#b8794b}.swatch-yellow{background:#a58b43}.swatch-green{background:#638875}.swatch-blue{background:#526e8b}
-.tn-app[data-theme="dark"] .swatch-orange{background:#bd8155}.tn-app[data-theme="dark"] .swatch-yellow{background:#b49b57}.tn-app[data-theme="dark"] .swatch-green{background:#719b83}.tn-app[data-theme="dark"] .swatch-blue{background:#718ba8}
+.swatch-orange{background:#ff4d00}.swatch-yellow{background:#ffd000}.swatch-green{background:#39ff14}.swatch-blue{background:#000d50}
 @media(max-width:520px){.theme-color-options{gap:9px}}
