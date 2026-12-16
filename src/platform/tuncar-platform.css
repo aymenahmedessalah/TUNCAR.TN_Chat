@@ -964,9 +964,9 @@ html[data-tuncar-theme="dark"]{--surface:#17252b;--surface-soft:#203238}
 
 
 /* TUNCAR two-mode theme with vivid selectable accent colors */
-html[data-tuncar-theme="light"]{color-scheme:light;--ink:#292a28;--muted:#77766f;--line:#dedbd3;--paper:#f4f1e9;--canvas:#ebe8df;--teal:#00c875;--teal-dark:#00854d;--teal-soft:#d9f6e8;--navy:#282a2b}
+html[data-tuncar-theme="light"]{color-scheme:light;--ink:#292a28;--muted:#77766f;--line:#dedbd3;--paper:#f4f1e9;--canvas:#ebe8df;--teal:#287c72;--teal-dark:#1d5f58;--teal-soft:#dcece9;--navy:#282a2b}
 html[data-tuncar-theme="light"] body{background:#ebe8df;color:#292a28}
-html[data-tuncar-theme="dark"]{color-scheme:dark;--ink:#e8e4dc;--muted:#a9a59c;--line:#343431;--paper:#1c1d1c;--canvas:#111211;--teal:#26db91;--teal-dark:#82f0bd;--teal-soft:#19382b;--navy:#e7e1d7}
+html[data-tuncar-theme="dark"]{color-scheme:dark;--ink:#e8e4dc;--muted:#a9a59c;--line:#343431;--paper:#1c1d1c;--canvas:#111211;--teal:#58a99d;--teal-dark:#9ad2ca;--teal-soft:#193632;--navy:#e7e1d7}
 html[data-tuncar-theme="dark"] body{background:#111211;color:#e8e4dc}
 html[data-tuncar-theme][data-tuncar-accent="orange"]{--teal:#ff4d00;--teal-dark:#c83d00;--teal-soft:#ffe5d9}
 html[data-tuncar-theme="dark"][data-tuncar-accent="orange"]{--teal:#ff6a26;--teal-dark:#ff9a70;--teal-soft:#3d2117}
@@ -1000,5 +1000,5 @@ html[data-tuncar-theme="dark"][data-tuncar-accent="green"]{--teal:#26db91;--teal
 .theme-color-options button{width:31px;height:31px;display:grid;place-items:center;border:2px solid transparent;border-radius:50%;background:transparent;padding:0;cursor:pointer}
 .theme-color-options button.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--teal)}
 .theme-swatch{width:19px;height:19px;display:block;border-radius:50%;border:1px solid #0002}
-.swatch-orange{background:#c46500}.swatch-yellow{background:#bf9500}.swatch-green{background:#00c875}
+.swatch-orange{background:#c46500}.swatch-yellow{background:#bf9500}.swatch-green{background:#287c72}
 @media(max-width:520px){.theme-color-options{gap:9px}}
