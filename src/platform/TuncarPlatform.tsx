@@ -43,7 +43,7 @@ export default function TuncarPlatform(){
   const [searchFocused,setSearchFocused]=useState(false);
   const [pendingGarageVehicle,setPendingGarageVehicle]=useState<SearchVehicle|null>(null);
   const [theme,setTheme]=useState<Theme>(()=>{try{return (window.localStorage.getItem('tuncar.theme') as Theme)==='dark'?'dark':'light';}catch{return 'light';}});
-  const [accent,setAccent]=useState<Accent>(()=>{try{const saved=window.localStorage.getItem('tuncar.accent') as Accent;return ['orange','yellow','green','blue'].includes(saved)?saved:'orange';}catch{return 'orange';}});
+  const [accent,setAccent]=useState<Accent>(()=>{try{const saved=window.localStorage.getItem('tuncar.accent') as Accent;return ['orange','yellow','green'].includes(saved)?saved:'green';}catch{return 'green';}});
   const [cartOpen,setCartOpen]=useState(false);
   const [cartItems,setCartItems]=useState<number[]>(()=>{try{const saved=JSON.parse(window.localStorage.getItem('tuncar.cart')||'[]');return Array.isArray(saved)?saved.filter((id):id is number=>typeof id==='number'):[];}catch{return [];}});
   const [checkoutData,setCheckoutData]=useState({name:'',phone:'',email:'',city:'',governorate:'',address:'',notes:''});
