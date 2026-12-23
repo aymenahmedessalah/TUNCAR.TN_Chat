@@ -10,6 +10,7 @@ import AdminHelpDesk from './AdminHelpDesk';
 import SellerWorkspace from './SellerWorkspace';
 import CustomerOrders from './CustomerOrders';
 import VehicleSelector, { type Vehicle } from './VehicleSelector';
+import VinDecoder from './VinDecoder';
 import PartsExplorer from './PartsExplorer';
 import vehicleDatabase from '../data/vehicles.json';
 import GarageMechanic from './GarageMechanic';
@@ -156,7 +157,7 @@ export default function TuncarPlatform(){
         </div>}
       </section>}
       {page==='order-success'&&<section className="panel order-success-panel"><div className="order-success-icon"><Check size={32}/></div><div className="eyebrow" style={{color:'var(--teal)'}}>TUNCAR · ORDER</div><h1>{lang==='ar'?'تم تسجيل الطلب في المعاينة':lang==='fr'?'Commande enregistrée dans la démo':'Order recorded in preview'}</h1><p>{lang==='ar'?'تم حفظ ملخص الطلب محلياً في هذا المتصفح. هذه نسخة تجريبية ولا يتم إرسال الطلب إلى بائع أو نظام دفع.':lang==='fr'?'Le récapitulatif est enregistré localement dans ce navigateur. Cette démo ne transmet pas la commande à un vendeur ni à un système de paiement.':'The order summary was saved locally in this browser. This is a preview: no seller or payment system receives the order.'}</p>{lastOrder&&<div className="order-reference"><small>{lang==='ar'?'رقم الطلب التجريبي':lang==='fr'?'Référence de commande démo':'Demo order reference'}</small><strong>{lastOrder.reference}</strong><span>{lastOrder.items} items · {formatMoney(lastOrder.total)}</span></div>}<button className="primary-btn" onClick={()=>go('home')}>{lang==='ar'?'العودة للرئيسية':lang==='fr'?'Retour à l’accueil':'Back to Home'} <ArrowRight size={15}/></button></section>}
-      {page==='vin'&&<div style={{maxWidth:720,margin:'35px auto'}}><div className="panel"><div className="eyebrow" style={{color:'var(--teal)'}}>{translate('platform.vin')}</div><h1 style={{font:'800 27px Manrope',margin:'12px 0'}}>{t.vinTitle}</h1><p className="muted" style={{lineHeight:1.7,marginBottom:20}}>{t.vinHelp}</p><label className="muted">{translate('platform.vinLabel')}</label><div className="form-row" style={{marginTop:7}}><input className="field grow" maxLength={17} value={vin} onChange={e=>setVin(e.target.value.toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g,''))} placeholder={t.vinPlaceholder}/><button className="primary-btn" disabled={vin.length!==17} onClick={()=>alert(translate('platform.vinPreview'))}>{t.identify}</button></div><div className="notice" style={{marginTop:15}}>{translate('platform.vinNotice')}</div><button className="ghost-btn" style={{marginTop:15}} onClick={()=>go('catalog')}>{t.manual}</button></div></div>}
+      {page==='vin'&&<VinDecoder initialVin={vin} onManualSelect={()=>go('home')} onVehicleSelect={vehicle=>{setSelectedVehicle(vehicle);setSelectedPart(null);setFilter('all');go('catalog');}}/>}
       {page==='garage'&&<GarageMechanic pendingVehicle={pendingGarageVehicle} onLogin={()=>setShowLogin(true)} onVehicleSelect={vehicle=>{setSelectedVehicle(vehicle);setPendingGarageVehicle(null);}}/>}
       {page==='orders'&&<CustomerOrders lang={lang} formatMoney={formatMoney} onLogin={()=>setShowLogin(true)}/>} 
       {page==='seller'&&<SellerWorkspace/>}
