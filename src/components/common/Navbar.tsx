@@ -37,7 +37,7 @@ export default function Navbar({ setView, cartCount = 0, cartTotal = 0, currentU
     setView('home');
   };
 
-  const handleUserClick = () => {
+  const handleUserClick = () => {\r\n    setShowAuthMenu(false);\r\n    setShowLangMenu(false);\r\n    setShowCurrMenu(false);
     if (!currentUser) {
       setView('login');
     } else {
