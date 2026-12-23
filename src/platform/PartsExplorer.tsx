@@ -64,6 +64,7 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
  const [componentId,setComponentId]=useState<string|null>(null);
  const [hovered,setHovered]=useState<string|null>(null);
  const [search,setSearch]=useState('');
+ const [mapOpen,setMapOpen]=useState(false);
  const selectedPhoto=vehicle.photos?.side||'';
  const hoverTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const active=useMemo(()=>systems.find(s=>s.id===systemId)||null,[systemId]);
@@ -83,13 +84,13 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
  return <section className="parts-explorer jarvis-explorer">
   <div className="parts-explorer-heading">
    <div className="parts-brand-heading"><span className="garage-kicker">TUNCAR</span><h2>{stageTitle}</h2><p>{vehicle.make} {vehicle.model} {vehicle.generation||''} · {vehicle.year||vehicle.years} · {vehicle.engine||t('parts.engineNotSpecified')}</p></div>
-   <div className="parts-heading-actions"><span className="map-demo-label"><i className="hud-live-dot"/> 2D SYSTEM MAP</span></div>
+   <div className="parts-heading-actions"><button type="button" className="ghost-btn magic-map-toggle" aria-expanded={mapOpen} onClick={()=>setMapOpen(value=>!value)}>{mapOpen?"Hide Magic Map":"Open Magic Map"} <span aria-hidden="true">{mapOpen?"−":"+"}</span></button></div>
   </div>
 
   <div className="parts-breadcrumb">{crumb(t('parts.map'),reset)}<ChevronRight size={14}/>{active&&<>{crumb(t('parts.systems'),()=>{setSystemId(null);setSubsystemId(null);setComponentId(null);})}<ChevronRight size={14}/>{crumb(sysName(active),()=>{setSubsystemId(null);setComponentId(null);})}</>}{subsystem&&<>{crumb(subName(subsystem),()=>setComponentId(null))}{component&&<><ChevronRight size={14}/><span>{partName(component)}</span></>}</>}</div>
   <div className="parts-map-toolbar"><div><strong>{mapTitle}</strong><small>{!active?t('parts.hintSystems'):!subsystem?t('parts.hintSub'):t('parts.hintComponent')}</small></div>{subsystem&&<label className="parts-map-search"><Search size={14}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t('parts.search')}/></label>}</div>
-  <div className="parts-map-workspace">
-   <div className={'parts-map-canvas jarvis-canvas '+(selectedPhoto?'has-side-photo':'')}>
+  <div className={'parts-map-workspace '+(mapOpen?'map-open':'map-list-only')}>
+   {mapOpen&&<div className={'parts-map-canvas jarvis-canvas '+(selectedPhoto?'has-side-photo':'')}>
     <div className="hud-grid" aria-hidden="true"/><div className="hud-scanline" aria-hidden="true"/><div className="hud-corner hud-corner-tl"/><div className="hud-corner hud-corner-tr"/><div className="hud-corner hud-corner-bl"/><div className="hud-corner hud-corner-br"/><div className="map-canvas-topline"><span><i className="hud-live-dot"/> {t('parts.vehicleInterface')} / {vehicle.make.toUpperCase()} · {vehicle.model.toUpperCase()}</span><span>{t('parts.vehicleProfile')} · {vehicle.id.toUpperCase()}</span></div><div className="hud-coordinate hud-coordinate-left">X: 04.82<br/>Y: 12.06<br/>Z: 00.34</div><div className="hud-coordinate hud-coordinate-right">TUNCAR<br/>{t('parts.systemMap')}<br/>V 1.0</div>
     {selectedPhoto&&<img className="parts-map-side-photo" src={selectedPhoto} alt={vehicle.make+' '+vehicle.model+' side profile'}/>}
      {showTechnicalMap&&<SideVehicleSchematic vehicle={vehicle}/ >}
@@ -98,7 +99,7 @@ export default function PartsExplorer({vehicle,onPartConfirmed}:{vehicle:Vehicle
     :!subsystem?active.children.map((s,i)=>{const p=systemPositions[i%systemPositions.length];return <button key={s.id} className={'map-pin subassembly-pin '+(hovered===s.id?'is-hovered':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(s.id)} onMouseLeave={stopHover} onClick={()=>chooseSubsystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{subName(s)}</span><small>{s.components.length} {t('parts.parts')}</small></button>;})
     :visibleComponents.map((c,i)=>{const p=systemPositions[i%systemPositions.length];return <button key={c.id} className={'map-pin component-pin '+(componentId===c.id?'is-selected':'')} style={{left:p.x+'%',top:p.y+'%'}} onMouseEnter={()=>startHover(c.id)} onMouseLeave={stopHover} onClick={()=>setComponentId(c.id)}><i>{String(i+1).padStart(2,'0')}</i><span>{partName(c)}</span><small>{c.ref}</small></button>;})}
     {active&&<button className="map-back-chip" onClick={()=>{if(componentId)setComponentId(null);else if(subsystemId)setSubsystemId(null);else reset();}}><ArrowLeft size={14}/> {t('parts.backLevel')}</button>}
-   </div>
+   </div>}
    <aside className="parts-map-sidebar jarvis-sidebar">
     {!active?<><div className="map-sidebar-heading"><span><i className="hud-live-dot"/> {t('parts.index')}</span><strong>{t('parts.allSystems')}</strong><small>{systems.length} {t('parts.systemsCount')}</small></div>{systems.map((s,i)=><button className="map-index-row" key={s.id} onClick={()=>chooseSystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{sysName(s)}</b><small>{s.children.length} {t('parts.groupsCount')} · {s.children.reduce((n,x)=>n+x.components.length,0)} {t('parts.parts')}</small></span><ArrowRight size={15}/></button>)}</>
     :!subsystem?<><div className="map-sidebar-heading"><span><i className="hud-live-dot"/> {t('parts.activeSystem')}</span><strong>{sysName(active)}</strong><small>{sysDescription(active)}</small></div>{active.children.map((s,i)=><button className="map-index-row" key={s.id} onClick={()=>chooseSubsystem(s.id)}><i>{String(i+1).padStart(2,'0')}</i><span><b>{subName(s)}</b><small>{s.components.length} {t('parts.components')}</small></span><ArrowRight size={15}/></button>)}</>
