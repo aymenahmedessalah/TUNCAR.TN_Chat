@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, ArrowRight, BadgeCheck, CarFront, CheckCircle2, LoaderCircle, Search } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import type { Vehicle } from './VehicleSelector';
@@ -26,6 +26,8 @@ export default function VinDecoder({initialVin,onVehicleSelect,onManualSelect}:{
   const wmiLiveText=ar?'تحديد مباشر للشركة المصنّعة':fr?'Identification constructeur en direct':'Live manufacturer identification';
   const words=ar?{title:'تحديد السيارة برقم الهيكل',help:'أدخل رقم VIN من 17 خانة. سنفكّ البيانات المتاحة ثم نطابق المحرك والقطع المؤكدة.',label:'رقم تعريف السيارة VIN',decode:'حلّل VIN',decoding:'جارٍ التحليل…',invalid:'الأحرف I وO وQ غير مقبولة في رقم VIN.',result:'نتيجة التحليل',identified:'تم تحديد السيارة',partial:'تحديد جزئي',year:'سنة الصنع',generation:'الفئة / الجيل',body:'نوع الهيكل',engine:'المحرك',engineCode:'رمز المحرك',displacement:'السعة',fuel:'الوقود',transmission:'ناقل الحركة',drive:'نظام الدفع',country:'بلد التجميع',fit:'مطابقة القطع المؤكدة',exact:'تمت مطابقة المحرك بدقة في قاعدة TUNCAR.',none:'لم يرجع المصدر رمز محرك مطابقاً. لن نعتبر أي قطعة متوافقة قبل تأكيد المحرك.',parts:'قطع مؤكدة متوافقة',confirm:'تأكيد السيارة ومواصلة البحث',manual:'اختيار السيارة يدوياً',fallback:'إذا لم يتعرف المصدر على السيارة المستوردة، يمكنك اختيارها يدوياً.',missing:'غير متوفر في بيانات المصدر',source:'مصدر البيانات',stored:'لا نخزن رقم VIN الأصلي؛ يتم حفظ بصمته المشفرة فقط.'}:fr?{title:'Identifier le véhicule par VIN',help:'Saisissez le VIN de 17 caractères. Nous décodons les données disponibles puis vérifions le moteur et les pièces compatibles.',label:'Numéro d’identification VIN',decode:'Décoder le VIN',decoding:'Décodage…',invalid:'Les caractères I, O et Q ne sont pas autorisés dans un VIN.',result:'Résultat du décodage',identified:'Véhicule identifié',partial:'Identification partielle',year:'Année modèle',generation:'Série / génération',body:'Carrosserie',engine:'Moteur',engineCode:'Code moteur',displacement:'Cylindrée',fuel:'Carburant',transmission:'Transmission',drive:'Transmission intégrale',country:'Pays d’assemblage',fit:'Compatibilité des pièces vérifiées',exact:'Le moteur exact a été trouvé dans la base TUNCAR.',none:'Le décodeur n’a pas fourni de code moteur correspondant. Aucune pièce ne sera déclarée compatible avant confirmation.',parts:'Pièces compatibles vérifiées',confirm:'Confirmer le véhicule et continuer',manual:'Choisir le véhicule manuellement',fallback:'Si le VIN du véhicule importé ne peut pas être identifié, sélectionnez-le manuellement.',missing:'Non fourni par le décodeur',source:'Source des données',stored:'Le VIN brut n’est pas enregistré ; seul son hash est mis en cache.'}:{title:'Identify your vehicle',help:'Enter the 17-character VIN. We decode available data, then match the exact engine and verified compatible parts.',label:'Vehicle Identification Number',decode:'Decode VIN',decoding:'Decoding…',invalid:'I, O and Q are not valid VIN characters.',result:'Decode result',identified:'Vehicle identified',partial:'Partial identification',year:'Model year',generation:'Generation / series',body:'Body',engine:'Engine',engineCode:'Engine code',displacement:'Displacement',fuel:'Fuel',transmission:'Transmission',drive:'Drive',country:'Assembly country',fit:'Verified parts matching',exact:'Exact engine record matched in TUNCAR.',none:'The decoder did not return an exact engine code matching TUNCAR. No part will be marked compatible until the engine is confirmed.',parts:'Verified compatible parts',confirm:'Confirm vehicle and continue',manual:'Select vehicle manually',fallback:'If the VIN provider cannot identify your imported vehicle, choose it manually.',missing:'Not provided by decoder',source:'Data source',stored:'Raw VIN is not stored; only its one-way hash is cached.'};
   const [vin,setVin]=useState(initialVin||'');
+  const vinRefs=useRef<Array<HTMLInputElement|null>>([]);
+  const rtl=ar;
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState('');
   const [result,setResult]=useState<DecodeResult|null>(null);
@@ -56,6 +58,30 @@ export default function VinDecoder({initialVin,onVehicleSelect,onManualSelect}:{
     return ()=>{window.clearTimeout(timer);controller.abort();};
   },[wmiPrefix,wmiErrorText,wmiUnavailableText]);
   const valid=/^[A-HJ-NPR-Z0-9]{17}$/.test(normalized);
+  const updateVin=(value:string)=>{setVin(value.slice(0,17));setResult(null);setError('');};
+  const focusVin=(index:number)=>{if(index>=0&&index<17)vinRefs.current[index]?.focus();};
+  const handleVinChange=(index:number,raw:string)=>{
+    const clean=raw.toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g,'');
+    if(clean.length>1){
+      const pasted=normalized.split('');
+      clean.split('').forEach((ch,i)=>{if(index+i<17)pasted[index+i]=ch;});
+      updateVin(pasted.join('').slice(0,17));focusVin(Math.min(index+clean.length,16));return;
+    }
+    const chars=normalized.split('');
+    chars[index]=clean||'';
+    updateVin(chars.join(''));
+    if(clean&&index<16)focusVin(index+1);
+  };
+  const handleVinKeyDown=(index:number,e:React.KeyboardEvent<HTMLInputElement>)=>{
+    if(e.key==='Backspace'&&!normalized[index]){e.preventDefault();if(index>0){const chars=normalized.split('');chars[index-1]='';updateVin(chars.join(''));focusVin(index-1);}}
+    else if(e.key==='ArrowLeft'){e.preventDefault();focusVin(index+(rtl?1:-1));}
+    else if(e.key==='ArrowRight'){e.preventDefault();focusVin(index+(rtl?-1:1));}
+    else if(e.key==='Delete'){const chars=normalized.split('');chars[index]='';updateVin(chars.join(''));}
+  };
+  const handleVinPaste=(e:React.ClipboardEvent<HTMLInputElement>)=>{
+    const pasted=e.clipboardData.getData('text').toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g,'');
+    if(pasted.length>1){e.preventDefault();updateVin(pasted.slice(0,17));focusVin(Math.min(pasted.length,16));}
+  };
   const decode=async()=>{
     if(!valid||!supabase)return;
     setLoading(true);setError('');setResult(null);
@@ -98,9 +124,17 @@ export default function VinDecoder({initialVin,onVehicleSelect,onManualSelect}:{
       <h1 style={{font:'800 27px Manrope',margin:'12px 0'}}>{words.title}</h1>
       <p className="muted" style={{lineHeight:1.7,marginBottom:20}}>{words.help}</p>
       <label className="muted" htmlFor="tuncar-vin">{words.label}</label>
-      <div className="form-row" style={{marginTop:7}}>
-        <input id="tuncar-vin" className="field grow" maxLength={17} autoComplete="off" spellCheck={false} value={vin} onChange={e=>{setVin(e.target.value.toUpperCase().replace(/\s+/g,'').replace(/[^A-HJ-NPR-Z0-9]/g,''));setResult(null);setError('');}} placeholder={ar?"رقم VIN من 17 خانة":fr?"VIN à 17 caractères":"17-character VIN"}/>
-        <button className="primary-btn" disabled={!valid||loading||!supabase} onClick={()=>void decode()}>{loading?<LoaderCircle size={16} className="spin"/>:<Search size={16}/>} {loading?words.decoding:words.decode}</button>
+      <div style={{marginTop:10}}>
+        <div role="group" aria-label={words.label} dir={rtl?'rtl':'ltr'} style={{display:'grid',gridTemplateColumns:'repeat(17,minmax(0,1fr))',gap:'clamp(2px,0.65vw,6px)',width:'100%'}}>
+          {Array.from({length:17},(_,index)=><input key={index} ref={node=>{vinRefs.current[index]=node;}} aria-label={(ar?'الخانة ':'VIN character ')+(index+1)} className="field" value={normalized[index]||''} onChange={e=>handleVinChange(index,e.target.value)} onKeyDown={e=>handleVinKeyDown(index,e)} onPaste={handleVinPaste} maxLength={1} autoComplete="off" autoCapitalize="characters" spellCheck={false} inputMode="text" style={{width:'100%',minWidth:0,height:'clamp(38px,7vw,48px)',padding:0,textAlign:'center',fontSize:'clamp(11px,2.5vw,16px)',fontWeight:800,direction:'ltr',borderColor:normalized[index]?'var(--teal)':'var(--line,#dce5e7)',borderRadius:7}}/>)}
+        </div>
+        <div className="form-row" style={{marginTop:12,justifyContent:'space-between',alignItems:'center',flexWrap:'wrap'}}>
+          <span className="muted" style={{fontSize:12}}>{normalized.length}/17 · {words.invalid}</span>
+          <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+            <button type="button" className="ghost-btn" onClick={()=>{updateVin('');focusVin(0);}} disabled={!normalized.length}>{ar?'مسح الكل':fr?'Effacer':'Clear'}</button>
+            <button type="button" className="primary-btn" disabled={!valid||loading||!supabase} onClick={()=>void decode()}>{loading?<LoaderCircle size={16} className="spin"/>:<Search size={16}/>} {loading?words.decoding:words.decode}</button>
+          </div>
+        </div>
       </div>
       <div className="muted" style={{fontSize:12,marginTop:8}}>{normalized.length}/17 · {words.invalid}</div>
       {normalized.length>=3&&<div className="notice" aria-live="polite" style={{marginTop:12}}>
