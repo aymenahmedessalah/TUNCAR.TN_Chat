@@ -6,7 +6,7 @@ import vehicleDatabase from '../data/vehicles.json';
 export type Vehicle = {
  id:string; make:string; model:string; years:string; category:string; image:string;
  generation?:string; year?:string; engine?:string; fuel?:string; transmission?:string;
- catalogGeneration?:string; catalogVariant?:string; photos?:Record<string,string>;
+ catalogGeneration?:string; catalogVariant?:string; displacement?:string; photos?:Record<string,string>;
 };
 type Variant = { name:string; energy?:string; phase?:string; engine?:string; ecu?:string };
 type GenerationData = { production_years?:string; phases?:{name:string;years?:string}[]; transmissions?:string[]; variants?:Variant[] };
