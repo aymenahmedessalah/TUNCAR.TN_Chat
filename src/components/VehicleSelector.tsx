@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
 import { translations } from '../translations';
 import vehicleData from '../data/vehicles.json';
-import TechnicalMap from './TechnicalMap';
+import Vehicle3DMap from './Vehicle3DMap';
+// Interactive vehicle explorer prototype.
 import './VehicleSelector.css';
 
 const data = (vehicleData as any) || {};
@@ -75,7 +76,7 @@ export default function VehicleSelector({ onSelect }: { onSelect: () => void }) 
 
       <AnimatePresence mode="wait">
         {isFinished ? (
-          <motion.div key="map" className="vs-map-wrapper"><TechnicalMap {...selection} /></motion.div>
+          <motion.div key="map" className="vs-map-wrapper"><Vehicle3DMap brand={selection.brand} model={selection.model} year={selection.year} /></motion.div>
         ) : (
           <motion.div 
             key="selection" 
