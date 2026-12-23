@@ -75,10 +75,15 @@ export default function VinDecoder({initialVin,onVehicleSelect,onManualSelect}:{
     if(clean&&index<16)focusVin(index+1);
   };
   const handleVinKeyDown=(index:number,e:KeyboardEvent<HTMLInputElement>)=>{
-    if(e.key==='Backspace'&&normalized[index]===' '){e.preventDefault();if(index>0){const chars=normalized.split('');chars[index-1]=' ';updateVin(chars.join(''));focusVin(index-1);}}
+    if(e.key==='Backspace'||e.key==='Delete'){
+      e.preventDefault();
+      const chars=normalized.split('');
+      chars[index]=' ';
+      updateVin(chars.join(''));
+      if(index>0)focusVin(index-1);
+    }
     else if(e.key==='ArrowLeft'){e.preventDefault();focusVin(index+(rtl?1:-1));}
     else if(e.key==='ArrowRight'){e.preventDefault();focusVin(index+(rtl?-1:1));}
-    else if(e.key==='Delete'){const chars=normalized.split('');chars[index]=' ';updateVin(chars.join(''));}
   };
   const handleVinPaste=(e:ClipboardEvent<HTMLInputElement>)=>{
     const pasted=e.clipboardData.getData('text').toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g,'');
