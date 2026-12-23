@@ -1002,7 +1002,10 @@ html[data-tuncar-theme="dark"]{--surface:#17252b;--surface-soft:#203238}
   border-radius:8px;
   background:var(--paper,#fff)!important;
   color:var(--ink,#52646a)!important;
-  font:600 11px/1.2 inherit;
+  font-family:inherit;
+  font-size:11px;
+  font-weight:600;
+  line-height:1.2;
 }
 .tn-app .smart-search-add:hover,
 .tn-app .smart-search-add:focus-visible{
