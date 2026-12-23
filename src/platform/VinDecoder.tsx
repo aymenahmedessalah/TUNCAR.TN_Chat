@@ -25,8 +25,31 @@ export default function VinDecoder({initialVin,onVehicleSelect,onManualSelect}:{
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState('');
   const [result,setResult]=useState<DecodeResult|null>(null);
+  const [wmi,setWmi]=useState<{make:string;manufacturer:string;vehicleType:string}|null>(null);
+  const [wmiLoading,setWmiLoading]=useState(false);
+  const [wmiError,setWmiError]=useState('');
+  const [confirmedDisplacement,setConfirmedDisplacement]=useState('');
+  const [confirmedFuel,setConfirmedFuel]=useState('');
   useEffect(()=>{if(initialVin)setVin(initialVin.toUpperCase());},[initialVin]);
   const normalized=vin.toUpperCase().replace(/\s+/g,'');
+  useEffect(()=>{
+    setWmi(null);setWmiError('');
+    if(normalized.length!==3)return;
+    const controller=new AbortController();
+    const timer=window.setTimeout(async()=>{
+      setWmiLoading(true);
+      try{
+        const response=await fetch('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeWMI/'+encodeURIComponent(normalized)+'?format=json',{signal:controller.signal});
+        if(!response.ok)throw new Error('WMI lookup unavailable');
+        const payload=await response.json();
+        const row=payload?.Results?.[0];
+        if(row&&(row.Make||row.ManufacturerName))setWmi({make:row.Make||'',manufacturer:row.ManufacturerName||'',vehicleType:row.VehicleType||''});
+        else setWmiError('No manufacturer record found for this WMI in the current source.');
+      }catch(error){if(!controller.signal.aborted)setWmiError('Live manufacturer lookup is temporarily unavailable.');}
+      finally{if(!controller.signal.aborted)setWmiLoading(false);}
+    },250);
+    return ()=>{window.clearTimeout(timer);controller.abort();};
+  },[normalized]);
   const valid=/^[A-HJ-NPR-Z0-9]{17}$/.test(normalized);
   const decode=async()=>{
     if(!valid||!supabase)return;
@@ -37,6 +60,8 @@ export default function VinDecoder({initialVin,onVehicleSelect,onManualSelect}:{
       const decoded=data as DecodeResult;
       if(!decoded?.success)throw new Error(decoded?.message||'The VIN could not be identified by the current provider.');
       setResult(decoded);
+      setConfirmedDisplacement(decoded.engine?.displacement_cc?String(decoded.engine.displacement_cc):decoded.decoded?.displacement||'');
+      setConfirmedFuel(decoded.engine?.fuel||decoded.decoded?.fuel||'');
     }catch(e){setError(e instanceof Error?e.message:'VIN decoding failed. Please try again.');}
     finally{setLoading(false);}
   };
@@ -53,10 +78,11 @@ export default function VinDecoder({initialVin,onVehicleSelect,onManualSelect}:{
       category:d.body||d.vehicleType||'Vehicle',
       image:'',
       engine:engine?.engine_code||d.engineCode||d.engine||undefined,
-      fuel:engine?.fuel||d.fuel||undefined,
+      fuel:confirmedFuel||engine?.fuel||d.fuel||undefined,
       transmission:engine?.gearbox||d.transmission||undefined,
       catalogGeneration:engine?.generation_id,
-      catalogVariant:engine?.engine_code||d.engineCode||undefined
+      catalogVariant:engine?.engine_code||d.engineCode||undefined,
+      displacement:confirmedDisplacement||undefined
     };
     onVehicleSelect(vehicle);
   };
@@ -72,6 +98,9 @@ export default function VinDecoder({initialVin,onVehicleSelect,onManualSelect}:{
         <button className="primary-btn" disabled={!valid||loading||!supabase} onClick={()=>void decode()}>{loading?<LoaderCircle size={16} className="spin"/>:<Search size={16}/>} {loading?words.decoding:words.decode}</button>
       </div>
       <div className="muted" style={{fontSize:12,marginTop:8}}>{normalized.length}/17 · {words.invalid}</div>
+      {normalized.length>=3&&<div className="notice" aria-live="polite" style={{marginTop:12}}>
+        {wmiLoading?<span>Looking up manufacturer…</span>:wmi?<><strong>{wmi.make||wmi.manufacturer}</strong>{wmi.vehicleType?' · '+wmi.vehicleType:''}<small style={{display:'block',marginTop:3}}>WMI {normalized.slice(0,3)} · Live manufacturer identification</small></>:wmiError?<span>{wmiError}</span>:<span>Checking manufacturer…</span>}
+      </div>}
       {error&&<div className="notice" role="alert" style={{marginTop:14,display:'flex',gap:8,alignItems:'center'}}><AlertCircle size={17}/>{error}</div>}
       {d&&<section style={{marginTop:22,borderTop:'1px solid var(--line,#dce5e7)',paddingTop:20}}>
         <div style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',flexWrap:'wrap'}}>
@@ -82,6 +111,14 @@ export default function VinDecoder({initialVin,onVehicleSelect,onManualSelect}:{
           {[
             [words.year,d.year],[words.generation,d.series],[words.body,d.body],[words.engine,result.engine?.display_name||d.engine],[words.engineCode,result.engine?.engine_code||d.engineCode],[words.displacement,d.displacement],[words.fuel,result.engine?.fuel||d.fuel],[words.transmission,result.engine?.gearbox||d.transmission],[words.drive,d.drive],[words.country,d.plantCountry]
           ].map(([k,v])=><div className="panel" key={String(k)} style={{padding:12}}><small className="muted">{k}</small><strong style={{display:'block',marginTop:4,fontSize:14}}>{label(v as string|null,words.missing)}</strong></div>)}
+        </div>
+        <div className="panel" style={{marginTop:14,padding:14}}>
+          <strong>{ar?'تأكيد معلومات المحرك':fr?'Confirmer les données moteur':'Confirm engine details'}</strong>
+          <p className="muted" style={{fontSize:12,margin:'5px 0 12px'}}>{ar?'راجع السعة والوقود وصحّح القيم إذا لزم قبل اعتماد السيارة.':fr?'Vérifiez la cylindrée et le carburant avant de confirmer le véhicule.':'Review displacement and fuel, and correct them if needed before confirming the vehicle.'}</p>
+          <div className="layout-two">
+            <label className="muted">{words.displacement}<input className="field" style={{display:'block',width:'100%',marginTop:5}} value={confirmedDisplacement} onChange={e=>setConfirmedDisplacement(e.target.value)} placeholder={words.missing}/></label>
+            <label className="muted">{words.fuel}<input className="field" style={{display:'block',width:'100%',marginTop:5}} value={confirmedFuel} onChange={e=>setConfirmedFuel(e.target.value)} placeholder={words.missing}/></label>
+          </div>
         </div>
         <div className="notice" style={{marginTop:14}}>
           <div style={{display:'flex',alignItems:'center',gap:8}}><CheckCircle2 size={17}/><strong>{words.fit}</strong></div>
