@@ -32,14 +32,15 @@ export default function VinDecoder({initialVin,onVehicleSelect,onManualSelect}:{
   const [confirmedFuel,setConfirmedFuel]=useState('');
   useEffect(()=>{if(initialVin)setVin(initialVin.toUpperCase());},[initialVin]);
   const normalized=vin.toUpperCase().replace(/\s+/g,'');
+  const wmiPrefix=normalized.slice(0,3);
   useEffect(()=>{
     setWmi(null);setWmiError('');
-    if(normalized.length!==3)return;
+    if(wmiPrefix.length!==3)return;
     const controller=new AbortController();
     const timer=window.setTimeout(async()=>{
       setWmiLoading(true);
       try{
-        const response=await fetch('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeWMI/'+encodeURIComponent(normalized)+'?format=json',{signal:controller.signal});
+        const response=await fetch('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeWMI/'+encodeURIComponent(wmiPrefix)+'?format=json',{signal:controller.signal});
         if(!response.ok)throw new Error('WMI lookup unavailable');
         const payload=await response.json();
         const row=payload?.Results?.[0];
@@ -49,7 +50,7 @@ export default function VinDecoder({initialVin,onVehicleSelect,onManualSelect}:{
       finally{if(!controller.signal.aborted)setWmiLoading(false);}
     },250);
     return ()=>{window.clearTimeout(timer);controller.abort();};
-  },[normalized]);
+  },[wmiPrefix]);
   const valid=/^[A-HJ-NPR-Z0-9]{17}$/.test(normalized);
   const decode=async()=>{
     if(!valid||!supabase)return;
