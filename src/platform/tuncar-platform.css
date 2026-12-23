@@ -915,3 +915,16 @@ html[data-tuncar-theme="dark"]{--surface:#17252b;--surface-soft:#203238}
 @media(max-width:760px){.owner-ops-grid{grid-template-columns:1fr}.owner-ops-heading{align-items:flex-start;flex-direction:column}.owner-obligation-form{grid-template-columns:1fr}.owner-obligation-notes,.owner-form-actions{grid-column:auto}.owner-obligation-card{align-items:flex-start;flex-direction:column}.owner-obligation-side{width:100%;display:flex;justify-items:stretch;justify-content:space-between;align-items:center}.owner-ticket-card{grid-template-columns:1fr}.owner-ticket-card>.field{width:100%}.owner-ops-title{align-items:flex-start;flex-direction:column}}
 
 .admin-helpdesk{margin:16px 0;padding:16px}.admin-helpdesk-head{display:flex;justify-content:space-between;align-items:center;gap:14px}.admin-helpdesk-head h3{display:flex;align-items:center;gap:8px;margin:6px 0;font:800 15px Manrope}.admin-helpdesk-head p{margin:0;color:var(--muted);font-size:11px}.admin-helpdesk-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}.admin-helpdesk-form textarea,.admin-helpdesk-form button{grid-column:1/-1}.admin-helpdesk-list>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.admin-helpdesk-list>div>span:first-child{display:grid;gap:3px}.admin-helpdesk-list b{font-size:11px}.admin-helpdesk-list small{font-size:10px;color:var(--muted)}.admin-helpdesk-note{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10px;margin-top:10px}@media(max-width:650px){.admin-helpdesk-head{align-items:flex-start;flex-direction:column}.admin-helpdesk-form{grid-template-columns:1fr}.admin-helpdesk-form textarea,.admin-helpdesk-form button{grid-column:auto}}
+
+/* Viewport-safe dialogs and pop-up windows */
+.modal-backdrop{overflow-y:auto;overscroll-behavior:contain;padding:clamp(12px,3vw,24px);padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.modal{max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;min-width:0}
+@media(max-width:640px){
+  .modal-backdrop{place-items:end center;padding:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  .modal{width:100%;max-width:none;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px);border-radius:18px 18px 0 0;padding:clamp(16px,4vw,22px)}
+  .modal :is(input,select,textarea,button){max-width:100%}
+}
+@media(max-height:560px) and (min-width:641px){
+  .modal-backdrop{align-items:start}
+  .modal{max-height:calc(100dvh - 24px)}
+}
