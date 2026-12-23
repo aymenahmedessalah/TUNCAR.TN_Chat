@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AlertCircle, ArrowRight, BadgeCheck, CarFront, CheckCircle2, LoaderCircle, Search } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import type { Vehicle } from './VehicleSelector';
+import { useLanguage } from '../context/LanguageContext';
 
 type DecodeResult = {
   success:boolean; cached?:boolean; provider?:string; confidence?:string;
@@ -15,8 +16,11 @@ type DecodeResult = {
   compatibleParts?:Array<{id:string;part_id:string;verification_status:string;match_method:string|null;confidence_score:number|null;parts:{id:string;name:string;manufacturer_reference:string|null;oem_references:string[]|null;brand:string|null}|null}>;
   error?:string; message?:string;
 };
-const label=(value:string|null|undefined)=>value||'Not provided by decoder';
+const label=(value:string|null|undefined,fallback='Not provided by decoder')=>value||fallback;
 export default function VinDecoder({initialVin,onVehicleSelect,onManualSelect}:{initialVin?:string;onVehicleSelect:(vehicle:Vehicle)=>void;onManualSelect:()=>void}){
+  const {lang}=useLanguage();
+  const ar=lang==='ar', fr=lang==='fr';
+  const words=ar?{title:'تحديد السيارة برقم الهيكل',help:'أدخل رقم VIN من 17 خانة. سنفكّ البيانات المتاحة ثم نطابق المحرك والقطع المؤكدة.',label:'رقم تعريف السيارة VIN',decode:'حلّل VIN',decoding:'جارٍ التحليل…',invalid:'الأحرف I وO وQ غير مقبولة في رقم VIN.',result:'نتيجة التحليل',identified:'تم تحديد السيارة',partial:'تحديد جزئي',year:'سنة الصنع',generation:'الفئة / الجيل',body:'نوع الهيكل',engine:'المحرك',engineCode:'رمز المحرك',displacement:'السعة',fuel:'الوقود',transmission:'ناقل الحركة',drive:'نظام الدفع',country:'بلد التجميع',fit:'مطابقة القطع المؤكدة',exact:'تمت مطابقة المحرك بدقة في قاعدة TUNCAR.',none:'لم يرجع المصدر رمز محرك مطابقاً. لن نعتبر أي قطعة متوافقة قبل تأكيد المحرك.',parts:'قطع مؤكدة متوافقة',confirm:'تأكيد السيارة ومواصلة البحث',manual:'اختيار السيارة يدوياً',fallback:'إذا لم يتعرف المصدر على السيارة المستوردة، يمكنك اختيارها يدوياً.',missing:'غير متوفر في بيانات المصدر',source:'مصدر البيانات',stored:'لا نخزن رقم VIN الأصلي؛ يتم حفظ بصمته المشفرة فقط.'}:fr?{title:'Identifier le véhicule par VIN',help:'Saisissez le VIN de 17 caractères. Nous décodons les données disponibles puis vérifions le moteur et les pièces compatibles.',label:'Numéro d’identification VIN',decode:'Décoder le VIN',decoding:'Décodage…',invalid:'Les caractères I, O et Q ne sont pas autorisés dans un VIN.',result:'Résultat du décodage',identified:'Véhicule identifié',partial:'Identification partielle',year:'Année modèle',generation:'Série / génération',body:'Carrosserie',engine:'Moteur',engineCode:'Code moteur',displacement:'Cylindrée',fuel:'Carburant',transmission:'Transmission',drive:'Transmission intégrale',country:'Pays d’assemblage',fit:'Compatibilité des pièces vérifiées',exact:'Le moteur exact a été trouvé dans la base TUNCAR.',none:'Le décodeur n’a pas fourni de code moteur correspondant. Aucune pièce ne sera déclarée compatible avant confirmation.',parts:'Pièces compatibles vérifiées',confirm:'Confirmer le véhicule et continuer',manual:'Choisir le véhicule manuellement',fallback:'Si le VIN du véhicule importé ne peut pas être identifié, sélectionnez-le manuellement.',missing:'Non fourni par le décodeur',source:'Source des données',stored:'Le VIN brut n’est pas enregistré ; seul son hash est mis en cache.'}:{title:'Identify your vehicle',help:'Enter the 17-character VIN. We decode available data, then match the exact engine and verified compatible parts.',label:'Vehicle Identification Number',decode:'Decode VIN',decoding:'Decoding…',invalid:'I, O and Q are not valid VIN characters.',result:'Decode result',identified:'Vehicle identified',partial:'Partial identification',year:'Model year',generation:'Generation / series',body:'Body',engine:'Engine',engineCode:'Engine code',displacement:'Displacement',fuel:'Fuel',transmission:'Transmission',drive:'Drive',country:'Assembly country',fit:'Verified parts matching',exact:'Exact engine record matched in TUNCAR.',none:'The decoder did not return an exact engine code matching TUNCAR. No part will be marked compatible until the engine is confirmed.',parts:'Verified compatible parts',confirm:'Confirm vehicle and continue',manual:'Select vehicle manually',fallback:'{words.fallback}',missing:'Not provided by decoder',source:'Data source',stored:'Raw VIN is not stored; only its one-way hash is cached.'};
   const [vin,setVin]=useState(initialVin||'');
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState('');
@@ -60,38 +64,38 @@ export default function VinDecoder({initialVin,onVehicleSelect,onManualSelect}:{
   return <div style={{maxWidth:760,margin:'35px auto'}}>
     <div className="panel">
       <div className="eyebrow" style={{color:'var(--teal)'}}>TUNCAR · VIN IDENTIFICATION</div>
-      <h1 style={{font:'800 27px Manrope',margin:'12px 0'}}>Identify your vehicle</h1>
-      <p className="muted" style={{lineHeight:1.7,marginBottom:20}}>Enter the 17-character VIN. We decode the available manufacturer data, then match the exact engine and only show parts with verified fitment records.</p>
-      <label className="muted" htmlFor="tuncar-vin">Vehicle Identification Number</label>
+      <h1 style={{font:'800 27px Manrope',margin:'12px 0'}}>{words.title}</h1>
+      <p className="muted" style={{lineHeight:1.7,marginBottom:20}}>{words.help}</p>
+      <label className="muted" htmlFor="tuncar-vin">{words.label}</label>
       <div className="form-row" style={{marginTop:7}}>
-        <input id="tuncar-vin" className="field grow" maxLength={17} autoComplete="off" spellCheck={false} value={vin} onChange={e=>{setVin(e.target.value.toUpperCase().replace(/\s+/g,'').replace(/[^A-HJ-NPR-Z0-9]/g,''));setResult(null);setError('');}} placeholder="e.g. 1HGCM82633A004352"/>
+        <input id="tuncar-vin" className="field grow" maxLength={17} autoComplete="off" spellCheck={false} value={vin} onChange={e=>{setVin(e.target.value.toUpperCase().replace(/\s+/g,'').replace(/[^A-HJ-NPR-Z0-9]/g,''));setResult(null);setError('');}} placeholder="17-character VIN"/>
         <button className="primary-btn" disabled={!valid||loading||!supabase} onClick={()=>void decode()}>{loading?<LoaderCircle size={16} className="spin"/>:<Search size={16}/>} {loading?'Decoding…':'Decode VIN'}</button>
       </div>
-      <div className="muted" style={{fontSize:12,marginTop:8}}>{normalized.length}/17 · I, O and Q are not valid VIN characters.</div>
+      <div className="muted" style={{fontSize:12,marginTop:8}}>{normalized.length}/17 · {words.invalid}</div>
       {error&&<div className="notice" role="alert" style={{marginTop:14,display:'flex',gap:8,alignItems:'center'}}><AlertCircle size={17}/>{error}</div>}
       {d&&<section style={{marginTop:22,borderTop:'1px solid var(--line,#dce5e7)',paddingTop:20}}>
         <div style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',flexWrap:'wrap'}}>
-          <div><span className="eyebrow" style={{color:'var(--teal)'}}>DECODE RESULT</span><h2 style={{margin:'7px 0'}}>{d.make||d.manufacturer||'Unknown manufacturer'} {d.model||''}</h2></div>
-          <span className="notice" style={{display:'inline-flex',alignItems:'center',gap:6}}><BadgeCheck size={15}/>{result.confidence==='basic_vehicle_identified'?'Vehicle identified':'Partial identification'}</span>
+          <div><span className="eyebrow" style={{color:'var(--teal)'}}>{words.result}</span><h2 style={{margin:'7px 0'}}>{d.make||d.manufacturer||'Unknown manufacturer'} {d.model||''}</h2></div>
+          <span className="notice" style={{display:'inline-flex',alignItems:'center',gap:6}}><BadgeCheck size={15}/>{result.confidence==='basic_vehicle_identified'?words.identified:words.partial}</span>
         </div>
         <div className="layout-two" style={{marginTop:14}}>
           {[
-            ['Model year',d.year],['Generation / series',d.series],['Body',d.body],['Engine',result.engine?.display_name||d.engine],['Engine code',result.engine?.engine_code||d.engineCode],['Displacement',d.displacement],['Fuel',result.engine?.fuel||d.fuel],['Transmission',result.engine?.gearbox||d.transmission],['Drive',d.drive],['Assembly country',d.plantCountry]
-          ].map(([k,v])=><div className="panel" key={k} style={{padding:12}}><small className="muted">{k}</small><strong style={{display:'block',marginTop:4,fontSize:14}}>{label(v as string|null)}</strong></div>)}
+            [words.year,d.year],[words.generation,d.series],[words.body,d.body],[words.engine,result.engine?.display_name||d.engine],[words.engineCode,result.engine?.engine_code||d.engineCode],[words.displacement,d.displacement],[words.fuel,result.engine?.fuel||d.fuel],[words.transmission,result.engine?.gearbox||d.transmission],[words.drive,d.drive],[words.country,d.plantCountry]
+          ].map(([k,v])=><div className="panel" key={String(k)} style={{padding:12}}><small className="muted">{k}</small><strong style={{display:'block',marginTop:4,fontSize:14}}>{label(v as string|null,words.missing)}</strong></div>)}
         </div>
         <div className="notice" style={{marginTop:14}}>
-          <div style={{display:'flex',alignItems:'center',gap:8}}><CheckCircle2 size={17}/><strong>Verified parts matching</strong></div>
+          <div style={{display:'flex',alignItems:'center',gap:8}}><CheckCircle2 size={17}/><strong>{words.fit}</strong></div>
           {result.engine
-            ? <p style={{margin:'7px 0 0'}}>Exact engine record matched in TUNCAR. {result.compatibleParts?.length||0} verified part fitments found.</p>
-            : <p style={{margin:'7px 0 0'}}>The decoder did not return an exact engine code that matches TUNCAR's engine catalogue. No part will be marked compatible until the engine is confirmed.</p>}
+            ? <p style={{margin:'7px 0 0'}}>{words.exact} {result.compatibleParts?.length||0} {words.parts.toLowerCase()}.</p>
+            : <p style={{margin:'7px 0 0'}}>{words.none}</p>}
           {!!result.compatibleParts?.length&&<ul style={{margin:'10px 0 0',paddingInlineStart:20}}>{result.compatibleParts.map(p=><li key={p.id}>{p.parts?.name||'Part'} · {p.parts?.manufacturer_reference||p.parts?.oem_references?.[0]||'Reference not provided'} · {p.match_method||'Verified fitment'}</li>)}</ul>}
         </div>
-        <div className="muted" style={{fontSize:12,marginTop:10}}>Data source: {result.provider||'VIN decoder'}{result.cached?' · cached result':''}. Raw VIN is not stored; only a one-way hash is cached.</div>
-        <button className="primary-btn" style={{marginTop:16}} onClick={choose}><CarFront size={16}/> Confirm vehicle and continue <ArrowRight size={15}/></button>
+        <div className="muted" style={{fontSize:12,marginTop:10}}>{words.source}: {result.provider||'VIN decoder'}{result.cached?' · cached result':''}. {words.stored}</div>
+        <button className="primary-btn" style={{marginTop:16}} onClick={choose}><CarFront size={16}/> {words.confirm} <ArrowRight size={15}/></button>
       </section>}
       <div style={{display:'flex',justifyContent:'space-between',gap:12,alignItems:'center',flexWrap:'wrap',marginTop:20}}>
         <span className="muted" style={{fontSize:12}}>If the VIN provider cannot identify your imported vehicle, choose it manually.</span>
-        <button className="ghost-btn" onClick={onManualSelect}>Select vehicle manually</button>
+        <button className="ghost-btn" onClick={onManualSelect}>{words.manual}</button>
       </div>
     </div>
   </div>;
