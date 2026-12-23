@@ -928,3 +928,12 @@ html[data-tuncar-theme="dark"]{--surface:#17252b;--surface-soft:#203238}
   .modal-backdrop{align-items:start}
   .modal{max-height:calc(100dvh - 24px)}
 }
+
+/* Magic Map is opt-in: keep the fast parts index as the default view. */
+.magic-map-toggle{white-space:nowrap;display:inline-flex;align-items:center;gap:9px}
+.magic-map-toggle span{font-size:17px;line-height:1}
+.parts-map-workspace.map-list-only{display:block}
+.parts-map-workspace.map-list-only .parts-map-sidebar{max-height:none;min-height:0;display:flex;flex-direction:column}
+.parts-map-workspace.map-open{grid-template-columns:minmax(0,1fr) minmax(215px,270px)}
+.parts-map-workspace.map-open .parts-map-canvas{content-visibility:auto;contain-intrinsic-size:430px}
+@media(max-width:900px){.parts-map-workspace.map-open{grid-template-columns:1fr}}
