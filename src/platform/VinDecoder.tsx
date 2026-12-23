@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { AlertCircle, ArrowRight, BadgeCheck, CarFront, CheckCircle2, LoaderCircle, Search } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import type { Vehicle } from './VehicleSelector';
@@ -74,13 +74,13 @@ export default function VinDecoder({initialVin,onVehicleSelect,onManualSelect}:{
     updateVin(chars.join(''));
     if(clean&&index<16)focusVin(index+1);
   };
-  const handleVinKeyDown=(index:number,e:React.KeyboardEvent<HTMLInputElement>)=>{
+  const handleVinKeyDown=(index:number,e:KeyboardEvent<HTMLInputElement>)=>{
     if(e.key==='Backspace'&&normalized[index]===' '){e.preventDefault();if(index>0){const chars=normalized.split('');chars[index-1]=' ';updateVin(chars.join(''));focusVin(index-1);}}
     else if(e.key==='ArrowLeft'){e.preventDefault();focusVin(index+(rtl?1:-1));}
     else if(e.key==='ArrowRight'){e.preventDefault();focusVin(index+(rtl?-1:1));}
     else if(e.key==='Delete'){const chars=normalized.split('');chars[index]=' ';updateVin(chars.join(''));}
   };
-  const handleVinPaste=(e:React.ClipboardEvent<HTMLInputElement>)=>{
+  const handleVinPaste=(e:ClipboardEvent<HTMLInputElement>)=>{
     const pasted=e.clipboardData.getData('text').toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g,'');
     if(pasted.length>1){e.preventDefault();updateVin(pasted.slice(0,17));focusVin(Math.min(pasted.length,16));}
   };
