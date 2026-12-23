@@ -937,3 +937,94 @@ html[data-tuncar-theme="dark"]{--surface:#17252b;--surface-soft:#203238}
 .parts-map-workspace.map-open{grid-template-columns:minmax(0,1fr) minmax(215px,270px)}
 .parts-map-workspace.map-open .parts-map-canvas{content-visibility:auto;contain-intrinsic-size:430px}
 @media(max-width:900px){.parts-map-workspace.map-open{grid-template-columns:1fr}}
+
+
+/* Consistent, neutral live-search dropdown across vehicle and part results. */
+.tn-app .smart-search-results{
+  background:var(--paper,#fff)!important;
+  color:var(--ink,#17262d)!important;
+  border:1px solid var(--line,#dce5e2)!important;
+  border-radius:14px;
+  padding:8px;
+}
+.tn-app .smart-search-group{background:transparent!important}
+.tn-app .smart-search-group>small{color:var(--muted,#68777d)!important}
+.tn-app .smart-search-row,
+.tn-app .smart-search-row.smart-search-product{
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  width:100%;
+  min-height:48px;
+  gap:10px;
+  margin:2px 0;
+  padding:9px 11px;
+  border:1px solid transparent!important;
+  border-radius:9px;
+  background:transparent!important;
+  color:var(--ink,#17262d)!important;
+  font:inherit;
+  text-align:left;
+  text-decoration:none;
+  cursor:pointer;
+  appearance:none;
+}
+.tn-app .smart-search-row:hover,
+.tn-app .smart-search-row:focus-visible{
+  background:var(--surface-soft,#f2f6f4)!important;
+  border-color:var(--line,#dce5e2)!important;
+  outline:2px solid color-mix(in srgb,var(--teal) 30%,transparent);
+  outline-offset:-2px;
+}
+.tn-app .smart-search-pick{
+  display:flex;
+  flex:1 1 auto;
+  align-items:center;
+  min-width:0;
+  min-height:28px;
+  padding:0;
+  border:0;
+  background:transparent!important;
+  color:inherit!important;
+  font:inherit;
+  text-align:left;
+}
+.tn-app .smart-search-row>span,
+.tn-app .smart-search-pick>span{flex:1;min-width:0}
+.tn-app .smart-search-row b{color:var(--ink,#17262d)!important}
+.tn-app .smart-search-row span small{color:var(--muted,#68777d)!important}
+.tn-app .smart-search-row svg{flex:0 0 18px;color:var(--muted,#68777d)!important}
+.tn-app .smart-search-add{
+  flex:0 0 auto;
+  min-height:32px;
+  padding:6px 9px;
+  border:1px solid var(--line,#dce5e2)!important;
+  border-radius:8px;
+  background:var(--paper,#fff)!important;
+  color:var(--ink,#52646a)!important;
+  font:600 11px/1.2 inherit;
+}
+.tn-app .smart-search-add:hover,
+.tn-app .smart-search-add:focus-visible{
+  background:var(--surface-soft,#f2f6f4)!important;
+  border-color:var(--teal,#087f70)!important;
+  color:var(--ink,#17262d)!important;
+}
+.tn-app .smart-search-empty{
+  padding:18px 12px;
+  color:var(--muted,#68777d)!important;
+  background:transparent!important;
+}
+.tn-app[data-theme="dark"] .smart-search-row,
+.tn-app[data-theme="dark"] .smart-search-row.smart-search-product,
+.tn-app[data-theme="dim"] .smart-search-row,
+.tn-app[data-theme="dim"] .smart-search-row.smart-search-product{background:transparent!important}
+.tn-app[data-theme="dark"] .smart-search-row:hover,
+.tn-app[data-theme="dark"] .smart-search-row:focus-visible,
+.tn-app[data-theme="dim"] .smart-search-row:hover,
+.tn-app[data-theme="dim"] .smart-search-row:focus-visible{background:var(--surface-soft)!important}
+@media(max-width:640px){
+  .tn-app .smart-search-results{left:0;right:0;width:100%;max-width:calc(100vw - 24px);max-height:min(65vh,440px)}
+  .tn-app .smart-search-row{gap:7px;padding:9px 8px}
+  .tn-app .smart-search-add{max-width:112px;white-space:normal}
+}
