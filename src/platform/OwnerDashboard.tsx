@@ -23,7 +23,7 @@ const dateKey=(date:Date)=>date.toISOString().slice(0,10);
 const number=(n:number,locale:string)=>n.toLocaleString(locale);
 const relative=(date:string,lang:string)=>{const ms=Date.now()-new Date(date).getTime();const mins=Math.max(0,Math.floor(ms/60000));return mins<1?(lang==='ar'?'الآن':lang==='fr'?'À l’instant':'Just now'):mins<60?(lang==='ar'? 'منذ '+mins+' د':lang==='fr'?'Il y a '+mins+' min':mins+'m ago'):Math.floor(mins/60)<24?(lang==='ar'?'منذ '+Math.floor(mins/60)+' س':lang==='fr'?'Il y a '+Math.floor(mins/60)+' h':Math.floor(mins/60)+'h ago'):(lang==='ar'?'منذ '+Math.floor(mins/1440)+' ي':lang==='fr'?'Il y a '+Math.floor(mins/1440)+' j':Math.floor(mins/1440)+'d ago');};
 
-export default function OwnerDashboard() {
+export default function OwnerDashboard({ onOpenCatalog }: { onOpenCatalog?: () => void }) {
   const { profile } = useSupabaseAuth();
   const { lang } = useLanguage();
   const [data,setData]=useState<Snapshot>(zero);
@@ -131,6 +131,6 @@ export default function OwnerDashboard() {
       <section className="panel owner-panel owner-catalog-health"><div className="owner-panel-head"><div><h2>{label('Catalogue and platform health','État du catalogue et de la plateforme','حالة الكتالوج والمنصة')}</h2><p>{label('Live totals from production database','Totaux réels de la base de production','الأعداد الحقيقية من قاعدة الإنتاج')}</p></div><Database size={18}/></div><div className="owner-health-grid"><div><span>{label('Vehicle makes','Marques','الماركات')}</span><b>{fmt(data.makes)}</b></div><div><span>{label('Vehicle generations','Générations','الأجيال')}</span><b>{fmt(data.generations)}</b></div><div><span>{label('Engine variants','Motorisations','المحركات')}</span><b>{fmt(data.engines)}</b></div><div><span>{label('Active listings','Annonces actives','الإعلانات النشطة')}</span><b>{fmt(data.activeListings)}</b></div><div><span>{label('Completed orders','Commandes terminées','الطلبات المكتملة')}</span><b>{fmt(data.completed)}</b></div><div><span>{label('Conversion · 30d','Conversion · 30j','التحويل · 30ي')}</span><b>{data.unique30d?((data.orders/data.unique30d)*100).toFixed(1)+'%':'—'}</b></div></div><div className="owner-security-note"><ShieldCheck size={15}/>{label('Analytics is owner-only. Visitor IDs are random and no IP addresses are stored.','Les statistiques sont réservées au propriétaire. Identifiants aléatoires, sans stockage des adresses IP.','التحليلات للمالك فقط. معرّفات عشوائية دون تخزين عناوين IP.')}</div></section>
     </>}
     <div className="owner-admin-users"><AdminUserManagement/></div>
-    <OwnerOperations/>
+    <OwnerOperations onOpenCatalog={onOpenCatalog}/>
   </div>;
 }
