@@ -54,7 +54,7 @@ export default function VinDecoder({initialVin,onVehicleSelect,onManualSelect}:{
       finally{if(!controller.signal.aborted)setWmiLoading(false);}
     },250);
     return ()=>{window.clearTimeout(timer);controller.abort();};
-  },[wmiPrefix]);
+  },[wmiPrefix,wmiErrorText,wmiUnavailableText]);
   const valid=/^[A-HJ-NPR-Z0-9]{17}$/.test(normalized);
   const decode=async()=>{
     if(!valid||!supabase)return;
