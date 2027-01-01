@@ -21,7 +21,7 @@ const copy = {
     date:'التاريخ', mileage:'الكيلومترات', titleField:'العنوان', details:'التفاصيل', save:'إضافة للسجلّ', saving:'جارٍ الحفظ…',
     verified:'موثّق', unverified:'تصريح غير موثّق', source:'مصدر', ownerReport:'تصريح مستخدم', success:'تم تسجيل الحدث.',
     decodeFailed:'تعذّر تحديد السيارة. تأكد من VIN وحاول مجدداً.', genericError:'حدث خطأ. حاول مرة أخرى.',
-    make:'الشركة', model:'الموديل', year:'السنة', status:'حالة الطلب', uploadSuccess:'تم إرسال بطاقة التسجيل بنجاح.',
+    make:'الشركة', model:'الموديل', year:'السنة', status:'حالة الطلب', uploadSuccess:'تم إرسال بطاقة التسجيل بنجاح.', reviewQueue:'طلبات التحقّق', approve:'قبول الطلب', reject:'رفض الطلب', viewEvidence:'عرض بطاقة التسجيل',
   },
   fr: {
     title:'Historique du véhicule', intro:'Un dossier unique lié au VIN, conservé avec le véhicule même après un changement de propriétaire ou d’immatriculation.',
@@ -34,7 +34,7 @@ const copy = {
     add:'Ajouter un événement', type:'Type', breakdown:'Panne', maintenance:'Entretien', inspection:'Contrôle', transfer:'Changement d’immatriculation',
     date:'Date', mileage:'Kilométrage', titleField:'Titre', details:'Détails', save:'Ajouter', saving:'Enregistrement…',
     verified:'Vérifié', unverified:'Déclaration non vérifiée', source:'Source', ownerReport:'Déclaration utilisateur', success:'Événement enregistré.',
-    decodeFailed:'Véhicule non identifié. Vérifiez le VIN.', genericError:'Une erreur est survenue.', make:'Marque', model:'Modèle', year:'Année', status:'Statut', uploadSuccess:'Carte grise envoyée.',
+    decodeFailed:'Véhicule non identifié. Vérifiez le VIN.', genericError:'Une erreur est survenue.', make:'Marque', model:'Modèle', year:'Année', status:'Statut', uploadSuccess:'Carte grise envoyée.', reviewQueue:'Demandes à vérifier', approve:'Approuver', reject:'Refuser', viewEvidence:'Voir le document',
   },
   en: {
     title:'Vehicle history', intro:'One permanent record linked to the VIN, staying with the vehicle after ownership or registration changes.',
@@ -48,7 +48,7 @@ const copy = {
     date:'Date', mileage:'Mileage (km)', titleField:'Title', details:'Details', save:'Add event', saving:'Saving…',
     verified:'Verified', unverified:'Unverified report', source:'Source', ownerReport:'User report', success:'Event added.',
     decodeFailed:'Vehicle could not be identified. Check the VIN and try again.', genericError:'Something went wrong. Please try again.',
-    make:'Make', model:'Model', year:'Year', status:'Request status', uploadSuccess:'Registration document submitted.',
+    make:'Make', model:'Model', year:'Year', status:'Request status', uploadSuccess:'Registration document submitted.', reviewQueue:'Verification requests', approve:'Approve request', reject:'Reject request', viewEvidence:'View registration document',
   }
 } as const;
 
@@ -59,13 +59,15 @@ async function hashVin(vin: string) {
 }
 
 export default function VehicleHistory({ onLogin }: { onLogin: () => void }) {
-  const { user } = useSupabaseAuth();
+  const { user, profile } = useSupabaseAuth();
   const { lang } = useLanguage();
   const w = copy[lang as keyof typeof copy] || copy.en;
   const [vin, setVin] = useState('');
   const [vehicle, setVehicle] = useState<DecodedVehicle | null>(null);
   const [request, setRequest] = useState<AccessRequest | null>(null);
   const [events, setEvents] = useState<HistoryEvent[]>([]);
+  const [adminRequests, setAdminRequests] = useState<Array<AccessRequest & { user_id: string }>>([]);
+  const [evidenceUrls, setEvidenceUrls] = useState<Record<string,string>>({});
   const [file, setFile] = useState<File | null>(null);
   const [eventType, setEventType] = useState('breakdown');
   const [eventDate, setEventDate] = useState(new Date().toISOString().slice(0,10));
@@ -107,6 +109,41 @@ export default function VehicleHistory({ onLogin }: { onLogin: () => void }) {
       });
     return () => { alive = false; };
   }, [user?.id, loadRequest, w.genericError]);
+
+
+  const isAdmin = profile?.role === 'owner' || profile?.role === 'super_admin';
+  useEffect(() => {
+    if (!isAdmin || !supabase) { setAdminRequests([]); return; }
+    let alive = true;
+    void supabase.from('vehicle_access_requests')
+      .select('id,user_id,vehicle_id,make,model,model_year,status,evidence_path,created_at')
+      .eq('status','pending').order('created_at',{ascending:true}).then(({data,error:queryError}) => {
+        if (!alive) return;
+        if (queryError) { setError(queryError.message); return; }
+        setAdminRequests((data || []) as Array<AccessRequest & {user_id:string}>);
+      });
+    return () => { alive = false; };
+  }, [isAdmin]);
+
+  const reviewRequest = async (requestId: string, status: 'approved'|'rejected') => {
+    if (!supabase || !isAdmin) return;
+    setLoading(true); setError(''); setMessage('');
+    const { error: reviewError } = await supabase.from('vehicle_access_requests')
+      .update({status, reviewed_at:new Date().toISOString()}).eq('id',requestId);
+    if (reviewError) setError(reviewError.message);
+    else {
+      setAdminRequests(rows => rows.filter(row => row.id !== requestId));
+      setMessage(status === 'approved' ? w.approved : w.rejected);
+    }
+    setLoading(false);
+  };
+
+  const viewEvidence = async (requestId: string, path: string) => {
+    if (!supabase || !isAdmin) return;
+    const {data,error:signError} = await supabase.storage.from('vehicle-registration-evidence').createSignedUrl(path,120);
+    if (signError) { setError(signError.message); return; }
+    setEvidenceUrls(current => ({...current,[requestId]:data.signedUrl}));
+  };
 
   const identify = async () => {
     if (!supabase || !user) { onLogin(); return; }
@@ -188,6 +225,23 @@ export default function VehicleHistory({ onLogin }: { onLogin: () => void }) {
       <p className="muted" style={{ fontSize: 12, marginTop: 12 }}>{w.privacy}</p>
     </section>
 
+
+    {isAdmin && <section className="panel" style={{ marginTop: 16 }}>
+      <h2>{w.reviewQueue} ({adminRequests.length})</h2>
+      {!adminRequests.length && <p className="muted">{w.noEvents}</p>}
+      {adminRequests.map(item=><article key={item.id} className="panel" style={{marginTop:10,padding:14}}>
+        <strong>{item.make} {item.model} {item.model_year || ''}</strong>
+        <div className="muted" style={{fontSize:12,marginTop:4}}>Request: {item.id.slice(0,8)} · {new Date(item.created_at).toLocaleDateString()}</div>
+        {item.evidence_path ? <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:10}}>
+          <button className="ghost-btn" onClick={()=>void viewEvidence(item.id,item.evidence_path!)}>{w.viewEvidence}</button>
+          {evidenceUrls[item.id] && <a className="ghost-btn" href={evidenceUrls[item.id]} target="_blank" rel="noreferrer">{w.viewEvidence} ↗</a>}
+        </div> : <p className="muted">{w.registration}: —</p>}
+        <div style={{display:'flex',gap:8,marginTop:12,flexWrap:'wrap'}}>
+          <button className="primary-btn" disabled={loading || !item.evidence_path} onClick={()=>void reviewRequest(item.id,'approved')}>{w.approve}</button>
+          <button className="ghost-btn" disabled={loading} onClick={()=>void reviewRequest(item.id,'rejected')}>{w.reject}</button>
+        </div>
+      </article>)}
+    </section>}
     {request && <section className="panel" style={{ marginTop: 16 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <div><div className="eyebrow">{w.status}</div><h2 style={{ margin: '8px 0 0' }}>{request.make} {request.model} {request.model_year || ''}</h2></div>
