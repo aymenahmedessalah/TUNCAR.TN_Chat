@@ -2,6 +2,7 @@ import { ArrowUpRight, Bot, Boxes, Globe2, Layers3, ShieldCheck, Sparkles } from
 
 type Props = {
   lang: 'en' | 'fr' | 'ar';
+  onFindByVin?: () => void;
   onFitment: () => void;
   onMagicMap: () => void;
   onSuppliers: () => void;
