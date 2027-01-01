@@ -5,7 +5,7 @@ import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
 type DecodedVehicle = { make?: string | null; model?: string | null; year?: string | null };
-type AccessRequest = { id: string; vehicle_id: string; make: string; model: string; model_year: number | null; status: 'pending'|'approved'|'rejected'; evidence_path: string | null; created_at: string };
+type AccessRequest = { id: string; vehicle_id: string; make: string; model: string; model_year: number | null; status: 'pending'|'approved'|'rejected'|'revoked'; evidence_path: string | null; created_at: string };
 type HistoryEvent = { id: string; event_type: string; event_date: string; mileage_km: number | null; title: string; description: string | null; source_type: string; verification_status: string };
 
 const copy = {
@@ -13,7 +13,7 @@ const copy = {
     title:'السجلّ التاريخي للسيارة', intro:'ملف واحد مرتبط برقم الهيكل VIN ويبقى مع السيارة مهما تبدّل مالكها أو رقم تسجيلها.',
     vin:'رقم الهيكل VIN', decode:'تحقّق من السيارة', decoding:'جارٍ التحقّق…', login:'يلزم تسجيل الدخول لطلب النفاذ.',
     registration:'صورة بطاقة التسجيل', upload:'إرسال طلب التحقّق', uploading:'جارٍ إرسال الملف…', pending:'طلبك قيد المراجعة. بعد التحقّق ستتمكن من الاطلاع على تاريخ السيارة.',
-    approved:'تم التحقّق — يمكنك الاطلاع على سجل السيارة.', rejected:'تم رفض الطلب. راجع البيانات وأعد إرسال طلب صحيح.',
+    approved:'تم التحقّق — يمكنك الاطلاع على سجل السيارة.', rejected:'تم رفض الطلب. راجع البيانات وأعد إرسال طلب صحيح.', revoked:'تم نقل صلاحية الاطلاع إلى المالك الحالي بعد التحقّق من التسجيل.',
     noFile:'اختر صورة واضحة أو PDF لبطاقة التسجيل. الحد الأقصى 10 MB.',
     privacy:'نستعمل البطاقة للتحقّق من حق النفاذ فقط. لا نعرض أسماء المالكين ولا نخزّن أسماءهم في سجل السيارة.',
     history:'تاريخ السيارة', transfers:'تغيّرات التسجيل المسجّلة', noEvents:'لا توجد أحداث مسجّلة بعد.',
@@ -27,7 +27,7 @@ const copy = {
     title:'Historique du véhicule', intro:'Un dossier unique lié au VIN, conservé avec le véhicule même après un changement de propriétaire ou d’immatriculation.',
     vin:'Numéro VIN', decode:'Vérifier le véhicule', decoding:'Vérification…', login:'Connectez-vous pour demander l’accès.',
     registration:'Carte grise', upload:'Envoyer la demande de vérification', uploading:'Envoi du fichier…', pending:'Votre demande est en cours de vérification.',
-    approved:'Vérification approuvée — historique accessible.', rejected:'Demande refusée. Vérifiez les informations et renvoyez une demande.',
+    approved:'Vérification approuvée — historique accessible.', rejected:'Demande refusée. Vérifiez les informations et renvoyez une demande.', revoked:'L’accès a été transféré au propriétaire actuel après vérification.',
     noFile:'Choisissez une image claire ou un PDF. Maximum 10 Mo.',
     privacy:'Le document sert uniquement à vérifier le droit d’accès. Les noms des propriétaires ne sont jamais affichés ni enregistrés dans l’historique.',
     history:'Historique du véhicule', transfers:'Changements d’immatriculation enregistrés', noEvents:'Aucun événement enregistré.',
@@ -40,7 +40,7 @@ const copy = {
     title:'Vehicle history', intro:'One permanent record linked to the VIN, staying with the vehicle after ownership or registration changes.',
     vin:'Vehicle VIN', decode:'Verify vehicle', decoding:'Checking…', login:'Sign in to request access.',
     registration:'Registration document', upload:'Submit verification request', uploading:'Uploading…', pending:'Your request is under review. Vehicle history becomes available after verification.',
-    approved:'Verified — vehicle history is available.', rejected:'Request rejected. Check the details and submit a valid request.',
+    approved:'Verified — vehicle history is available.', rejected:'Request rejected. Check the details and submit a valid request.', revoked:'Access was transferred to the current holder after registration verification.',
     noFile:'Choose a clear image or PDF. Maximum 10 MB.',
     privacy:'The document is used only to verify access. Previous and current owner names are never shown or stored in the vehicle history.',
     history:'Vehicle history', transfers:'Recorded registration changes', noEvents:'No events recorded yet.',
@@ -250,7 +250,7 @@ export default function VehicleHistory({ onLogin }: { onLogin: () => void }) {
     {request && <section className="panel" style={{ marginTop: 16 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
         <div><div className="eyebrow">{w.status}</div><h2 style={{ margin: '8px 0 0' }}>{request.make} {request.model} {request.model_year || ''}</h2></div>
-        <span className="notice" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>{request.status === 'approved' ? <BadgeCheck size={16}/> : <History size={16}/>} {request.status === 'approved' ? w.approved : request.status === 'rejected' ? w.rejected : w.pending}</span>
+        <span className="notice" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>{request.status === 'approved' ? <BadgeCheck size={16}/> : <History size={16}/>} {request.status === 'approved' ? w.approved : request.status === 'rejected' ? w.rejected : request.status === 'revoked' ? w.revoked : w.pending}</span>
       </div>
       {request.status === 'pending' && <>
         <label className="muted" style={{ display: 'block', marginTop: 18 }}>{w.registration}</label>
