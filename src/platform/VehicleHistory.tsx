@@ -128,8 +128,13 @@ export default function VehicleHistory({ onLogin }: { onLogin: () => void }) {
   const reviewRequest = async (requestId: string, status: 'approved'|'rejected') => {
     if (!supabase || !isAdmin) return;
     setLoading(true); setError(''); setMessage('');
+    const target = adminRequests.find(row => row.id === requestId);
+    if (target?.evidence_path) {
+      const { error: deleteError } = await supabase.storage.from('vehicle-registration-evidence').remove([target.evidence_path]);
+      if (deleteError) { setError(deleteError.message); setLoading(false); return; }
+    }
     const { error: reviewError } = await supabase.from('vehicle_access_requests')
-      .update({status, reviewed_at:new Date().toISOString()}).eq('id',requestId);
+      .update({status, evidence_path:null, reviewed_at:new Date().toISOString()}).eq('id',requestId);
     if (reviewError) setError(reviewError.message);
     else {
       setAdminRequests(rows => rows.filter(row => row.id !== requestId));
