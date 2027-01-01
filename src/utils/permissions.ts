@@ -9,7 +9,10 @@ const PERMISSIONS_MAP: Record<SystemRole, string[]> = {
   super_admin: ['users:read', 'catalog:*', 'orders:*', 'warranty:*', 'reports:read'],
   catalog_admin: ['catalog:*'],
   orders_admin: ['orders:*'],
-  warranty_admin: ['warranty:*']
+  warranty_admin: ['warranty:*'],
+  seller: ['listings:own', 'orders:own', 'reports:own'],
+  client: ['orders:own', 'profile:own'],
+  supplier: ['catalog:own', 'inventory:own']
 };
 
 /**

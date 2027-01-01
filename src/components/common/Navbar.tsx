@@ -38,6 +38,9 @@ export default function Navbar({ setView, cartCount = 0, cartTotal = 0, currentU
   };
 
   const handleUserClick = () => {
+    setShowAuthMenu(false);
+    setShowLangMenu(false);
+    setShowCurrMenu(false);
     if (!currentUser) {
       setView('login');
     } else {
