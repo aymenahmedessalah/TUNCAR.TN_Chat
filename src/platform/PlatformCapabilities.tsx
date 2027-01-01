@@ -1,4 +1,4 @@
-import { ArrowUpRight, Bot, Boxes, CarFront, Globe2, Layers3, ScanSearch, ShieldCheck, Sparkles, Waypoints } from 'lucide-react';
+import { ArrowUpRight, Bot, Boxes, Globe2, Layers3, ScanSearch, ShieldCheck, Sparkles } from 'lucide-react';
 
 type Props = {
   lang: 'en' | 'fr' | 'ar';
