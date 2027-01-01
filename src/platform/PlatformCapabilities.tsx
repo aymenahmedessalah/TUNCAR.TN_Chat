@@ -1,8 +1,7 @@
-import { ArrowUpRight, Bot, Boxes, Globe2, Layers3, ScanSearch, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Bot, Boxes, Globe2, Layers3, ShieldCheck, Sparkles } from 'lucide-react';
 
 type Props = {
   lang: 'en' | 'fr' | 'ar';
-  onFindByVin: () => void;
   onFitment: () => void;
   onMagicMap: () => void;
   onSuppliers: () => void;
@@ -18,7 +17,6 @@ const content = {
     live: 'Available workspace',
     building: 'Advanced capability',
     cards: [
-      ['Smart Parts Finder', 'Start with a VIN or vehicle details and move into the parts catalogue.', 'VIN identification', 'VIN'],
       ['Vehicle Fitment', 'Explore vehicle-specific parts and technical references. Compatibility is only confirmed when supported by evidence.', 'Fitment workspace', 'FIT'],
       ['Magic Map', 'Navigate vehicle systems visually and select a component from the technical map.', 'Interactive catalogue', 'MAP'],
       ['Global Supplier Network', 'Discover the supplier workspace and prepare a structured marketplace for cross-border sourcing.', 'Seller workspace', 'NET'],
@@ -35,7 +33,6 @@ const content = {
     live: 'Espace disponible',
     building: 'Fonction avancée',
     cards: [
-      ['Recherche intelligente', 'Commencez par le VIN ou les caractéristiques du véhicule.', 'Identification VIN', 'VIN'],
       ['Compatibilité véhicule', 'Explorez les pièces et références techniques adaptées au véhicule. La compatibilité exige une preuve.', 'Catalogue de compatibilité', 'FIT'],
       ['Magic Map', 'Explorez visuellement les systèmes du véhicule et sélectionnez un composant.', 'Catalogue interactif', 'MAP'],
       ['Réseau fournisseurs', 'Accédez à l’espace vendeur et préparez le sourcing international.', 'Espace vendeur', 'NET'],
@@ -52,7 +49,6 @@ const content = {
     live: 'فضاء متاح',
     building: 'ميزة متقدمة',
     cards: [
-      ['البحث الذكي عن القطع', 'ابدأ برقم الهيكل VIN أو مواصفات السيارة للوصول إلى الكتالوج.', 'تحديد السيارة بالـ VIN', 'VIN'],
       ['توافق القطع والسيارات', 'استكشف القطع والمراجع التقنية الخاصة بسيارتك. لا نؤكد التوافق دون دليل.', 'فضاء التوافق', 'FIT'],
       ['الخريطة السحرية Magic Map', 'تنقّل بصرياً بين أنظمة السيارة واختر القطعة من المخطط التقني.', 'كتالوج تفاعلي', 'MAP'],
       ['شبكة الموردين العالمية', 'اكتشف فضاء البائعين ونحضّر المنصة للتوريد عبر الأسواق.', 'فضاء الموردين', 'NET'],
@@ -65,13 +61,13 @@ const content = {
 
 export default function PlatformCapabilities({ lang, onFindByVin, onFitment, onMagicMap, onSuppliers, onAssistant }: Props) {
   const t = content[lang] || content.en;
-  const actions = [onFindByVin, onFitment, onMagicMap, onSuppliers, onAssistant];
-  const icons = [ScanSearch, ShieldCheck, Layers3, Globe2, Bot];
-  const available = [true, true, true, true, false];
+  const actions = [onFitment, onMagicMap, onSuppliers, onAssistant];
+  const icons = [ShieldCheck, Layers3, Globe2, Bot];
+  const available = [true, true, true, false];
   return <section className="capabilities-section" aria-labelledby="capabilities-title">
     <div className="capabilities-heading">
       <div><span className="capabilities-eyebrow"><Sparkles size={14}/>{t.eyebrow}</span><h2 id="capabilities-title">{t.title}</h2><p>{t.subtitle}</p></div>
-      <span className="capabilities-count"><Boxes size={16}/> 5 connected modules</span>
+      <span className="capabilities-count"><Boxes size={16}/> 4 connected modules</span>
     </div>
     <div className="capabilities-grid">
       {t.cards.map((card, index) => {
