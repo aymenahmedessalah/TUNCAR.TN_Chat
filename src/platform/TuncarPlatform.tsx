@@ -14,14 +14,15 @@ import VinDecoder from './VinDecoder';
 import PartsExplorer from './PartsExplorer';
 import vehicleDatabase from '../data/vehicles.json';
 import GarageMechanic from './GarageMechanic';
+import VehicleHistory from './VehicleHistory';
 import AutomotiveLibrary from './AutomotiveLibrary';
 import PlatformCapabilities from './PlatformCapabilities';
 import { useLanguage } from '../context/LanguageContext';
 import {
-  ArrowDownRight, ArrowRight, ArrowUpRight, BadgeCheck, CarFront, Check, ChevronDown, LogIn, MapPin, Moon, Package, Plus, Search, ShieldCheck, ShoppingCart, Sun, Trash2, Truck, UserRound, Wrench, X
+  ArrowDownRight, ArrowRight, ArrowUpRight, BadgeCheck, CarFront, Check, ChevronDown, History, LogIn, MapPin, Moon, Package, Plus, Search, ShieldCheck, ShoppingCart, Sun, Trash2, Truck, UserRound, Wrench, X
 } from 'lucide-react';
 
-type Page = 'home'|'catalog'|'vin'|'garage'|'orders'|'seller'|'owner'|'login'|'cart'|'checkout'|'order-success'|'profile';
+type Page = 'home'|'catalog'|'vin'|'garage'|'history'|'orders'|'seller'|'owner'|'login'|'cart'|'checkout'|'order-success'|'profile';
 type SearchVehicle = Vehicle & { catalogVariant?: string };
 const normalizeSearch = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\bmk\\s*([0-9]+)\\b/g,'$1').replace(/\\bvi\\b/g,'6').replace(/\\bvii\\b/g,'7').replace(/\\bv\\b/g,'5').replace(/\\biv\\b/g,'4').replace(/[^a-z0-9]+/g,' ').trim();
 type Theme = 'light'|'dim'|'dark';
@@ -122,6 +123,7 @@ export default function TuncarPlatform(){
         <div className="cart-wrap"><button className="header-icon-btn" onClick={()=>go('cart')} aria-label="Shopping cart"><ShoppingCart size={19}/><span className="cart-count">{cartCount}</span></button>{cartOpen&&<div className="cart-popover"><strong>{lang==='ar'?'سلة المشتريات':lang==='fr'?'Panier':'Shopping cart'} ({cartItems.length})</strong>{cartProducts.length? <><div className="cart-lines">{cartProducts.map(product=><div className="cart-line" key={product.id}><div><b>{product.name}</b><small>{quantityOf(product.id)} × {formatMoney(product.price)}</small></div><button onClick={()=>removeFromCart(product.id)} aria-label="Remove item"><Trash2 size={14}/></button></div>)}</div><div className="cart-total"><span>{lang==='ar'?'المجموع':lang==='fr'?'Total':'Subtotal'}</span><strong>{formatMoney(cartTotal)}</strong></div></>:<p>{lang==='ar'?'السلة فارغة حالياً.':lang==='fr'?'Votre panier est vide pour le moment.':'Your cart is empty for now.'}</p>}<div className="cart-popover-actions"><button className="ghost-btn" onClick={()=>go('catalog')}>{lang==='ar'?'مواصلة التسوق':lang==='fr'?'Continuer les achats':'Continue shopping'}</button>{cartCount>0&&<button className="primary-btn" onClick={()=>go('cart')}>{lang==='ar'?'الذهاب إلى السلة':lang==='fr'?'Voir le panier':'Go to Cart'} <ArrowRight size={14}/></button>}</div></div>}</div>
         {!user&&<select className="select-compact header-language" value={lang} onChange={event=>setLang(event.target.value as 'fr'|'en'|'ar')} aria-label={translate('platform.language')}><option value="fr">FR</option><option value="en">EN</option><option value="ar">AR</option></select>}
         <button className="garage-header-btn" onClick={()=>go('garage')}><CarFront size={16}/><span>{lang==='ar'?'كراجي':lang==='fr'?'Mon garage':'My Garage'}</span></button>
+        <button className="garage-header-btn" onClick={()=>go('history')}><History size={16}/><span>{lang==='ar'?'تاريخ السيارة':lang==='fr'?'Historique':'Vehicle history'}</span></button>
         {user ? <details className="account-menu"><summary><span className="account-avatar"><UserRound size={17}/></span><span className="account-identity"><strong>{displayName}</strong><small>{user.email}</small></span><ChevronDown size={15}/></summary><div className="account-dropdown">
           <div className="account-dropdown-title">{lang==='ar'?'إعدادات الحساب':lang==='fr'?'Paramètres du compte':'Account settings'}</div>
           <button onClick={()=>go('profile')}><UserRound size={16}/>{translate('account.updateInfo')}</button>
@@ -161,6 +163,7 @@ export default function TuncarPlatform(){
       {page==='order-success'&&<section className="panel order-success-panel"><div className="order-success-icon"><Check size={32}/></div><div className="eyebrow" style={{color:'var(--teal)'}}>TUNCAR · ORDER</div><h1>{lang==='ar'?'تم تسجيل الطلب في المعاينة':lang==='fr'?'Commande enregistrée dans la démo':'Order recorded in preview'}</h1><p>{lang==='ar'?'تم حفظ ملخص الطلب محلياً في هذا المتصفح. هذه نسخة تجريبية ولا يتم إرسال الطلب إلى بائع أو نظام دفع.':lang==='fr'?'Le récapitulatif est enregistré localement dans ce navigateur. Cette démo ne transmet pas la commande à un vendeur ni à un système de paiement.':'The order summary was saved locally in this browser. This is a preview: no seller or payment system receives the order.'}</p>{lastOrder&&<div className="order-reference"><small>{lang==='ar'?'رقم الطلب التجريبي':lang==='fr'?'Référence de commande démo':'Demo order reference'}</small><strong>{lastOrder.reference}</strong><span>{lastOrder.items} items · {formatMoney(lastOrder.total)}</span></div>}<button className="primary-btn" onClick={()=>go('home')}>{lang==='ar'?'العودة للرئيسية':lang==='fr'?'Retour à l’accueil':'Back to Home'} <ArrowRight size={15}/></button></section>}
       {page==='vin'&&<VinDecoder initialVin={vin} onManualSelect={()=>go('home')} onVehicleSelect={vehicle=>{setSelectedVehicle(vehicle);setSelectedPart(null);setFilter('all');go('catalog');}}/>}
       {page==='garage'&&<GarageMechanic pendingVehicle={pendingGarageVehicle} onLogin={()=>setShowLogin(true)} onVehicleSelect={vehicle=>{setSelectedVehicle(vehicle);setPendingGarageVehicle(null);}}/>}
+      {page==='history'&&<VehicleHistory onLogin={()=>setShowLogin(true)}/>}
       {page==='orders'&&<CustomerOrders lang={lang} formatMoney={formatMoney} onLogin={()=>setShowLogin(true)}/>} 
       {page==='seller'&&<SellerWorkspace/>}
       {page==='owner'&&<OwnerDashboard onOpenCatalog={()=>go('catalog')}/>}
