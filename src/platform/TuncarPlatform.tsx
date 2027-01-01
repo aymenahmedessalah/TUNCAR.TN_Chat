@@ -19,7 +19,7 @@ import AutomotiveLibrary from './AutomotiveLibrary';
 import PlatformCapabilities from './PlatformCapabilities';
 import { useLanguage } from '../context/LanguageContext';
 import {
-  ArrowDownRight, ArrowRight, ArrowUpRight, BadgeCheck, CarFront, Check, ChevronDown, History, LogIn, MapPin, Moon, Package, Plus, Search, ShieldCheck, ShoppingCart, Sun, Trash2, Truck, UserRound, Wrench, X
+  ArrowDownRight, ArrowRight, ArrowUpRight, BadgeCheck, CarFront, Check, ChevronDown, History, LogIn, MapPin, Moon, Package, Plus, Search, ShieldCheck, ShoppingCart, Sparkles, Sun, Trash2, Truck, UserRound, Wrench, X
 } from 'lucide-react';
 
 type Page = 'home'|'catalog'|'vin'|'garage'|'history'|'orders'|'seller'|'owner'|'login'|'cart'|'checkout'|'order-success'|'profile';
