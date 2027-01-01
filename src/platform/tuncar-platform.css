@@ -1031,3 +1031,38 @@ html[data-tuncar-theme="dark"]{--surface:#17252b;--surface-soft:#203238}
   .tn-app .smart-search-row{gap:7px;padding:9px 8px}
   .tn-app .smart-search-add{max-width:112px;white-space:normal}
 }
+
+
+/* Premium capability hub: connected entry points to TUNCAR's five core modules. */
+.capabilities-section{margin:30px 0 26px;display:grid;gap:18px}
+.capabilities-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.capabilities-heading h2{font:800 clamp(22px,3vw,30px) Manrope,system-ui;color:var(--ink);letter-spacing:-.035em;margin:8px 0 6px}
+.capabilities-heading p{margin:0;color:var(--muted);font-size:13px;max-width:650px;line-height:1.65}
+.capabilities-eyebrow{display:inline-flex;align-items:center;gap:7px;color:var(--teal);font-size:10px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+.capabilities-count{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:8px 11px;font-size:10px;font-weight:800}
+.capabilities-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.capability-card{min-width:0;display:flex;flex-direction:column;padding:17px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:0 8px 26px #132d2510;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.capability-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--teal) 42%,var(--line));box-shadow:0 14px 34px #132d2518}
+.capability-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.capability-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:var(--teal-soft);color:var(--teal)}
+.capability-status{font-size:9px;font-weight:800;padding:6px 8px;border-radius:999px}
+.capability-status.is-available{background:#e9f6ef;color:#176b45}
+.capability-status.is-building{background:#fff4df;color:#8a5b13}
+.capability-card h3{font:800 15px Manrope;color:var(--ink);margin:16px 0 7px;letter-spacing:-.015em}
+.capability-card>p{font-size:11px;line-height:1.7;color:var(--muted);margin:0 0 18px;flex:1}
+.capability-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.capability-card-foot>span{font-size:9px;color:var(--muted);font-weight:800}
+.capability-card-foot button{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--teal);font-size:10px;font-weight:900;padding:5px 0;cursor:pointer}
+.capability-card-foot button:hover{color:var(--teal-dark);text-decoration:underline}
+.capabilities-trust{display:flex;align-items:flex-start;gap:11px;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:var(--surface-soft,var(--canvas))}
+.capabilities-trust>span{display:grid;place-items:center;color:var(--teal);flex:0 0 auto}
+.capabilities-trust strong{font-size:11px;color:var(--ink)}
+.capabilities-trust p{font-size:10px;line-height:1.6;color:var(--muted);margin:3px 0 0}
+[data-theme="dark"] .capability-card,[data-theme="dark"] .capabilities-count{background:#17272c;border-color:#304248}
+[data-theme="dark"] .capability-card h3,[data-theme="dark"] .capabilities-heading h2,[data-theme="dark"] .capabilities-trust strong{color:#edf5f2}
+[data-theme="dark"] .capabilities-trust{background:#21353b;border-color:#304248}
+[data-theme="dim"] .capability-card,[data-theme="dim"] .capabilities-count{background:#202c30;border-color:#3b494c}
+[data-theme="dim"] .capability-card h3,[data-theme="dim"] .capabilities-heading h2,[data-theme="dim"] .capabilities-trust strong{color:#edf5f2}
+[data-theme="dim"] .capabilities-trust{background:#2b393d;border-color:#3b494c}
+@media(max-width:900px){.capabilities-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.capabilities-heading{align-items:flex-start;flex-direction:column}.capabilities-count{display:none}.capabilities-grid{grid-template-columns:1fr}.capability-card{padding:15px}}
